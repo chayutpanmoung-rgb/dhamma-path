@@ -69,6 +69,7 @@ label{display:block;font-weight:600;margin:10px 0 4px;color:var(--teak)}
 .lineban{background:#fff0c2;border-bottom:1px solid #e2c56b;padding:8px 14px;font-size:.9rem;text-align:center}
 details summary{cursor:pointer;color:var(--teak);font-weight:600}
 .hide{display:none!important}
+.qbadge{position:fixed;right:10px;bottom:10px;background:rgba(91,58,30,.88);color:#fff7e3;font-size:.78rem;padding:4px 10px;border-radius:10px;z-index:15;display:none}
 .opt .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#efe3c9;color:var(--teak);font-weight:700;margin-right:8px;flex:none}
 .opt{display:flex;align-items:flex-start}.opt.sel{border-color:var(--teak);background:#fdf0d2;box-shadow:0 0 0 2px var(--saffron) inset}.opt.sel .k{background:var(--teak);color:#fff}
 .chgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chgrid .opt{margin:0;justify-content:center;align-items:center;font-weight:600}
@@ -376,6 +377,20 @@ async function api(fn,...a){
   throw last;
 }
 
+/* ===== คิวส่งคำตอบ: รอบจริงกดยืนยันแล้วไปข้อถัดไปทันที ส่งเบื้องหลัง ถ้าเน็ตหลุดเก็บไว้ในเครื่องแล้วส่งซ้ำ ===== */
+let QQ=[], QBUSY=false;
+function qKey(){ return "dh2:q:"+(ME?ME.key:""); }
+function qSave(){ lset(qKey(),QQ); qBadge(); }
+function qBadge(){ let b=$("qbadge"); if(!b){ b=document.createElement("div"); b.id="qbadge"; b.className="qbadge"; document.body.appendChild(b); }
+  b.textContent=QQ.length?`กำลังส่งคำตอบ ${QQ.length} ข้อ…`:""; b.style.display=QQ.length?"block":"none"; }
+function qPush(j){ QQ.push(j); qSave(); qRun(); }
+async function qRun(){ if(QBUSY||!ME) return; QBUSY=true;
+  while(QQ.length){ const j=QQ[0];
+    try{ await api("answerMC",ME.key,ME.token,j.sid,j.si,j.qi,j.k); QQ.shift(); qSave(); }
+    catch(e){ const m=String((e&&e.message)||e); if(/^(SESSION|AUTH)|ไม่มีข้อนี้/.test(m)){ QQ.shift(); qSave(); continue; } await sleep(3000); } }
+  QBUSY=false; qBadge(); }
+async function qDrain(){ qRun(); while(QQ.length) await sleep(400); }
+
 /* ===== สถานะ ===== */
 let ME=lget("dh2:me",null);        // {key,token,name,room,at}
 let CHS={};                         // คะแนนรายบทจากเซิร์ฟเวอร์
@@ -383,7 +398,7 @@ let STATUS={ann:[],gates:null,needCode:false};
 let RETAKE=null;
 if(ME&&Date.now()-(ME.at||0)>11.5*3600e3) ME=null;
 
-function logout(){ ME=null; try{localStorage.removeItem("dh2:me");}catch(e){} stopTimer(); EX=null; RL=null; renderLogin(); }
+function logout(){ QQ=[]; qBadge(); ME=null; try{localStorage.removeItem("dh2:me");}catch(e){} stopTimer(); EX=null; RL=null; renderLogin(); }
 function setWho(){ $("who").innerHTML=ME?`${esc(ME.name)}<br>${esc(ME.room)} เลขที่ ${esc(ME.key.split("|")[1])} <button onclick="confirmLogout()">ออก</button>`:""; }
 function confirmLogout(){ if(EX&&!EX.finished) return toast("ทำข้อสอบให้จบก่อนค่อยออก"); modal("<h3>ออกจากระบบ?</h3>",[["ออก",logout,"red"],["ยกเลิก",null,"ghost"]]); }
 
@@ -416,7 +431,7 @@ function renderLogin(){
     let dev=lget("dh2:dev",""); if(!dev){ dev=Math.random().toString(36).slice(2,12); lset("dh2:dev",dev); }
     try{ const r=await api("loginStudent",room,no,pin,dev,join);
       if(!r.ok){ if(r.needJoin) $("joinBox").classList.remove("hide"); $("lgErr").textContent=r.msg||"เข้าไม่ได้"; b.disabled=false; b.textContent="เข้าสู่ระบบ"; return; }
-      ME={key:room+"|"+no,token:r.token,name:r.name,room,noHold:!!r.noHold,at:Date.now()}; lset("dh2:me",ME);
+      ME={key:room+"|"+no,token:r.token,name:r.name,room,noHold:!!r.noHold,at:Date.now()}; lset("dh2:me",ME); QQ=lget(qKey(),[]); qRun();
       CHS=(r.player&&r.player.chapters)||{}; setLook(r.player);
       if(r.first) toast("ตั้ง PIN เรียบร้อย จำ PIN นี้ไว้ใช้ครั้งต่อไป",4500);
       renderHome(false);
@@ -490,6 +505,7 @@ async function startExam(chId){
   }
   if(official&&!STATUS.needCode){ const go=await new Promise(res=>modal(`<h3>เริ่มสอบรอบจริง</h3><p>${esc(c.title)}</p><p class="small">รอบนี้นับคะแนน · ปรนัยข้อละ ${Q_TIME} วินาที อัตนัยข้อละ ${W_TIME/60} นาที · ออกจากหน้านี้เกิน ${LEAVE_SEC} วินาทีระหว่างตอบปรนัย ข้อนั้นนับว่าผิด</p>`,[["เริ่มเลย",()=>res(true),"dark"],["ยังก่อน",()=>res(false),"ghost"]])); if(!go) return; }
   $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเตรียมข้อสอบ…</div>`;
+  await qDrain();
   let s;
   try{ s=await api("startExam",ME.key,ME.token,chId,code); }
   catch(e){ modal(`<h3>เริ่มสอบไม่ได้</h3><p>${esc(errMsg(e))}</p>`); return renderHome(); }
@@ -537,6 +553,14 @@ function nextItem(){
 async function answerMC(k){
   if(EX.busy) return; EX.busy=true; stopTimer(); EX.active=null;
   const it=EX.items[EX.i]; hideAllPads(); document.querySelectorAll("#opts .opt").forEach(b=>b.disabled=true); { const c=$("chok"); if(c) c.remove(); }
+  if(EX.official){
+    (EX.s.answered=EX.s.answered||{})[it.si+"_"+it.qi]={c:k};
+    qPush({sid:EX.s.sid,si:it.si,qi:it.qi,k});
+    const bs=document.querySelectorAll("#opts .opt"); if(k>=0&&bs[k]) bs[k].classList.add("sel");
+    $("qres").innerHTML=`<div class="small" style="margin-top:6px">${k===-1?"หมดเวลา ":k===-2?"ข้อนี้นับว่าผิดเพราะออกจากหน้าสอบ ":""}บันทึกคำตอบแล้ว</div>`;
+    setTimeout(()=>{ EX.busy=false; EX.i++; nextItem(); },k<0?1400:350);
+    return;
+  }
   let r;
   try{ r=await api("answerMC",ME.key,ME.token,EX.s.sid,it.si,it.qi,k); }
   catch(e){ EX.busy=false; $("qres").innerHTML=`<div class="err">ส่งไม่สำเร็จ: ${esc(errMsg(e))}</div><button class="btn" onclick="retryMC(${k})">ส่งอีกครั้ง</button>`; return; }
@@ -562,16 +586,17 @@ async function answerW(force){
   document.querySelectorAll("textarea[data-j]").forEach(t=>t.readOnly=true);
   const b=$("wSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่ง…';
   let r;
-  try{ r=await api("answerWritten",ME.key,ME.token,EX.s.sid,it.si,it.wi,A); }
+  try{ await qDrain(); r=await api("answerWritten",ME.key,ME.token,EX.s.sid,it.si,it.wi,A); }
   catch(e){ EX.busy=false; b.disabled=false; b.textContent="ส่งอีกครั้ง"; document.querySelectorAll("textarea[data-j]").forEach(t=>t.readOnly=false); $("wErr").textContent="ส่งไม่สำเร็จ: "+errMsg(e); return; }
   (EX.s.wres=EX.s.wres||{})[it.si+"_"+it.wi]=r; b.remove();
   const pend=r.pending||/รอ/.test(r.by||"");
-  $("qres").innerHTML=`<div class="ex">${force?"หมดเวลา ส่งคำตอบที่เขียนไว้แล้ว<br>":""}${pend?"ส่งแล้ว AI จะตรวจข้อนี้ภายหลัง คะแนนเบื้องต้น "+fmt(r.total)+"/"+it.w.max:`ได้ <b>${fmt(r.total)}/${it.w.max}</b>`}${r.feedback&&!pend?`<div style="margin-top:4px">${esc(r.feedback)}</div>`:""}</div><button class="btn dark full" id="nx">ต่อไป</button>`;
+  $("qres").innerHTML=`<div class="ex">${force?"หมดเวลา ส่งคำตอบที่เขียนไว้แล้ว<br>":""}${pend?"ส่งแล้ว รอครูตรวจ":`ได้ <b>${fmt(r.total)}/${it.w.max}</b> · รอครูตรวจยืนยัน`}${r.feedback&&!pend?`<div style="margin-top:4px">${esc(r.feedback)}</div>`:""}</div><button class="btn dark full" id="nx">ต่อไป</button>`;
   $("nx").onclick=()=>{ EX.busy=false; EX.i++; nextItem(); };
 }
 async function finishExam(){
   stopTimer(); EX.active=null;
   $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังรวมคะแนน…</div>`;
+  await qDrain();
   let o;
   try{ o=await api("finishExam",ME.key,ME.token,EX.s.sid,{leaves:EX.audit.leaves,pastes:EX.audit.pastes,timeouts:EX.audit.timeouts,forfeits:EX.audit.forfeits,level:"",stage:"หน้าเว็บถาม-ตอบ"}); }
   catch(e){ $("app").innerHTML=`<div class="card"><h2>ส่งคะแนนไม่สำเร็จ</h2><p>${esc(errMsg(e))}</p><button class="btn dark" onclick="finishExam()">ลองส่งอีกครั้ง</button></div>`; return; }
@@ -586,7 +611,7 @@ async function finishExam(){
   const rv=(o.review||[]).map((r,i)=>`<div class="rv">${i+1}. ${rich(r.q)}<br>ตอบ: ${esc(r.mine)} ${r.ok?'<b class="ok">✓</b>':'<b class="no">✗</b>'}${r.ok?"":`<br>ข้อถูก: ${esc(r.right)}`}${r.e?`<div class="small">${rich(r.e)}</div>`:""}</div>`).join("");
   $("app").innerHTML=`<div class="card"><h2>${esc(EX.c.title)}</h2><div class="small">${o.official?"รอบจริง (นับคะแนน)":"รอบฝึก"}</div>
     <div class="big">${fmt(o.total)} / ${o.tMax}</div>
-    <div class="small">ปรนัย ${fmt(o.mc)}/${o.mcMax} · ข้อเขียน ${fmt(o.written)}/${o.wMax} (ข้อเขียนที่ AI ยังไม่ตรวจ คะแนนอาจเพิ่มภายหลัง)</div>
+    <div class="small">ปรนัย ${fmt(o.mc)}/${o.mcMax} · ข้อเขียน ${fmt(o.written)}/${o.wMax} (ข้อเขียนรอครูตรวจ คะแนนอาจเปลี่ยนภายหลัง)</div>
     <div class="bar"><i style="width:${Math.min(100,pct*100)}%"></i></div></div>
     ${fateHtml}
     <div class="card"><details><summary>ดูเฉลยปรนัย</summary>${rv||'<p class="small">ไม่มีข้อปรนัย</p>'}</details></div>
@@ -684,7 +709,7 @@ async function sendRealm(force){
   else msg=R.ok?`<b class="ok">✓ ถูกต้อง +${HEAVEN_STEP} คะแนนโบนัส</b>`:`<b class="no">✗ ยังไม่ถูก</b> ชั้นนี้ไม่ได้โบนัส แต่ขึ้นชั้นต่อไปได้`;
   b.remove();
   msg=W(msg);
-  $("rRes").innerHTML=`<div class="ex">${force&&!ans?"หมดเวลา<br>":""}${msg}${R.a?`<div class="small" style="margin-top:6px">📖 แนวคำตอบ: ${esc(R.a)}</div>`:""}<div class="small">ตรวจโดย ${esc(R.by||"คำสำคัญ")}</div></div><button class="btn dark full" id="rNext">${W(RL.f.done?(H?"กลับสู่โลกมนุษย์":"รับพรจากสวรรค์"):"ข้อต่อไป")}</button>`;
+  $("rRes").innerHTML=`<div class="ex">${force&&!ans?"หมดเวลา<br>":""}${msg}${R.a?`<div class="small" style="margin-top:6px">📖 แนวคำตอบ: ${esc(R.a)}</div>`:""}</div><button class="btn dark full" id="rNext">${W(RL.f.done?(H?"กลับสู่โลกมนุษย์":"รับพรจากสวรรค์"):"ข้อต่อไป")}</button>`;
   $("rNext").onclick=()=>{ RL.busy=false; askRealm(); };
 }
 function realmDone(){
@@ -758,7 +783,7 @@ function wsHashTxt(s){ let h=0; s=String(s||""); for(let i=0;i<s.length;i++) h=(
 function wsGaps(w,ans){ const out=[]; w.sec.forEach((s,i)=>s.items.forEach((it,j)=>{ const a=(ans||{})[i+"_"+j]||{}, lab=`ตอน ${i+1} ข้อ ${j+1}`;
     if(it.f.some(f=>!String(a[f.k]||"").trim())) return out.push({i,j,lab,msg:"ยังมีช่องว่าง",k:"empty"});
     const V=wsAiValid(w,ans)[i+"_"+j];
-    if(V){ if(V.p<V.mx*.75) out.push({i,j,lab,msg:"🤖 "+(V.fb||"ลองเพิ่มเหตุผลหรือยกตัวอย่าง"),k:"ai"}); return; }
+    if(V){ if(V.p<V.mx*.75) out.push({i,j,lab,msg:(V.fb||"ลองเพิ่มเหตุผลหรือยกตัวอย่าง"),k:"ai"}); return; }
     const S=((ans&&ans._sc)||{})[i+"_"+j]; if(S&&wsAiMax(it)&&/มีบางประเด็น|ยังไม่ตรงประเด็น/.test(S.why||"")) out.push({i,j,lab,msg:"ยังตอบไม่ครบประเด็น ลองอธิบายเพิ่ม บอกเหตุผล หรือยกตัวอย่าง",k:"thin"}); }));
   return out; }
 function wsAiFix(w,ans){ const V=wsAiValid(w,ans), out=[]; Object.entries(V).forEach(([id,x])=>{ if(x.p<x.mx*.75){ const [i,j]=id.split("_").map(Number); out.push({i,j,lab:`ตอน ${i+1} ข้อ ${j+1}`,msg:x.fb||"ลองเพิ่มเหตุผลหรือยกตัวอย่าง",k:"ai"}); } }); return out; }
@@ -826,17 +851,18 @@ async function wsSubmit(){ const w=WSCUR, ans=wsCollect(w), n0=wsN(w.id);
   const empty=[]; w.sec.forEach((s,i)=>s.items.forEach((it,j)=>{ if(it.f.some(f=>!ans[i+"_"+j][f.k])) empty.push(`ตอน ${i+1} ข้อ ${j+1}`); }));
   if(empty.length&&!(await ask(`<h3>ยังมีช่องว่าง ${empty.length} ข้อ</h3><p class="small">${esc(empty.slice(0,6).join(", "))}${empty.length>6?"…":""}</p><p>ส่งเลยไหม?</p>`,"ส่งเลย","กลับไปเขียนต่อ"))) return;
   if(n0===1&&!(await ask(`<h3>ส่งแก้ครั้งสุดท้าย</h3><p>ใบงานนี้ส่งแก้ได้ 1 ครั้งเท่านั้น ส่งครั้งนี้แล้วจะแก้เพิ่มไม่ได้</p>`,"ยืนยันส่ง"))) return;
-  const b=$("wsSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>AI กำลังอ่านคำตอบ…'; $("wsMsg").textContent="";
+  const b=$("wsSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่งใบงาน…'; $("wsMsg").textContent="";
   let G;
   try{ G=await api("submitWorksheet",ME.key,ME.token,w.id,ans,ME.name); }
   catch(e){ const em=errMsg(e); b.disabled=false; b.textContent=n0?"ส่งแก้ (ได้อีก 1 ครั้ง)":"ส่งใบงาน"; $("wsMsg").textContent=/ส่งแก้ครบ/.test(em)?"ใบงานนี้ส่งแก้ครบ 1 ครั้งแล้ว รอครูตรวจ":"ส่งไม่ได้: "+em+" · คำตอบยังอยู่ในเครื่อง ลองกดส่งใหม่"; return; }
   ["_ai","_aih","_sc"].forEach(k=>{ ans[k]=G.ans[k]; }); ans._n=Number(G.ans&&G.ans._n)||n0+1; WSANS=ans; lset(wsDraftKey(w.id),ans);
   WSDATA[w.id]=Object.assign(WSDATA[w.id]||{},{ans:JSON.parse(JSON.stringify(ans)),auto:G.total,at:new Date().toISOString(),status:"รอครูตรวจ"});
   const fix=wsAiFix(w,ans);
-  modal(`<h3>ส่งแล้ว</h3><div class="big">${fmt(G.total)}/10</div><p class="small">คะแนนเบื้องต้น (${esc(G.detail||"")}) ครูจะตรวจยืนยันอีกครั้ง</p>${G.aiOk?(fix.length?`<p>AI แนะนำให้ปรับ ${fix.length} ข้อ ดูในกล่อง “ตรวจก่อนส่ง” ด้านบน · ${wsLeftTxt(w)}</p>`:`<p>AI อ่านแล้ว ข้อเขียนครบประเด็นทุกข้อ</p>`):""}`,[["ตกลง",()=>wsOpen(w.id),"dark"]]);
+  modal(`<h3>ส่งแล้ว รอครูตรวจ</h3><div class="big">${fmt(G.total)}/10</div><p class="small">คะแนนเบื้องต้น (${esc(String(G.detail||"").replace(/\s*·\s*ตรวจ(ข้อเขียนโดย AI|ด้วยคำสำคัญ)/g,""))}) ครูจะตรวจยืนยันอีกครั้ง</p>${G.aiOk?(fix.length?`<p>มี ${fix.length} ข้อที่ควรปรับ ดูในกล่อง “ตรวจก่อนส่ง” ด้านบน · ${wsLeftTxt(w)}</p>`:`<p>ข้อเขียนตอบครบประเด็นทุกข้อ</p>`):""}`,[["ตกลง",()=>wsOpen(w.id),"dark"]]);
 }
 
 /* ===== เริ่ม ===== */
+if(ME){ QQ=lget(qKey(),[]); if(QQ.length) qRun(); }
 ME?renderHome():renderLogin();
 </script>
 </body>
