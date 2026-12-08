@@ -309,7 +309,7 @@ const STAGE_NPC={"u12": [{"city": "ท่าน้ำคงคา", "region": "�
 /* ===== ตั้งค่า ===== */
 const API_DEFAULT = "https://script.google.com/macros/s/AKfycbwAtUk2m2lnBNOX-j2LJf-KXG_IkCPJkLwGtqQ0HC_WBprhfFkc92mTXyS1VsP8EbxSoA/exec";
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
-const ROOMS = ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];
+const ROOMS = ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"].concat(new URLSearchParams(location.search).has("test")?["ทดสอบ"]:[]);
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
