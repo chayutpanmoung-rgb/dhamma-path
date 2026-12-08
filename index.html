@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เส้นทางแห่งธรรม · ส31102</title>
+<meta name="theme-color" content="#5b3a1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=K2D:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teak:#5b3a1e;--teak2:#7a4f2a;--saffron:#e09a2e;--gold:#c9a227;--cream:#fbf5e9;--paper:#fffdf7;--red:#9b2f1f;--green:#2f6b3a;--ink:#2b2118;--mute:#7b6a58;--line:#e8dcc4}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"K2D",system-ui,sans-serif;font-size:17px;line-height:1.6}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(180deg,var(--teak),var(--teak2));color:#fff7e3;padding:12px 16px 14px;border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:5}
+header .row{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+header h1{font-size:1.15rem;margin:0;font-weight:700;letter-spacing:.2px;flex:1}
+header .who{font-size:.85rem;opacity:.9;text-align:right}
+header button{background:transparent;border:1px solid #e8c878;color:#fff1cc;border-radius:8px;padding:2px 10px;font:inherit;font-size:.8rem}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 0 #efe3c9}
+.card h2{margin:0 0 6px;font-size:1.1rem;color:var(--teak)}
+.small{font-size:.86rem;color:var(--mute)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;background:var(--saffron);color:#3a2208;cursor:pointer;margin:4px 6px 0 0}
+.btn.dark{background:var(--teak);color:#fff4dc}
+.btn.ghost{background:transparent;border:1px solid var(--teak2);color:var(--teak)}
+.btn.red{background:var(--red);color:#fff}
+.btn.sky{background:#3d6fa5;color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.full{display:block;width:100%;margin:10px 0 0}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #d9c9a8;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:10px 0 4px;color:var(--teak)}
+.err{color:var(--red);font-size:.9rem;min-height:1.2em;margin-top:6px}
+.ann{background:#fff4d6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;margin:0 0 12px}
+.unit{display:flex;gap:12px;align-items:flex-start}
+.unit .ic{font-size:1.8rem;width:44px;height:44px;border-radius:50%;background:#f6e6bf;display:flex;align-items:center;justify-content:center;flex:none}
+.unit .bd{flex:1;min-width:0}
+.tag{display:inline-block;font-size:.78rem;border-radius:20px;padding:1px 10px;margin:2px 4px 2px 0;background:#efe5d0;color:var(--teak)}
+.tag.ok{background:#dcefd9;color:var(--green)}.tag.hell{background:#f6d9d2;color:var(--red)}.tag.sky{background:#dbe8f6;color:#2c5b8f}
+.bar{height:8px;background:#efe3c9;border-radius:6px;overflow:hidden;margin:8px 0 2px}.bar i{display:block;height:100%;background:var(--saffron);transition:width .3s}
+.tmr{height:6px;background:#efe3c9;border-radius:6px;overflow:hidden;margin:6px 0}.tmr i{display:block;height:100%;background:var(--green);transition:width 1s linear}
+.tmr.low i{background:var(--red)}
+.tmrT{font-size:.8rem;color:var(--mute);text-align:right;margin-top:-2px}
+.qhead{display:flex;justify-content:space-between;font-size:.88rem;color:var(--mute)}
+.qtext{font-size:1.08rem;font-weight:600;margin:8px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #dccaa5;border-radius:12px;padding:12px 14px;margin:8px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:active{background:#fdf2d8}
+.opt.right{border-color:var(--green);background:#e6f3e3}.opt.wrong{border-color:var(--red);background:#f8e3de}
+.opt[disabled]{cursor:default}
+.ex{background:#fbf3df;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.95rem}
+.ok{color:var(--green)}.no{color:var(--red)}
+.big{font-size:2rem;font-weight:700;color:var(--teak);margin:4px 0}
+.rv{border-top:1px dashed var(--line);padding:8px 0;font-size:.93rem}
+.rv b.ok,.rv b.no{font-weight:700}
+.realm-hell{background:linear-gradient(180deg,#3a0f08,#6b1f10);color:#ffe9dc;border:0}
+.realm-hell h2,.realm-hell .small{color:#ffd9c8}
+.realm-sky{background:linear-gradient(180deg,#e9f2fb,#fdf7e6);border-color:#cfe0f2}
+.steps{display:flex;gap:4px;margin:8px 0}.steps span{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}.steps span.on{background:var(--gold)}
+.realm-sky .steps span{background:#d4e2f1}.realm-sky .steps span.on{background:var(--saffron)}
+.modal{position:fixed;inset:0;background:rgba(30,20,10,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:var(--paper);border-radius:16px;max-width:460px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teak);color:#fff7e3;padding:10px 16px;border-radius:12px;font-size:.92rem;z-index:30;display:none;max-width:90vw}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.part{margin-top:10px}
+.lineban{background:#fff0c2;border-bottom:1px solid #e2c56b;padding:8px 14px;font-size:.9rem;text-align:center}
+details summary{cursor:pointer;color:var(--teak);font-weight:600}
+.hide{display:none!important}
+.me{display:flex;gap:12px;align-items:center}
+.me .av{width:92px;flex:none}.me .av svg{width:100%;height:auto;display:block}
+.npc{display:flex;gap:10px;align-items:flex-end;margin:2px 0 8px}
+.npc .av{width:64px;flex:none}.npc .av svg{width:100%;height:auto;display:block}
+.say{background:#fff7e3;border:1px solid #ecd9a8;border-radius:12px 12px 12px 2px;padding:6px 10px;font-size:.9rem;position:relative}
+.say b{display:block;font-size:.78rem;color:var(--teak2)}
+.guard{display:flex;gap:10px;align-items:flex-end;margin-top:8px}
+.guard canvas{width:120px;height:150px;flex:none}
+.realm-hell .say{background:rgba(255,255,255,.1);border-color:rgba(255,220,200,.3);color:#ffe9dc}.realm-hell .say b{color:#ffd27a}
+</style>
+</head>
+<body>
+<div id="lineban" class="lineban hide">เปิดในแอปไลน์อยู่ ถ้าหน้าค้างหรือพิมพ์ไม่ได้ ให้กด <a id="lineOpen" href="#">เปิดในเบราว์เซอร์</a></div>
+<header><div class="row"><h1>☸ เส้นทางแห่งธรรม</h1><div class="who" id="who"></div></div></header>
+<main id="app"></main>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== ตัวละครจากเกมเดิม (คัดลอกโค้ดวาดมาตรง ๆ) ===== */
+let P={g:"m",skin:null,face:0,glasses:false,xp:0};
+const TONES=["#f0c9a0","#e0b088","#c99266","#a8754c"];
+function faceSvg(fi,gl){ const K="#3e2210"; let s="";
+  if(fi===1) s=`<path d="M41 48 q3 -4 6 0 M53 48 q3 -4 6 0" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M45 55 q5 4 10 0" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  else if(fi===2) s=`<circle cx="44" cy="47" r="3.6" fill="${K}"/><circle cx="56" cy="47" r="3.6" fill="${K}"/><circle cx="45.2" cy="45.8" r="1.2" fill="#fff"/><circle cx="57.2" cy="45.8" r="1.2" fill="#fff"/><path d="M47.5 55.5 q2.5 2.5 5 0" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  else if(fi===3) s=`<path d="M41 47 q3 2.5 6 0 M53 47 q3 2.5 6 0" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M46.5 55 q3.5 2 7 0" stroke="${K}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  else if(fi===4) s=`<path d="M40 42 L47 43.5 M60 42 L53 43.5" stroke="${K}" stroke-width="2" stroke-linecap="round"/><circle cx="44" cy="47.5" r="2.2" fill="${K}"/><circle cx="56" cy="47.5" r="2.2" fill="${K}"/><path d="M46 55.5 H54" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`;
+  else if(fi===5) s=`<circle cx="44" cy="46.5" r="2.2" fill="${K}"/><circle cx="56" cy="46.5" r="2.2" fill="${K}"/><path d="M44 53 Q50 61 56 53 Z" fill="#7a2a1a" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  else s=`<circle cx="44" cy="47" r="2.2" fill="${K}"/><circle cx="56" cy="47" r="2.2" fill="${K}"/><path d="M45 55 q5 4 10 0" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  if(gl) s+=`<g fill="none" stroke="#3a2a1a" stroke-width="1.6"><circle cx="44" cy="47" r="5.2"/><circle cx="56" cy="47" r="5.2"/><path d="M49.2 47 H50.8 M38.8 46 L33 44 M61.2 46 L67 44"/></g>`;
+  return s; }
+function monk(g,o={}){
+  const skin=o.skin||TONES[1], robe=g==="f"?"#b8641f":"#e0861e", robeD=g==="f"?"#8f4a14":"#b9660f";
+  const face=o.sad
+    ?`<path d="M41 47 q3 -2 6 0 M53 47 q3 -2 6 0" stroke="#3e2210" stroke-width="1.8" fill="none"/><path d="M45 58 q5 -3 10 0" stroke="#3e2210" stroke-width="1.8" fill="none"/>`
+    :faceSvg(o.face||0,o.glasses);
+  const fem=g==="f"?`<path d="M41 45 l-2 -2 M59 45 l2 -2" stroke="#3e2210" stroke-width="1.4"/><circle cx="40" cy="53" r="3" fill="#f2a08a" opacity=".5"/><circle cx="60" cy="53" r="3" fill="#f2a08a" opacity=".5"/>`:"";
+  const elder=o.elder?`<path d="M40 40 q4 -2 8 0 M52 40 q4 -2 8 0" stroke="#fff" stroke-width="2"/>`:"";
+  const aura=o.aura?`<defs><radialGradient id="au${o.aura.slice(1)}"><stop offset=".55" stop-color="${o.aura}" stop-opacity=".75"/><stop offset="1" stop-color="${o.aura}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="60" r="50" fill="url(#au${o.aura.slice(1)})"/>`:"";
+  const st=o.stage||0, lift=st>=5?-6:st>=4?-3:0;
+  const rays=st>=5?`<g opacity=".9">${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return `<path d="M50 46 L${(50+Math.cos(a-.08)*62).toFixed(1)} ${(46+Math.sin(a-.08)*62).toFixed(1)} L${(50+Math.cos(a+.08)*62).toFixed(1)} ${(46+Math.sin(a+.08)*62).toFixed(1)}Z" fill="${i%2?"#ffe7a0":"#ffd045"}" opacity="${i%2?.45:.7}"/>`;}).join("")}</g>`:"";
+  const halo=st>=2?`<circle cx="50" cy="${44+lift}" r="28" fill="${st>=4?"#ffd45a":"#fff3c4"}" fill-opacity="${st>=4?.45:.25}" stroke="${st>=4?"#f0b020":"#d9a53a"}" stroke-width="${st>=3?3.2:2}"/>`:"";
+  const lotus=st>=4?`<g transform="translate(50 124)"><ellipse rx="34" ry="6" fill="#f7d36b"/>${[-3,-2,-1,0,1,2,3].map(k=>`<ellipse cx="0" cy="-9" rx="7" ry="13" fill="${k%2?"#f5a3b8":"#fbc6d2"}" stroke="#d9708e" stroke-width="1" transform="rotate(${k*24})"/>`).join("")}</g>`:"";
+  const mala=st>=1?`<g fill="${st>=3?"#e0b43a":"#6b3d1e"}">${Array.from({length:11},(_,i)=>{const a=Math.PI*.12+i*Math.PI*.76/10;return `<circle cx="${(50+Math.cos(a)*15).toFixed(1)}" cy="${(70+Math.sin(a)*13).toFixed(1)}" r="2.1"/>`;}).join("")}</g>`:"";
+  const spark=st>=3?[[14,30],[86,28],[10,84],[90,80]].map(([sx,sy],i)=>`<path d="M${sx} ${sy-7} L${sx+2} ${sy} L${sx} ${sy+7} L${sx-2} ${sy}Z M${sx-7} ${sy} L${sx} ${sy+2} L${sx+7} ${sy} L${sx} ${sy-2}Z" fill="#ffe27a"><animate attributeName="opacity" values=".3;1;.3" dur="${1.2+i*.3}s" repeatCount="indefinite"/></path>`).join(""):"";
+  const trim=st>=5?`<path d="M22 125 C20 92 28 72 50 68 C72 72 80 92 78 125" fill="none" stroke="#f3c64a" stroke-width="2.6"/><path d="M30 80 L70 118" stroke="#f3c64a" stroke-width="2"/>`:"";
+  return `<svg viewBox="${st>=2?"-14 -18 128 150":"-4 -4 108 136"}" xmlns="http:\/\/www.w3.org/2000/svg">
+  ${aura}${rays}${halo}<ellipse cx="50" cy="126" rx="${st>=4?24:30}" ry="4" fill="#000" opacity=".15"/>${lotus}<g transform="translate(0 ${lift})">
+  <path d="M22 125 C20 92 28 72 50 68 C72 72 80 92 78 125Z" fill="${robe}"/>
+  <path d="M50 68 C60 70 68 76 72 86 L40 125 L28 125 C34 100 40 84 50 68Z" fill="${robeD}" opacity=".55"/>
+  <path d="M62 72 C70 74 76 80 78 92 L70 96 C68 86 66 80 62 72Z" fill="${skin}"/>
+  <path d="M30 80 L70 118" stroke="${robeD}" stroke-width="2" opacity=".6"/>
+  <ellipse cx="50" cy="104" rx="15" ry="9" fill="#2f2010"/><ellipse cx="50" cy="100" rx="15" ry="4" fill="#5a4026"/>
+  <circle cx="36" cy="104" r="5" fill="${skin}"/><circle cx="64" cy="104" r="5" fill="${skin}"/>
+  <ellipse cx="29" cy="49" rx="4" ry="6" fill="${skin}"/><ellipse cx="71" cy="49" rx="4" ry="6" fill="${skin}"/>
+  <circle cx="50" cy="46" r="21" fill="${skin}"/>
+  <path d="M30 40 C32 26 68 26 70 40 C64 32 36 32 30 40Z" fill="#8a6a50" opacity=".35"/>
+  ${trim}${mala}${face}${fem}${elder}</g>${spark}</svg>`;
+}
+function villagerSvg(c){
+  const face=c.sad
+    ?`<path d="M41 47 q3 -2 6 0 M53 47 q3 -2 6 0" stroke="#3e2210" stroke-width="1.8" fill="none"/><path d="M45 58 q5 -3 10 0" stroke="#3e2210" stroke-width="1.8" fill="none"/><path d="M58 50 q1 4 0 6" stroke="#6fb6d8" stroke-width="2"/>`
+    :`<circle cx="44" cy="47" r="2.2" fill="#3e2210"/><circle cx="56" cy="47" r="2.2" fill="#3e2210"/><path d="M45 55 q5 4 10 0" stroke="#3e2210" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  const hair=c.long?`<path d="M28 46 C26 20 74 20 72 46 L74 80 L64 74 L66 44 C60 32 40 32 34 44 L36 74 L26 80Z" fill="${c.hair}"/>`
+    :`<path d="M29 44 C28 22 72 22 71 44 C66 32 34 32 29 44Z" fill="${c.hair}"/><circle cx="50" cy="22" r="8" fill="${c.hair}"/>`;
+  const cap=c.cap?`<path d="M30 36 C34 18 66 18 70 36 L74 38 L26 38Z" fill="${c.cap}"/><circle cx="50" cy="20" r="4" fill="#c9a13b"/>`:"";
+  const beard=c.beard?`<path d="M38 56 C40 68 60 68 62 56 C58 62 42 62 38 56Z" fill="#ddd"/>`:"";
+  return `<svg viewBox="0 0 100 130" xmlns="http:\/\/www.w3.org/2000/svg">
+  <ellipse cx="50" cy="126" rx="30" ry="4" fill="#000" opacity=".15"/>
+  <path d="M24 125 C22 94 30 72 50 68 C70 72 78 94 76 125Z" fill="${c.cloth}"/>
+  <path d="M24 98 H76" stroke="#fff" stroke-width="3" opacity=".35"/>
+  <path d="M38 70 L50 84 L62 70" stroke="#c9a13b" stroke-width="2.5" fill="none"/>
+  <ellipse cx="29" cy="49" rx="4" ry="6" fill="${c.skin}"/><ellipse cx="71" cy="49" rx="4" ry="6" fill="${c.skin}"/>
+  <circle cx="50" cy="46" r="21" fill="${c.skin}"/>${hair}${cap}${beard}${face}</svg>`;
+}
+function traveler(g,o={}){
+  const f=isFem(g), skin=o.skin||TONES[1], st=o.stage||0, cloth=f?"#b04a5a":"#2f6b8f", clothD=f?"#8a3444":"#1f4f6e", hair="#2a1408", lift=st>=5?-4:0;
+  const glow=o.aura?`<defs><radialGradient id="ta${o.aura.slice(1)}"><stop offset=".5" stop-color="${o.aura}" stop-opacity=".7"/><stop offset="1" stop-color="${o.aura}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="60" r="52" fill="url(#ta${o.aura.slice(1)})"/>`:"";
+  const rays=st>=5?`<g opacity=".55">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M50 50 L${(50+Math.cos(a-.07)*60).toFixed(1)} ${(50+Math.sin(a-.07)*60).toFixed(1)} L${(50+Math.cos(a+.07)*60).toFixed(1)} ${(50+Math.sin(a+.07)*60).toFixed(1)}Z" fill="#fff1b0"/>`;}).join("")}</g>`:"";
+  const spark=st>=3?[[12,34],[88,30],[10,86],[90,82]].map(([sx,sy],i)=>`<path d="M${sx} ${sy-6} L${sx+2} ${sy} L${sx} ${sy+6} L${sx-2} ${sy}Z M${sx-6} ${sy} L${sx} ${sy+2} L${sx+6} ${sy} L${sx} ${sy-2}Z" fill="#ffe27a"><animate attributeName="opacity" values=".3;1;.3" dur="${1.2+i*.3}s" repeatCount="indefinite"/></path>`).join(""):"";
+  const hairF=f?`<path d="M28 46 C26 20 74 20 72 46 L74 84 L64 78 L66 44 C60 32 40 32 34 44 L36 78 L26 84Z" fill="${hair}"/>`:`<path d="M29 44 C28 22 72 22 71 44 C66 32 34 32 29 44Z" fill="${hair}"/>`;
+  const strap=st>=1?`<path d="M36 70 L66 118" stroke="#7a4a22" stroke-width="4"/><rect x="60" y="106" width="16" height="14" rx="3" fill="#9a6a3a"/>`:"";
+  const scarf=st>=2?`<path d="M34 70 Q50 82 66 70 L64 78 Q50 90 36 78Z" fill="${st>=3?"#e0b43a":"#d9c49a"}"/>`:"";
+  const book=st>=2?`<rect x="40" y="96" width="20" height="14" rx="2" fill="${st>=4?"#c9a13b":"#7a3a1e"}"/><path d="M50 96 V110" stroke="#f4ead0" stroke-width="1.5"/>`:"";
+  const lamp=st>=4?`<g transform="translate(18 92)"><path d="M0 -14 V-4" stroke="#5a3418" stroke-width="2"/><rect x="-6" y="-4" width="12" height="14" rx="2" fill="#3a2414"/><rect x="-4" y="-2" width="8" height="10" fill="#ffd56b"><animate attributeName="opacity" values=".7;1;.7" dur="1.2s" repeatCount="indefinite"/></rect><circle cx="0" cy="3" r="12" fill="#ffd56b" opacity=".25"/></g>`:"";
+  const cloak=st>=5?`<path d="M20 125 C20 90 28 72 50 68 C72 72 80 90 80 125" fill="none" stroke="#f3c64a" stroke-width="3"/>`:"";
+  const fbook=st>=5?`<g transform="translate(82 54)"><rect x="-9" y="-6" width="18" height="12" rx="2" fill="#fff6d8" stroke="#c9a13b"/><path d="M0 -6 V6" stroke="#c9a13b"/><animateTransform attributeName="transform" type="translate" values="82 54;82 50;82 54" dur="2s" repeatCount="indefinite"/></g>`:"";
+  return `<svg viewBox="${st>=2?"-14 -18 128 150":"-4 -4 108 136"}" xmlns="http:\/\/www.w3.org/2000/svg">${glow}${rays}<ellipse cx="50" cy="126" rx="30" ry="4" fill="#000" opacity=".15"/><g transform="translate(0 ${lift})">
+  <path d="M24 125 C22 94 30 72 50 68 C70 72 78 94 76 125Z" fill="${cloth}"/>
+  <path d="M50 68 C60 70 68 76 72 86 L40 125 L28 125 C34 100 40 84 50 68Z" fill="${clothD}" opacity=".45"/>
+  <path d="M30 104 H70" stroke="#f4ead0" stroke-width="3" opacity=".5"/>
+  ${cloak}${strap}${scarf}
+  <circle cx="36" cy="102" r="5" fill="${skin}"/><circle cx="64" cy="102" r="5" fill="${skin}"/>${book}
+  <ellipse cx="29" cy="49" rx="4" ry="6" fill="${skin}"/><ellipse cx="71" cy="49" rx="4" ry="6" fill="${skin}"/>
+  <circle cx="50" cy="46" r="21" fill="${skin}"/>${hairF}
+  ${faceSvg(o.face||0,o.glasses)}
+  ${f?`<circle cx="40" cy="53" r="3" fill="#f2a08a" opacity=".5"/><circle cx="60" cy="53" r="3" fill="#f2a08a" opacity=".5"/>`:""}
+  </g>${lamp}${fbook}${spark}</svg>`;
+}
+function charSvg(g,o){ return (g&&g[0]==="t")?traveler(g,o):monk(isFem(g)?"f":"m",o); }
+function chibi(x,o,px,py,dir,step,moving,t){
+  const u=(o.sc||T)/48*(o.big||1), st=o.stage||0; x.save(); x.translate(px,py); x.scale(u,u);
+  const fl=o.float?-9+Math.sin(t/600)*3:(st>=5?-6+Math.sin(t/800)*1.5:0);
+  x.fillStyle="rgba(0,0,0,.26)"; x.beginPath(); x.ellipse(0,0,fl?11:14,fl?3.5:4.5,0,0,7); x.fill();
+  
+  if(o.aura){ const g=x.createRadialGradient(0,-32,6,0,-32,st>=5?44:36); g.addColorStop(0,o.aura+(st>=3?"ee":"bb")); g.addColorStop(1,o.aura+"00"); x.fillStyle=g; x.beginPath(); x.arc(0,-32,st>=5?44:36,0,7); x.fill(); }
+  if(st>=5){ x.save(); x.translate(0,-45+fl); x.rotate(t/4000); for(let i=0;i<12;i++){ x.rotate(Math.PI/6); x.fillStyle=i%2?"rgba(255,214,90,.35)":"rgba(255,236,160,.55)"; x.beginPath(); x.moveTo(0,0); x.lineTo(-4,-46); x.lineTo(4,-46); x.closePath(); x.fill(); } x.restore(); }
+  if(st>=4&&!o.trav){ x.save(); x.translate(0,-1); x.fillStyle="#f7d36b"; x.beginPath(); x.ellipse(0,0,17,4.5,0,0,7); x.fill();
+    for(let p=-3;p<=3;p++){ x.save(); x.rotate(p*.38); x.fillStyle=p%2?"#f5a3b8":"#f8bccb"; x.strokeStyle="#d9708e"; x.lineWidth=.8; x.beginPath(); x.ellipse(0,-7,4,9,0,0,7); x.fill(); x.stroke(); x.restore(); } x.restore(); }
+  if(dir===1) x.scale(-1,1);
+  const side=dir===1||dir===2, back=dir===3, sw=moving?Math.sin(step):0, bob=moving?-Math.abs(Math.sin(step))*3:Math.sin(t/700)*.7;
+  x.translate(0,fl);
+  if(o.sash){ const w=Math.sin(t/400)*3; x.strokeStyle=o.sash; x.lineWidth=3; x.beginPath(); x.moveTo(-10,-28); x.bezierCurveTo(-26,-22+w,-20,-6,-28,2+w); x.moveTo(10,-28); x.bezierCurveTo(26,-22-w,20,-6,28,2-w); x.stroke(); }
+  if(!fl){ x.fillStyle="#4a2e18";
+    if(side){ x.beginPath(); x.ellipse(-3+sw*5,-2,5,2.6,0,0,7); x.fill(); x.beginPath(); x.ellipse(3-sw*5,-2,5,2.6,0,0,7); x.fill(); }
+    else { x.beginPath(); x.ellipse(-6,-2-Math.max(0,sw)*2.5,4.2,2.8,0,0,7); x.fill(); x.beginPath(); x.ellipse(6,-2-Math.max(0,-sw)*2.5,4.2,2.8,0,0,7); x.fill(); } }
+  x.translate(0,bob);
+  const W=side?11:13, robe=o.robe, rd=o.robeD||"rgba(0,0,0,.25)";
+  x.fillStyle=robe; x.beginPath(); x.moveTo(-W,-3); x.quadraticCurveTo(-W-1,-24,-8,-31); x.lineTo(8,-31); x.quadraticCurveTo(W+1,-24,W,-3); x.quadraticCurveTo(0,0,-W,-3); x.closePath(); x.fill();
+  x.save(); x.clip(); x.fillStyle="rgba(0,0,0,.14)"; x.fillRect(side?-2:3,-34,20,34);
+  if(o.monk){ x.strokeStyle=rd; x.lineWidth=5; x.beginPath(); if(back){ x.moveTo(8,-31); x.lineTo(-10,-6); } else if(side){ x.moveTo(-6,-31); x.lineTo(8,-8); } else { x.moveTo(-8,-31); x.lineTo(10,-6); } x.stroke();
+    if(st>=5){ x.strokeStyle="#f3c64a"; x.lineWidth=2; x.beginPath(); if(back){ x.moveTo(10,-31); x.lineTo(-8,-6); } else if(side){ x.moveTo(-4,-31); x.lineTo(10,-8); } else { x.moveTo(-6,-31); x.lineTo(12,-6); } x.stroke(); } }
+  else { x.fillStyle="rgba(255,255,255,.28)"; x.fillRect(-W,-15,W*2,2.5); if(!back&&!side){ x.strokeStyle="#c9a13b"; x.lineWidth=1.6; x.beginPath(); x.moveTo(-5,-31); x.lineTo(0,-24); x.lineTo(5,-31); x.stroke(); } }
+  if(o.crown&&!back){ x.fillStyle="#e0b43a"; x.fillRect(-W,-18,W*2,3); x.beginPath(); x.arc(0,-28,4,0,Math.PI); x.fill(); }
+  x.restore();
+  if(st>=5){ x.strokeStyle="#f3c64a"; x.lineWidth=1.8; x.beginPath(); x.moveTo(-W,-3); x.quadraticCurveTo(-W-1,-24,-8,-31); x.moveTo(8,-31); x.quadraticCurveTo(W+1,-24,W,-3); x.stroke(); }
+  if(o.monk&&!back){ x.fillStyle=o.skin; x.beginPath(); x.ellipse(side?2:7,-29,side?3.5:4.5,3,0,0,7); x.fill(); }
+  if(st>=1&&!back&&!o.trav){ const bc=st>=3?"#e0b43a":"#6b3d1e"; for(let i=0;i<9;i++){ const a=Math.PI*.15+i*Math.PI*.7/8, bx=Math.cos(a)*(side?6:8), by=-30+Math.sin(a)*8; x.fillStyle=bc; x.beginPath(); x.arc(side?bx+2:bx,by,1.5,0,7); x.fill(); } }
+  x.fillStyle=o.skin;
+  if(side){ x.beginPath(); x.arc(sw*7,-14,3.4,0,7); x.fill(); }
+  else { x.beginPath(); x.arc(-W-1,-14+sw*2,3.4,0,7); x.fill(); x.beginPath(); x.arc(W+1,-14-sw*2,3.4,0,7); x.fill(); }
+  if(o.club){ x.save(); x.translate(side?sw*7:W+1,-14); x.rotate(-.5); x.fillStyle="#3a2414"; x.fillRect(-2,-24,4,28); x.fillStyle="#5a3a22"; x.beginPath(); x.ellipse(0,-26,5,8,0,0,7); x.fill(); x.fillStyle="#cfcfd8"; for(let i=0;i<4;i++){ x.beginPath(); x.arc(i%2?4:-4,-30+i*3,1.4,0,7); x.fill(); } x.restore(); }
+  if(o.sword){ x.save(); x.translate(side?sw*7:W+1,-14); x.rotate(-.25); x.fillStyle="#e0b43a"; x.fillRect(-4,-1,8,2.5); x.fillStyle="#dfe6ee"; x.fillRect(-1.5,-26,3,25); x.restore(); }
+  if(o.fan&&!back){ x.save(); x.translate(side?sw*7:-W-1,-14); x.strokeStyle="#6b3d1e"; x.lineWidth=1.5; x.beginPath(); x.moveTo(0,0); x.lineTo(0,-16); x.stroke(); x.fillStyle="#f3e2b0"; x.strokeStyle="#c9a13b"; x.beginPath(); x.ellipse(0,-22,8,9,0,0,7); x.fill(); x.stroke(); x.restore(); }
+  if(o.bowl&&!back&&!side){ x.fillStyle="#2f2010"; x.beginPath(); x.ellipse(0,-15,7,4.5,0,0,7); x.fill(); x.fillStyle="#5a4026"; x.beginPath(); x.ellipse(0,-17,7,2,0,0,7); x.fill(); }
+  if(o.trav){ if(st>=1){ x.strokeStyle="#7a4a22"; x.lineWidth=2.5; x.beginPath(); if(back){ x.moveTo(8,-30); x.lineTo(-8,-8);} else { x.moveTo(-8,-30); x.lineTo(9,-8);} x.stroke(); if(!back){ x.fillStyle="#9a6a3a"; x.fillRect(side?3:6,-12,8,7);} }
+    if(st>=2&&!back){ x.fillStyle=st>=3?"#e0b43a":"#d9c49a"; x.beginPath(); x.moveTo(-9,-31); x.quadraticCurveTo(0,-24,9,-31); x.lineTo(8,-27); x.quadraticCurveTo(0,-20,-8,-27); x.closePath(); x.fill();
+      if(!side){ x.fillStyle=st>=4?"#c9a13b":"#7a3a1e"; x.fillRect(-6,-18,12,8); x.strokeStyle="#f4ead0"; x.lineWidth=1; x.beginPath(); x.moveTo(0,-18); x.lineTo(0,-10); x.stroke(); } }
+    if(st>=4){ const lx=side?-10:-W-4; x.strokeStyle="#5a3418"; x.lineWidth=1.5; x.beginPath(); x.moveTo(lx,-14); x.lineTo(lx,-6); x.stroke(); x.fillStyle="#3a2414"; x.fillRect(lx-4,-6,8,9); x.fillStyle=`rgba(255,214,107,${.75+Math.sin(t/200)*.2})`; x.fillRect(lx-2.5,-4.5,5,6); }
+    if(st>=5){ const by=-62+Math.sin(t/500)*2; x.fillStyle="#fff6d8"; x.strokeStyle="#c9a13b"; x.lineWidth=1; x.fillRect(12,by,12,8); x.strokeRect(12,by,12,8); x.beginPath(); x.moveTo(18,by); x.lineTo(18,by+8); x.stroke(); } }
+  const hy=-45;
+  if(st>=2&&!o.trav){ x.strokeStyle=st>=4?"#ffc83a":"#e0a82e"; x.lineWidth=st>=3?2.6:1.8; x.fillStyle=st>=4?"rgba(255,214,90,.35)":"rgba(255,230,150,.12)"; x.beginPath(); x.arc(0,hy-1,19,0,7); x.fill(); x.stroke(); }
+  x.fillStyle=o.skin;
+  if(side){ x.beginPath(); x.ellipse(-11,hy+1,3,4,0,0,7); x.fill(); } else { x.beginPath(); x.ellipse(-14,hy+1,3,4,0,0,7); x.fill(); x.beginPath(); x.ellipse(14,hy+1,3,4,0,0,7); x.fill(); }
+  x.beginPath(); x.arc(0,hy,14,0,7); x.fill();
+  x.fillStyle="rgba(0,0,0,.08)"; x.beginPath(); x.arc(4,hy+2,12,-.6,1.6); x.fill();
+  if(o.monk){ x.fillStyle="rgba(70,50,35,.22)"; x.beginPath(); x.arc(0,hy,14,Math.PI*1.05,Math.PI*1.95); x.fill(); }
+  else if(o.hair){ x.fillStyle=o.hair;
+    if(back){ x.beginPath(); x.arc(0,hy,14.5,0,7); x.fill(); if(o.long){ x.fillRect(-12,hy,24,22); } }
+    else { x.beginPath(); x.arc(0,hy-2,14.6,Math.PI*1.02,Math.PI*1.98); x.fill(); if(!o.crown){ x.beginPath(); x.arc(side?-6:0,hy-8,side?10:9,0,7); x.fill(); }
+      if(o.long){ if(side) x.fillRect(-14,hy-4,9,24); else { x.fillRect(-15,hy-4,6,24); x.fillRect(9,hy-4,6,24); } } } }
+  if(o.horns){ x.fillStyle=o.horns; [-1,1].forEach(s=>{ if(side&&s<0) return; x.beginPath(); x.moveTo(s*6,hy-11); x.quadraticCurveTo(s*14,hy-20,s*10,hy-28); x.quadraticCurveTo(s*11,hy-18,s*11,hy-9); x.closePath(); x.fill(); }); }
+  if(o.cap){ x.fillStyle=o.cap; x.beginPath(); x.arc(0,hy-4,14.8,Math.PI,0); x.fill(); x.fillRect(-16,hy-5,32,3); x.fillStyle="#c9a13b"; x.beginPath(); x.arc(0,hy-18,2.5,0,7); x.fill(); }
+  if(o.crown){ x.fillStyle="#e0b43a"; x.beginPath(); x.moveTo(-12,hy-8); x.lineTo(-7,hy-20); x.lineTo(0,hy-38); x.lineTo(7,hy-20); x.lineTo(12,hy-8); x.closePath(); x.fill();
+    x.fillStyle="#b8862a"; for(let i=0;i<4;i++) x.fillRect(-9+i*1.8,hy-12-i*6,18-i*3.6,1.6); x.fillStyle="#d4452f"; x.beginPath(); x.arc(0,hy-10,2.2,0,7); x.fill();
+    x.fillStyle="#e0b43a"; x.beginPath(); x.moveTo(-14,hy-4); x.lineTo(-18,hy+4); x.lineTo(-13,hy+2); x.fill(); x.beginPath(); x.moveTo(14,hy-4); x.lineTo(18,hy+4); x.lineTo(13,hy+2); x.fill(); }
+  if(!back){ const ex=side?6:5, mx=side?7:0;
+    x.fillStyle="#2a180c"; const fc=o.face||0, eyes=side?[ex]:[-ex,ex];
+    if(fc===1||fc===3){ x.strokeStyle="#2a180c"; x.lineWidth=1.5; eyes.forEach(q=>{ x.beginPath(); if(fc===1) x.arc(q,hy+2,2,Math.PI+.25,-.25); else x.arc(q,hy,2,.25,Math.PI-.25); x.stroke(); }); }
+    else { const er=fc===2?2.5:1.8; eyes.forEach(q=>{ x.beginPath(); x.ellipse(q,hy+1,er,er+.6,0,0,7); x.fill(); }); x.fillStyle="#fff"; eyes.forEach(q=>x.fillRect(q,hy,fc===2?1.4:1,fc===2?1.4:1)); }
+    if(fc===4){ x.strokeStyle="#2a180c"; x.lineWidth=1.4; x.beginPath(); eyes.forEach(q=>{ x.moveTo(q-(q<0?2.5:-2.5),hy-4.2); x.lineTo(q+(q<0?2:-2),hy-3); }); x.stroke(); }
+    if(o.glasses){ x.strokeStyle="#3a2a1a"; x.lineWidth=1.1; eyes.forEach(q=>{ x.beginPath(); x.arc(q,hy+1,3.6,0,7); x.stroke(); }); if(!side){ x.beginPath(); x.moveTo(-ex+3.6,hy+1); x.lineTo(ex-3.6,hy+1); x.stroke(); } }
+    if(o.horns){ x.strokeStyle="#140804"; x.lineWidth=2; x.beginPath(); if(side){ x.moveTo(ex-3,hy-5); x.lineTo(ex+3,hy-2); } else { x.moveTo(-ex-3,hy-5); x.lineTo(-ex+2,hy-2); x.moveTo(ex+3,hy-5); x.lineTo(ex-2,hy-2); } x.stroke(); }
+    if(o.elder){ x.strokeStyle="#fff"; x.lineWidth=1.6; x.beginPath(); if(side){ x.moveTo(ex-3,hy-4); x.lineTo(ex+2,hy-4.5);} else { x.moveTo(-ex-3,hy-4); x.lineTo(-ex+2,hy-4.5); x.moveTo(ex-2,hy-4.5); x.lineTo(ex+3,hy-4); } x.stroke(); }
+    if(o.fem){ x.strokeStyle="#2a180c"; x.lineWidth=1; x.beginPath(); if(side){ x.moveTo(ex+1,hy-1.5); x.lineTo(ex+3,hy-3);} else { x.moveTo(-ex-1,hy-1.5); x.lineTo(-ex-3,hy-3); x.moveTo(ex+1,hy-1.5); x.lineTo(ex+3,hy-3);} x.stroke(); }
+    if(!o.horns){ x.fillStyle="rgba(240,140,120,.45)"; if(side){ x.beginPath(); x.arc(ex-1,hy+6,2.6,0,7); x.fill(); } else { x.beginPath(); x.arc(-ex-3,hy+6,2.6,0,7); x.fill(); x.beginPath(); x.arc(ex+3,hy+6,2.6,0,7); x.fill(); } }
+    x.strokeStyle="#5a2a14"; x.lineWidth=1.4; x.beginPath(); if(o.sad) x.arc(mx,hy+9,2.4,Math.PI+.3,-.3); else if(fc===4){ x.moveTo(mx-2.2,hy+7.5); x.lineTo(mx+2.2,hy+7.5); } else if(fc===5){ x.fillStyle="#7a2a1a"; x.arc(mx,hy+6,3,0,Math.PI); x.closePath(); x.fill(); } else x.arc(mx,hy+6,fc===2||fc===3?1.6:2.4,.2,Math.PI-.2); x.stroke();
+    if(o.sad){ const tw=(t/600)%1; x.fillStyle=`rgba(110,180,230,${1-tw})`; x.beginPath(); x.ellipse(side?ex:ex,hy+4+tw*8,1.3,2,0,0,7); x.fill(); }
+    if(o.fangs){ x.fillStyle="#fff"; x.beginPath(); x.moveTo(mx-3,hy+7); x.lineTo(mx-2,hy+10.5); x.lineTo(mx-1,hy+7); x.moveTo(mx+1,hy+7); x.lineTo(mx+2,hy+10.5); x.lineTo(mx+3,hy+7); x.fill(); }
+    if(o.beard){ x.fillStyle="#e8e4dc"; x.beginPath(); x.ellipse(mx*.8,hy+11,side?6:8,5,0,0,Math.PI); x.fill(); } }
+  if(st>=3){ for(let i=0;i<4;i++){ const a=t/900+i*Math.PI/2, sx=Math.cos(a)*24, sy=hy+8+Math.sin(a)*10, s=2+Math.sin(t/200+i)*1.2; x.fillStyle="#fff1a8";
+      x.beginPath(); x.moveTo(sx,sy-s*2); x.lineTo(sx+s*.6,sy); x.lineTo(sx,sy+s*2); x.lineTo(sx-s*.6,sy); x.closePath(); x.fill(); x.beginPath(); x.moveTo(sx-s*2,sy); x.lineTo(sx,sy+s*.6); x.lineTo(sx+s*2,sy); x.lineTo(sx,sy-s*.6); x.closePath(); x.fill(); } }
+  x.restore(); }
+const STAGES_ENL=[
+  {xp:0,   t:"ปุถุชน",     d:"ผู้ยังหนาด้วยกิเลส เพิ่งเริ่มต้นเดินบนเส้นทางธรรม", aura:null},
+  {xp:150, t:"กัลยาณชน",   d:"ปุถุชนผู้ดีงาม ศึกษาและปฏิบัติตามหลักธรรม",        aura:"#fff1c2"},
+  {xp:400, t:"โสดาบัน",    d:"ผู้เข้าสู่กระแสพระนิพพาน",                          aura:"#ffd98a"},
+  {xp:750, t:"สกทาคามี",   d:"ผู้จะกลับมาเกิดอีกเพียงครั้งเดียว",                 aura:"#ffc35c"},
+  {xp:1100,t:"อนาคามี",    d:"ผู้จะไม่กลับมาเกิดในกามภพอีก",                      aura:"#ffb03a"},
+  {xp:1450,t:"อรหันต์",    d:"ผู้สิ้นกิเลสโดยสมบูรณ์",                            aura:"#ffe066"}
+];
+const TRAVq=()=>!!(P&&P.g&&P.g[0]==="t");
+const isFem=g=>g==="f"||g==="tf";
+const TRAV_ST=[
+ {t:"ผู้เริ่มเรียน",d:"เพิ่งออกเดินทาง พร้อมเปิดใจเรียนรู้สิ่งใหม่"},
+ {t:"ผู้ใฝ่รู้",d:"ตั้งใจศึกษา ถามเมื่อสงสัย และจดบันทึกสิ่งที่ได้เรียน"},
+ {t:"ผู้รู้",d:"เข้าใจเนื้อหาสำคัญ อธิบายให้ผู้อื่นฟังได้"},
+ {t:"ผู้รอบรู้",d:"เชื่อมโยงความรู้หลายเรื่องเข้าด้วยกันได้"},
+ {t:"บัณฑิต",d:"ใช้ความรู้คิดวิเคราะห์และแก้ปัญหาในชีวิตจริงได้"},
+ {t:"นักปราชญ์",d:"รอบรู้ มีวิจารณญาณ และเคารพความเชื่อที่แตกต่าง"}];
+const VALLEY=[
+ {n:"ทางหินขรุขระ",m:"ก้าวแรกของการทบทวน ค่อย ๆ ทบทวนสิ่งที่ยังไม่เข้าใจ"},
+ {n:"ลำธารหมอก",m:"หมอกบังทางเหมือนความรู้ที่ยังไม่ชัด ตอบให้ชัดเพื่อข้ามไป"},
+ {n:"ช่องเขาแคบ",m:"ทางแคบต้องมีสมาธิ อ่านโจทย์ให้ครบก่อนตอบ"},
+ {n:"ป่าหนาม",m:"คำตอบที่ไม่ตรงประเด็นเหมือนหนามเกี่ยว ตอบให้ตรงคำถาม"},
+ {n:"หน้าผาลมแรง",m:"ลมแรงพัดผ่าน อย่าท้อ ทบทวนแล้วลองใหม่"},
+ {n:"ถ้ำมืด",m:"ในที่มืดต้องใช้แสงแห่งความรู้นำทาง"},
+ {n:"สะพานเชือก",m:"ทุกคำตอบที่ถูกคือแผ่นไม้อีกหนึ่งแผ่นบนสะพาน"},
+ {n:"ก้นหุบเขาลึก",m:"จุดที่ลึกที่สุด แต่ทุกคนไต่ขึ้นไปได้ด้วยความเพียร"}];
+const PEAK=[
+ {n:"เนินดอกไม้",m:"ความรู้เริ่มผลิบาน ได้โบนัสเมื่อตอบถูก"},
+ {n:"ลานสายลม",m:"ลมเย็นพัดพาความคิดที่แจ่มใส"},
+ {n:"สวนหนังสือ",m:"ดินแดนของผู้รักการอ่านและการเรียนรู้"},
+ {n:"หอดูดาว",m:"มองเห็นภาพรวม เชื่อมโยงความรู้ได้กว้างไกล"},
+ {n:"ทะเลเมฆ",m:"อยู่เหนือเมฆ คิดได้ลึกและรอบด้าน"},
+ {n:"ยอดเขาแห่งปัญญา",m:"จุดสูงสุดของการเดินทาง สำหรับผู้มุ่งมั่นเรียนรู้"}];
+const VALLEY_GUARD="ผู้เฝ้าประตูหุบเขา", PEAK_GUARD="ผู้รอบรู้เฝ้าหอปัญญา";
+const HL=()=>TRAVq()?VALLEY:HELLS, HV=()=>TRAVq()?PEAK:HEAVENS;
+const HG=()=>TRAVq()?Array(8).fill(VALLEY_GUARD):HELL_GUARD, HVG=()=>TRAVq()?Array(6).fill(PEAK_GUARD):HEAVEN_GUARD;
+const stName=i=>TRAVq()?TRAV_ST[i]:STAGES_ENL[i];
+function W(s){ if(!TRAVq()||!s) return s;
+  return String(s).replace(/พระมาลัย(เถระ)?/g,"ผู้เฒ่านำทาง").replace(/นายนิรยบาล/g,"ผู้เฝ้าประตูหุบเขา").replace(/เทวดาผู้เฝ้าประตู(วิมาน|สวรรค์)/g,"ผู้รอบรู้เฝ้าหอปัญญา")
+   .replace(/กรรมพาเธอ/g,"ผลสอบพาเธอ").replace(/บุญพาเธอ/g,"ความรู้พาเธอ").replace(/เปลวไฟลุกโชนขึ้นอีก!/g,"ลมแรงพัดผ่าน!")
+   .replace(/พ้นนรก/g,"พ้นหุบเขา").replace(/ขึ้นจากนรก/g,"ขึ้นจากหุบเขา").replace(/ไต่ขึ้นจากนรก/g,"ไต่ขึ้นจากหุบเขา").replace(/ติดนรก/g,"ติดหุบเขา")
+   .replace(/สวรรค์ 6 ชั้น/g,"ยอดเขาปัญญา 6 ชั้น").replace(/สวรรค์ชั้นที่/g,"ยอดเขาชั้นที่").replace(/สวรรค์ชั้น/g,"ยอดเขาชั้น").replace(/สวรรค์/g,"ยอดเขาปัญญา")
+   .replace(/นรก/g,"หุบเขาทบทวน").replace(/ขุมที่/g,"ชั้นที่").replace(/ขุมละ/g,"ชั้นละ").replace(/ขุม/g,"ชั้น").replace(/โลกมนุษย์/g,"ทางออกหุบเขา")
+   .replace(/วิมาน/g,"หอปัญญา").replace(/เทวดา/g,"ผู้รอบรู้").replace(/ท่านนักบวช/g,"ท่านนักเดินทาง").replace(/อุปสมบท/g,"ออกเดินทาง").replace(/🔥/g,"⛰️").replace(/กลับวัด/g,"กลับหน้าหลัก"); }
+
+const HELL_GUARD=["นายนิรยบาลผู้เฝ้าขุม 1","นายนิรยบาลถือด้ายดำ","นายนิรยบาลผู้คุมภูเขาเหล็ก","นายนิรยบาลแห่งควันไฟ","นายนิรยบาลแห่งเสียงร่ำไห้","นายนิรยบาลผู้คุมหลาวเหล็ก","นายนิรยบาลผู้คุมกำแพงไฟ","นายนิรยบาลแห่งอเวจี"];
+const HEAVEN_GUARD=["เทพบุตรผู้เฝ้าประตู","เทพบุตรเฝ้าเวชยันตปราสาท","เทพบุตรแห่งยามา","เทพบุตรแห่งดุสิต","เทพบุตรแห่งนิมมานรดี","เทพบุตรแห่งปรนิมมิตวสวัตดี"];
+const MALAI_SAY=["ทุกข์นี้เกิดจากความประมาท","ตอบด้วยปัญญาของตนเอง","อย่าท้อ บันไดอยู่ข้างหน้าแล้ว","สติคือแสงสว่างในที่มืด"];
+const DEVA_SAY=["สาธุ บุญของเธอพามาถึงที่นี่","ดอกไม้ทิพย์โปรยต้อนรับ","ทำดีได้ดี จงรักษาความดีไว้","ขอให้ปัญญาเจริญยิ่งขึ้น"];
+const GUIDE_SAY=["ทบทวนทีละเรื่อง ไม่ต้องรีบ","ตอบด้วยความเข้าใจของตนเอง","อย่าท้อ ทางขึ้นอยู่ข้างหน้าแล้ว","คนที่หลงทางคือคนที่หยุดเดิน"];
+const SAGE_SAY=["ความรู้พาเธอมาถึงที่นี่","ยิ่งรู้ยิ่งต้องถ่อมตน","ความรู้ที่ดีคือความรู้ที่นำไปใช้","ขอให้ปัญญาเจริญยิ่งขึ้น"];
+const LOST_SAY=["ทางไหนนะ…","น่าจะอ่านทวนมาก่อน…","เหนื่อยจัง…","อีกนิดเดียว…"];
+const SINNER_SAY=["ร้อนเหลือเกิน…","ข้าประมาทไปแล้ว…","โอย…","ถ้าย้อนเวลาได้…"];
+
+const STAGE_NPC={"u12": [{"city": "ท่าน้ำคงคา", "region": "ชมพูทวีปโบราณ", "npc": {"name": "ผู้เฒ่าแห่งชมพูทวีป", "skin": "#c99466", "cloth": "#6b8f3a", "hair": "#999", "beard": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ศาลาป่าไผ่", "region": "ลักษณะสำคัญของพระพุทธศาสนา", "npc": {"name": "พระเถระผู้เป็นอาจารย์", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งลักษณะสำคัญของพระพุทธศาสนา", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "ป่าอิสิปตนะ", "region": "ความไม่ประมาท · หัวใจเศรษฐี · ประสูติ", "npc": {"name": "บุตรเศรษฐีหนุ่ม", "skin": "#e8bf94", "cloth": "#7b4fa0", "hair": "#1e140c", "cap": "#c9a13b"}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "วิหารเชตวัน", "region": "พุทธประวัติ · การสอนและการเผยแผ่", "npc": {"name": "พระอุปัชฌาย์", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งพุทธประวัติ", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "หมู่บ้านริมคงคา", "region": "ชาดก · ศึกบอสอัตนัย", "npc": {"name": "หญิงชาวบ้าน", "skin": "#dcae80", "cloth": "#c0504d", "hair": "#24160c", "long": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}], "u34": [{"city": "ศาลาริมทาง", "region": "วันสำคัญทางพระพุทธศาสนา", "npc": {"name": "พระเถระผู้เป็นอาจารย์", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งวันสำคัญทางพระพุทธศาสนา", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "ลานเวียนเทียน", "region": "วันสำคัญ · ศาสนพิธี", "npc": {"name": "อุบาสิกาผู้ถือศีล", "skin": "#e0b088", "cloth": "#f2efe6", "hair": "#1e140c", "long": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ลานงานบุญ", "region": "หลักธรรม (อริยสัจ 4 · ขันธ์ 5)", "npc": {"name": "ชายหนุ่มชาวเมือง", "skin": "#d9a06f", "cloth": "#2f6b8f", "hair": "#2a1a10"}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "หอแห่งธรรม", "region": "หลักธรรมทางพระพุทธศาสนา", "npc": {"name": "พระอุปัชฌาย์", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งหลักธรรมทางพระพุทธศาสนา", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "ลานราตรี", "region": "หลักธรรม · ศึกบอสอัตนัย", "npc": {"name": "แม่เฒ่าชาวนคร", "skin": "#c99466", "cloth": "#6b4a8f", "hair": "#bbb", "long": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}], "u57": [{"city": "หอไตรกลางน้ำ", "region": "พระไตรปิฎกและพุทธศาสนสุภาษิต", "npc": {"name": "พระภิกษุผู้รักษาคัมภีร์", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งพระไตรปิฎกและพุทธศาสนสุภาษิต", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "ลานพุทธภาษิต", "region": "พระไตรปิฎก · การบริหารจิต", "npc": {"name": "นักปราชญ์หนุ่ม", "skin": "#e8bf94", "cloth": "#2f6b3a", "hair": "#1e140c"}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ป่าสมาธิ", "region": "การบริหารจิตและเจริญปัญญา", "npc": {"name": "พระธุดงค์", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งการบริหารจิตและเจริญปัญญา", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "ศาลาสาวก", "region": "พุทธสาวก พุทธสาวิกา", "npc": {"name": "อุบาสกผู้ศรัทธา", "skin": "#d9a06f", "cloth": "#8c2f3f", "hair": "#2a1a10"}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ท่าน้ำศาสนิกชน", "region": "ศาสนิกชนตัวอย่าง · ศึกบอสอัตนัย", "npc": {"name": "ครูผู้เฒ่า", "skin": "#c99466", "cloth": "#3f7f8c", "hair": "#bbb", "beard": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}], "u810": [{"city": "วัดประจำชุมชน", "region": "หน้าที่และมารยาทชาวพุทธ", "npc": {"name": "เจ้าอาวาส", "monk": true}, "intro": ["สาธุ {me} ศาลานี้มีคำถาม 4 ข้อ จากคัมภีร์แห่งหน้าที่และมารยาทชาวพุทธ", "ตั้งสติให้ดี แล้วตอบด้วยปัญญาของท่านเอง"], "outro": "สาธุ ท่านผ่านศาลานี้แล้ว เดินทางต่อเถิด"}, {"city": "ศาลาการเปรียญ", "region": "หน้าที่ชาวพุทธ · ความรู้ทั่วไปเกี่ยวกับศาสนา", "npc": {"name": "ไวยาวัจกรวัด", "skin": "#c99466", "cloth": "#6b8f3a", "hair": "#2a1a10"}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ตลาดหลายศาสนา", "region": "ความรู้ทั่วไปเกี่ยวกับศาสนา", "npc": {"name": "แม่ค้าในตลาด", "skin": "#e0b088", "cloth": "#2f6b8f", "hair": "#1e140c", "long": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ลานศาสนสัมพันธ์", "region": "ศาสนาสำคัญในประเทศไทย", "npc": {"name": "ผู้นำชุมชน", "skin": "#d9a06f", "cloth": "#7b4fa0", "hair": "#999", "beard": true}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}, {"city": "ลานสมานฉันท์", "region": "ศาสนาในไทย · ศึกบอสอัตนัย", "npc": {"name": "หัวหน้าห้องรุ่นพี่", "skin": "#e8bf94", "cloth": "#c0504d", "hair": "#1e140c"}, "intro": ["ท่านนักบวช ข้ามีเรื่องค้างคาใจ 4 เรื่อง ช่วยข้าคิดทีเถิด"], "outro": "ขอบใจท่านนักบวชมาก ข้าเข้าใจขึ้นเยอะเลย"}]};
+</script>
+<script>
+/* ===== ตั้งค่า ===== */
+const API_DEFAULT = "https://script.google.com/macros/s/AKfycbwAtUk2m2lnBNOX-j2LJf-KXG_IkCPJkLwGtqQ0HC_WBprhfFkc92mTXyS1VsP8EbxSoA/exec";
+const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
+const ROOMS = ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];
+const CHAPTERS = [
+  {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
+  {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
+  {id:"u57", icon:"📜", title:"หน่วย 5–7 พระไตรปิฎก บริหารจิต และพุทธสาวก", desc:"พระไตรปิฎกและพุทธศาสนสุภาษิต การบริหารจิตและเจริญปัญญา พุทธสาวก พุทธสาวิกา ศาสนิกชนตัวอย่าง", set:"5–7", req:"u34"},
+  {id:"u810", icon:"🤝", title:"หน่วย 8–10 หน้าที่ชาวพุทธและศาสนาในไทย", desc:"หน้าที่และมารยาทชาวพุทธ ความรู้ทั่วไปเกี่ยวกับศาสนา และศาสนาสำคัญในประเทศไทย", set:"8–10", req:"u57"}
+];
+const HELLS=[
+ {n:"สัญชีพนรก",m:"ชื่อแปลว่า “คืนชีพ” ผู้ใช้กรรมล้มลงแล้วฟื้นขึ้นมารับผลกรรมซ้ำอีก"},
+ {n:"กาฬสุตตนรก",m:"ชื่อแปลว่า “ด้ายดำ” นายนิรยบาลตีเส้นด้ายดำลงบนตัวผู้ใช้กรรม เหมือนช่างไม้ตีเส้นบนไม้"},
+ {n:"สังฆาตนรก",m:"ชื่อแปลว่า “บดกระทบ” ภูเขาเหล็กเคลื่อนเข้าหากันบีบผู้ใช้กรรม"},
+ {n:"โรรุวนรก",m:"ชื่อแปลว่า “ร้องคร่ำครวญ” เต็มไปด้วยควันไฟและเสียงร่ำไห้"},
+ {n:"มหาโรรุวนรก",m:"ชื่อแปลว่า “ร้องคร่ำครวญยิ่งนัก” ทุกข์หนักกว่าขุมก่อนหน้า"},
+ {n:"ตาปนนรก",m:"ชื่อแปลว่า “เผาให้ร้อน” ไฟลุกโชนไม่หยุด"},
+ {n:"มหาตาปนนรก",m:"ชื่อแปลว่า “เผาให้ร้อนยิ่ง” ร้อนแรงที่สุดก่อนถึงขุมล่างสุด"},
+ {n:"อเวจีมหานรก",m:"ชื่อแปลว่า “ไม่มีช่องว่าง” ทุกข์ไม่เว้นระยะ เป็นขุมลึกที่สุด สำหรับกรรมหนักที่สุด"}];
+const HEAVENS=[
+ {n:"จาตุมหาราชิกา",m:"สวรรค์ชั้นที่ 1 ท้าวจตุโลกบาลทั้ง 4 ดูแลรักษาโลกทั้งสี่ทิศ"},
+ {n:"ดาวดึงส์",m:"สวรรค์ชั้นที่ 2 มีพระอินทร์เป็นใหญ่ พระพุทธเจ้าเสด็จขึ้นไปแสดงธรรมโปรดพุทธมารดาที่ชั้นนี้"},
+ {n:"ยามา",m:"สวรรค์ชั้นที่ 3 ดินแดนของเทวดาผู้ปราศจากความทุกข์"},
+ {n:"ดุสิต",m:"สวรรค์ชั้นที่ 4 แดนแห่งความยินดีเป็นนิจ เป็นที่ประทับของพระโพธิสัตว์ก่อนลงมาตรัสรู้"},
+ {n:"นิมมานรดี",m:"สวรรค์ชั้นที่ 5 เทวดาเนรมิตสิ่งที่ปรารถนาได้เอง"},
+ {n:"ปรนิมมิตวสวัตดี",m:"สวรรค์ชั้นที่ 6 สูงสุดในฉกามาพจร มีผู้อื่นเนรมิตสิ่งที่ปรารถนาให้"}];
+const Q_TIME=75, W_TIME=600, R_TIME=300, LEAVE_SEC=15, HEAVEN_STEP=0.5, PASS_PCT=0.6, HEAVEN_PCT=0.8;
+
+/* ===== เครื่องมือเล็ก ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ข้อความโจทย์จากเซิร์ฟเวอร์: กันสคริปต์ แต่ยอมให้ตัวหนา/ขึ้นบรรทัด */
+const rich=s=>esc(s).replace(/&lt;(\/?)(b|i|u|br|small)\s*\/?&gt;/gi,"<$1$2>");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>Math.round(Number(n||0)*100)/100;
+const lget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+function toast(t,ms){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display="none",ms||3000);}
+function modal(html,btns){ $("mbox").innerHTML=html+`<div style="margin-top:12px">${(btns||[["ตกลง",null]]).map((b,i)=>`<button class="btn ${b[2]||""}" data-i="${i}">${esc(b[0])}</button>`).join("")}</div>`;
+  $("modal").classList.add("on");
+  $("mbox").querySelectorAll("button[data-i]").forEach(el=>el.onclick=()=>{ $("modal").classList.remove("on"); const f=(btns||[])[el.dataset.i]; if(f&&f[1]) f[1](); }); }
+function errMsg(e){ return String((e&&e.message)||e||"เกิดข้อผิดพลาด").replace(/^(GATE|CODE|SESSION|RESEND|AUTH):\s*/,""); }
+
+/* ===== เรียกเซิร์ฟเวอร์ (Apps Script) ===== */
+async function api(fn,...a){
+  const N=/^(finish|answer|submit|realm|start|login)/.test(fn)?5:2; let last;
+  for(let i=0;i<=N;i++){
+    let j=null;
+    try{
+      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,a}),redirect:"follow"});
+      j=await r.json();
+    }catch(e){ last=e; if(i<N){ await sleep(900*(i+1)+Math.random()*900); continue; } throw new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจเน็ตแล้วลองใหม่"); }
+    if(j.ok) return j.r;
+    const m=String(j.e||"เกิดข้อผิดพลาด");
+    if(/^AUTH/.test(m)){ logout(); throw new Error(m); }
+    if(/ล็อก|[Ll]ock|BUSY|ลองใหม่|too many|Service invoked|timed out|Exceeded/.test(m)&&i<N){ last=new Error(m); await sleep(800+Math.random()*1500*(i+1)); continue; }
+    throw new Error(m);
+  }
+  throw last;
+}
+
+/* ===== สถานะ ===== */
+let ME=lget("dh2:me",null);        // {key,token,name,room,at}
+let CHS={};                         // คะแนนรายบทจากเซิร์ฟเวอร์
+let STATUS={ann:[],gates:null,needCode:false};
+let RETAKE=null;
+if(ME&&Date.now()-(ME.at||0)>11.5*3600e3) ME=null;
+
+function logout(){ ME=null; try{localStorage.removeItem("dh2:me");}catch(e){} stopTimer(); EX=null; RL=null; renderLogin(); }
+function setWho(){ $("who").innerHTML=ME?`${esc(ME.name)}<br>${esc(ME.room)} เลขที่ ${esc(ME.key.split("|")[1])} <button onclick="confirmLogout()">ออก</button>`:""; }
+function confirmLogout(){ if(EX&&!EX.finished) return toast("ทำข้อสอบให้จบก่อนค่อยออก"); modal("<h3>ออกจากระบบ?</h3>",[["ออก",logout,"red"],["ยกเลิก",null,"ghost"]]); }
+
+/* ===== เปิดในไลน์ ===== */
+(function(){ if(/Line\//i.test(navigator.userAgent)){ $("lineban").classList.remove("hide"); const u=new URL(location.href); u.searchParams.set("openExternalBrowser","1"); $("lineOpen").href=u.toString(); } })();
+
+/* ===== หน้าเข้าสู่ระบบ ===== */
+function renderLogin(){
+  setWho();
+  $("app").innerHTML=`<div class="card"><h2>เข้าสู่ระบบ</h2>
+    <p class="small">วิชาพระพุทธศาสนา ส31102 · สอบท้ายหน่วย ด่านแก้ตัว และส่งใบงาน</p>
+    <label>ห้อง</label><select id="lgRoom"><option value="">เลือกห้อง</option>${ROOMS.map(r=>`<option>${r}</option>`).join("")}</select>
+    <label>เลขที่ / ชื่อ</label><select id="lgNo" disabled><option>เลือกห้องก่อน</option></select>
+    <label>PIN 4 หลัก</label><input id="lgPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <div id="joinBox" class="hide"><label>รหัสจากครู (ตั้ง PIN ครั้งแรก)</label><input id="lgJoin" autocomplete="off"></div>
+    <div class="err" id="lgErr"></div>
+    <button class="btn dark full" id="lgGo">เข้าสู่ระบบ</button>
+    <p class="small" style="margin-top:10px">ครั้งแรกให้ตั้ง PIN ใหม่ 4 หลักแล้วจำไว้ ลืม PIN ให้แจ้งครูรีเซ็ต</p></div>`;
+  let roster=[];
+  $("lgRoom").onchange=async()=>{ const r=$("lgRoom").value; const s=$("lgNo"); s.disabled=true; s.innerHTML="<option>กำลังโหลด…</option>";
+    if(!r){ s.innerHTML="<option>เลือกห้องก่อน</option>"; return; }
+    try{ roster=await api("getRoster",r)||[]; s.innerHTML=`<option value="">เลือกเลขที่</option>`+roster.map(x=>`<option value="${esc(x.no)}">${esc(x.no)}. ${esc(x.name)}${x.hasPin?"":" (ยังไม่ตั้ง PIN)"}</option>`).join(""); s.disabled=false; }
+    catch(e){ s.innerHTML="<option>โหลดรายชื่อไม่ได้</option>"; $("lgErr").textContent=errMsg(e); } };
+  $("lgNo").onchange=()=>{ const x=roster.find(y=>y.no===$("lgNo").value); $("lgErr").textContent=x&&!x.hasPin?"ยังไม่เคยตั้ง PIN: พิมพ์ PIN ใหม่ที่ต้องการ 4 หลัก":""; };
+  $("lgGo").onclick=async()=>{
+    const room=$("lgRoom").value, no=$("lgNo").value, pin=$("lgPin").value.trim(), join=$("lgJoin").value.trim();
+    if(!room||!no) return $("lgErr").textContent="เลือกห้องและเลขที่ก่อน";
+    if(!/^\d{4}$/.test(pin)) return $("lgErr").textContent="PIN ต้องเป็นตัวเลข 4 หลัก";
+    const b=$("lgGo"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังเข้าสู่ระบบ';
+    let dev=lget("dh2:dev",""); if(!dev){ dev=Math.random().toString(36).slice(2,12); lset("dh2:dev",dev); }
+    try{ const r=await api("loginStudent",room,no,pin,dev,join);
+      if(!r.ok){ if(r.needJoin) $("joinBox").classList.remove("hide"); $("lgErr").textContent=r.msg||"เข้าไม่ได้"; b.disabled=false; b.textContent="เข้าสู่ระบบ"; return; }
+      ME={key:room+"|"+no,token:r.token,name:r.name,room,at:Date.now()}; lset("dh2:me",ME);
+      CHS=(r.player&&r.player.chapters)||{}; setLook(r.player);
+      if(r.first) toast("ตั้ง PIN เรียบร้อย จำ PIN นี้ไว้ใช้ครั้งต่อไป",4500);
+      renderHome(false);
+    }catch(e){ $("lgErr").textContent=errMsg(e); b.disabled=false; b.textContent="เข้าสู่ระบบ"; }
+  };
+}
+
+/* ===== หน้าหลัก ===== */
+function setLook(p){ if(!p) return; P={g:p.g||"m",skin:p.skin||null,face:p.face||0,glasses:!!p.glasses,xp:Number(p.xp)||0}; }
+function meSvg(){ const e=STAGES_ENL.reduce((a,x,i)=>P.xp>=x.xp?i:a,0); return {svg:charSvg(P.g,{skin:P.skin||TONES[1],face:P.face||0,glasses:P.glasses,aura:STAGES_ENL[e].aura,stage:e,elder:e>=5}), st:stName(e)}; }
+function chapCleared(id){ const d=CHS[id]; if(!d) return false; return !(d.fate&&d.fate.type==="hell"&&!d.fate.done); }
+async function refresh(){
+  const [p,s]=await Promise.all([api("getPlayer",ME.key,ME.token).catch(e=>{ if(/^AUTH/.test(e.message)) throw e; return undefined; }), api("getStatus",ME.room).catch(()=>null)]);
+  if(p!==undefined){ CHS=(p&&p.chapters)||{}; setLook(p); }
+  if(s) STATUS=s;
+}
+async function renderHome(reload){
+  stopTimer(); EX=null; RL=null; setWho();
+  if(!ME) return renderLogin();
+  $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังโหลด…</div>`;
+  try{ await refresh(); }catch(e){ return; }
+  const g=STATUS.gates||{};
+  let h=(STATUS.ann||[]).map(a=>`<div class="ann">📢 ${esc(a.text||a.t||"")}</div>`).join("");
+  { const m=meSvg(); h+=`<div class="card me"><div class="av">${m.svg}</div><div><div class="small">ตัวฉัน</div><h2 style="margin:0">${esc(ME.name)}</h2><div class="small">${esc(W(m.st.t))} · ${esc(W(m.st.d))}</div></div></div>`; }
+  h+=`<div class="card"><h2>สอบท้ายหน่วย</h2><p class="small">${W(`รอบแรกคือรอบจริง นับคะแนน · หลังจากนั้นฝึกซ้ำได้ไม่จำกัด · ได้ต่ำกว่า ${PASS_PCT*100}% ต้องผ่านด่านนรกก่อนสอบหน่วยถัดไป · ได้เกิน ${HEAVEN_PCT*100}% ขึ้นสวรรค์รับโบนัส`)}</p></div>`;
+  CHAPTERS.forEach(c=>{
+    const d=CHS[c.id], f=d&&d.fate, reqOk=!c.req||chapCleared(c.req), gate=!d&&g[c.id]===false;
+    let tags="", act="";
+    if(d){
+      tags+=`<span class="tag">คะแนนรอบจริง ${fmt(d.first)}/${d.max}</span>`;
+      if(d.best>d.first) tags+=`<span class="tag">ฝึกได้สูงสุด ${fmt(d.best)}</span>`;
+      if(f&&f.type==="hell") tags+=f.done?`<span class="tag ok">พ้นนรกแล้ว · ปรับเป็น ${fmt(f.adj)}/${d.max}</span>`:`<span class="tag hell">ต้องผ่านด่านนรก · ขุม ${f.at}</span>`;
+      if(f&&f.type==="heaven") tags+=f.done?`<span class="tag sky">ครบ 6 ชั้นสวรรค์ · โบนัส +${fmt(f.bonus)}</span>`:`<span class="tag sky">ขึ้นสวรรค์ได้ · ชั้น ${f.at}/6</span>`;
+      if(f&&!f.done) act+=W(f.type==="hell"?`<button class="btn red" onclick="openRealm('${c.id}')">ลงนรก ไต่ขึ้นมาแก้ตัว</button>`:`<button class="btn sky" onclick="openRealm('${c.id}')">ขึ้นสวรรค์ รับโบนัส</button>`);
+      act+=`<button class="btn ghost" onclick="startExam('${c.id}')">ฝึกซ้ำ (ไม่นับคะแนน)</button>`;
+    } else if(gate){ tags+=`<span class="tag">ครูยังไม่เปิดหน่วยนี้</span>`; }
+    else if(!reqOk){ tags+=`<span class="tag">ต้องผ่าน${esc(CHAPTERS.find(x=>x.id===c.req).title.split(" ").slice(0,2).join(" "))} ก่อน</span>`; }
+    else act+=`<button class="btn dark" onclick="startExam('${c.id}')">เริ่มสอบรอบจริง</button>`;
+    h+=`<div class="card unit"><div class="ic">${c.icon}</div><div class="bd"><h2>${esc(c.title)}</h2><div class="small">${esc(c.desc)}</div><div style="margin-top:6px">${W(tags)}</div>${act?`<div style="margin-top:4px">${act}</div>`:""}</div></div>`;
+  });
+  h+=`<div class="card"><h2>ใบงานที่ 10–21</h2><p class="small">หน้าส่งใบงานแบบใหม่จะเพิ่มในรอบถัดไป</p></div>`;
+  $("app").innerHTML=h; scrollTo(0,0);
+}
+
+function npcSvg(n){ return n.monk?monk("m",{skin:"#d9a878",elder:1,stage:1}):villagerSvg({skin:n.skin||"#e0b088",cloth:n.cloth||"#6b8f3a",hair:n.hair||"#3a2414",beard:n.beard,long:n.long,cap:n.cap}); }
+/* ผู้เฝ้าด่านนรก/สวรรค์ วาดด้วยโค้ดเดิม (chibi) ลงผืนผ้าใบ */
+function guardOpt(H,lv){ const TV=TRAVq();
+  if(TV) return H?{robe:"#6b4a2a",skin:"#c99466",hair:"#d8d8d8",beard:1,elder:1,big:1.2,cap:"#8a6a3a"}:{robe:["#f4f1ea","#d9e8f5","#e8e0f5","#f5ecd0","#dff2e8","#f5e6ee"][lv-1],skin:"#e0b088",hair:"#e8e8e8",beard:1,elder:1,big:1.15,sash:"#c9a13b"};
+  return H?{robe:"#3a2216",skin:lv%2?"#a3311f":"#2f6b4a",hair:"#140804",horns:"#efe3c4",fangs:1,club:1,big:1.25}
+    :(lv===1?{robe:"#f2f2f2",skin:"#e8c9a0",crown:1,sword:1,big:1.2,sash:"#c9a13b"}:{robe:["#ffd6e0","#d9c9ff","#ffe7a8","#c9f2df","#ffe0f0"][lv-2],skin:"#f3d2a8",crown:1,sash:"#e0b43a",big:1.15}); }
+function drawGuard(cv,o){ try{ const d=window.devicePixelRatio||1, w=120, h=150; cv.width=w*d; cv.height=h*d; const x=cv.getContext("2d"); x.scale(d,d); o.sc=46; chibi(x,o,w/2,h-10,0,0,false,0); }catch(e){} }
+
+/* ===== ตัวจับเวลา ===== */
+let TM=null;
+function startTimer(sec,onEnd){ stopTimer(); const t0=Date.now(), el=$("tmr"); if(!el) return;
+  const tick=()=>{ const left=Math.max(0,sec-(Date.now()-t0)/1000); el.querySelector("i").style.width=(left/sec*100)+"%"; el.classList.toggle("low",left<15);
+    const s=$("tmrT"); if(s) s.textContent=left>90?`เหลือ ${Math.ceil(left/60)} นาที`:`เหลือ ${Math.ceil(left)} วินาที`;
+    if(left<=0){ stopTimer(); onEnd&&onEnd(); } };
+  tick(); TM=setInterval(tick,1000); }
+function stopTimer(){ if(TM){ clearInterval(TM); TM=null; } }
+
+/* ===== สอบ ===== */
+let EX=null;  // {c, s, items, i, official, audit, busy, active}
+async function startExam(chId){
+  const c=CHAPTERS.find(x=>x.id===chId), official=!CHS[chId];
+  let code="";
+  if(official&&STATUS.needCode){
+    code=await new Promise(res=>{ modal(`<h3>รหัสสอบ</h3><p class="small">ใส่รหัสที่ครูบอกในห้องเรียน</p><input id="exCode" autocomplete="off">`,[["เริ่มสอบ",()=>res($("exCode").value.trim()),"dark"],["ยกเลิก",()=>res(null),"ghost"]]); setTimeout(()=>{const i=$("exCode"); if(i) i.focus();},50); });
+    if(code===null) return;
+  }
+  if(official&&!STATUS.needCode){ const go=await new Promise(res=>modal(`<h3>เริ่มสอบรอบจริง</h3><p>${esc(c.title)}</p><p class="small">รอบนี้นับคะแนน · ปรนัยข้อละ ${Q_TIME} วินาที อัตนัยข้อละ ${W_TIME/60} นาที · ออกจากหน้านี้เกิน ${LEAVE_SEC} วินาทีระหว่างตอบปรนัย ข้อนั้นนับว่าผิด</p>`,[["เริ่มเลย",()=>res(true),"dark"],["ยังก่อน",()=>res(false),"ghost"]])); if(!go) return; }
+  $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเตรียมข้อสอบ…</div>`;
+  let s;
+  try{ s=await api("startExam",ME.key,ME.token,chId,code); }
+  catch(e){ modal(`<h3>เริ่มสอบไม่ได้</h3><p>${esc(errMsg(e))}</p>`); return renderHome(); }
+  const items=[];
+  s.stages.forEach((st,si)=>{ st.qs.forEach((q,qi)=>items.push({t:"mc",si,qi,q})); st.writtens.forEach((w,wi)=>items.push({t:"w",si,wi,w})); });
+  EX={c,s,items,i:0,official:s.official,audit:{leaves:0,pastes:0,timeouts:0,forfeits:0},busy:false,active:null,finished:false};
+  if(s.resumed) toast("ต่อจากข้อที่ค้างไว้ ข้อที่ตอบแล้วใช้คำตอบเดิม",4000);
+  nextItem();
+}
+function doneItem(it){ const a=EX.s.answered||{}, w=EX.s.wres||{}; return it.t==="mc"?!!a[it.si+"_"+it.qi]:!!w[it.si+"_"+it.wi]; }
+function nextItem(){
+  stopTimer();
+  while(EX.i<EX.items.length&&doneItem(EX.items[EX.i])) EX.i++;
+  if(EX.i>=EX.items.length) return finishExam();
+  const it=EX.items[EX.i], n=EX.i+1, N=EX.items.length;
+  const SN=(STAGE_NPC[EX.c.id]||[])[it.si]||null, firstOfStage=!EX.items.slice(0,EX.i).some(x=>x.si===it.si);
+  const npcHtml=SN?`<div class="npc"><div class="av">${npcSvg(SN.npc)}</div><div class="say"><b>${esc(SN.npc.name)} · ${esc(SN.city)}</b>${esc(firstOfStage&&SN.intro&&SN.intro.length?W(SN.intro.join(" ")).replace(/\{me\}/g,ME.name.split(" ")[0]):(it.t==="w"?"ข้อนี้ให้เขียนอธิบายด้วยความเข้าใจของตนเอง":W(GUIDE_SAY[EX.i%GUIDE_SAY.length])))}</div></div>`:"";
+  const head=`<div class="qhead"><span>${esc(EX.c.title.split(" ").slice(0,2).join(" "))} · ${EX.official?"รอบจริง":"รอบฝึก"}</span><span>ข้อ ${n}/${N}</span></div><div class="bar"><i style="width:${(n-1)/N*100}%"></i></div>`;
+  if(it.t==="mc"){
+    EX.active="mc";
+    $("app").innerHTML=`<div class="card">${head}${npcHtml}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div><div class="qtext">${rich(it.q.q)}</div><div id="opts">${it.q.o.map((o,k)=>`<button class="opt" data-k="${k}">${rich(o)}</button>`).join("")}</div><div id="qres"></div></div>`;
+    document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>answerMC(Number(b.dataset.k)));
+    startTimer(Q_TIME,()=>{ EX.audit.timeouts++; answerMC(-1); });
+  } else {
+    EX.active="w"; const w=it.w;
+    $("app").innerHTML=`<div class="card">${head}${npcHtml}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div><div class="small">ข้อเขียน · ${w.max} คะแนน</div><div class="qtext">${rich(w.q)}</div>
+      ${w.parts.map((p,j)=>`<div class="part"><label>${w.parts.length>1?`${esc(p.k||("ส่วนที่ "+(j+1)))} (${p.max} คะแนน)`:"คำตอบ"}</label><textarea data-j="${j}" maxlength="900" placeholder="${esc(p.hint||"พิมพ์คำตอบเป็นประโยค")}"></textarea></div>`).join("")}
+      <div class="err" id="wErr"></div><button class="btn dark full" id="wSend">ส่งคำตอบข้อนี้</button><div id="qres"></div></div>`;
+    document.querySelectorAll("textarea").forEach(t=>{ ["paste","drop"].forEach(ev=>t.addEventListener(ev,e=>{ e.preventDefault(); EX.audit.pastes++; toast("ต้องพิมพ์เอง วางข้อความไม่ได้ (บันทึกส่งครูแล้ว)"); })); });
+    $("wSend").onclick=()=>answerW(false);
+    startTimer(W_TIME,()=>answerW(true));
+  }
+  scrollTo(0,0);
+}
+async function answerMC(k){
+  if(EX.busy) return; EX.busy=true; stopTimer(); EX.active=null;
+  const it=EX.items[EX.i]; document.querySelectorAll("#opts .opt").forEach(b=>b.disabled=true);
+  let r;
+  try{ r=await api("answerMC",ME.key,ME.token,EX.s.sid,it.si,it.qi,k); }
+  catch(e){ EX.busy=false; $("qres").innerHTML=`<div class="err">ส่งไม่สำเร็จ: ${esc(errMsg(e))}</div><button class="btn" onclick="retryMC(${k})">ส่งอีกครั้ง</button>`; return; }
+  (EX.s.answered=EX.s.answered||{})[it.si+"_"+it.qi]={c:k};
+  const bs=document.querySelectorAll("#opts .opt");
+  if(!EX.official&&r.all){
+    bs.forEach((b,j)=>{ if(r.all[j]>=1) b.classList.add("right"); else if(j===k) b.classList.add("wrong"); });
+    $("qres").innerHTML=`<div class="ex">${r.ok?'<b class="ok">✓ ถูกต้อง</b>':k<0?'<b class="no">หมดเวลา</b>':'<b class="no">✗ ยังไม่ถูก</b>'}${r.e?`<div style="margin-top:4px">${rich(r.e)}</div>`:""}</div><button class="btn dark full" id="nx">ข้อต่อไป</button>`;
+    $("nx").onclick=()=>{ EX.busy=false; EX.i++; nextItem(); };
+  } else {
+    if(k>=0&&bs[k]) bs[k].style.borderColor="var(--teak)";
+    $("qres").innerHTML=`<div class="small" style="margin-top:6px">${k===-1?"หมดเวลา ":k===-2?"ข้อนี้นับว่าผิดเพราะออกจากหน้าสอบ ":""}บันทึกคำตอบแล้ว</div>`;
+    setTimeout(()=>{ EX.busy=false; EX.i++; nextItem(); },k<0?1600:700);
+  }
+}
+function retryMC(k){ $("qres").innerHTML=""; answerMC(k); }
+async function answerW(force){
+  if(EX.busy) return; const it=EX.items[EX.i];
+  const A=[...document.querySelectorAll("textarea[data-j]")].map(t=>t.value.trim());
+  if(!force&&A.every(a=>!a)) return $("wErr").textContent="ยังไม่ได้เขียนคำตอบ";
+  if(!force&&A.some(a=>!a)&&!confirm("ยังมีช่องที่ว่างอยู่ ส่งเลยไหม?")) return;
+  EX.busy=true; stopTimer(); EX.active=null;
+  document.querySelectorAll("textarea[data-j]").forEach(t=>t.readOnly=true);
+  const b=$("wSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่ง…';
+  let r;
+  try{ r=await api("answerWritten",ME.key,ME.token,EX.s.sid,it.si,it.wi,A); }
+  catch(e){ EX.busy=false; b.disabled=false; b.textContent="ส่งอีกครั้ง"; document.querySelectorAll("textarea[data-j]").forEach(t=>t.readOnly=false); $("wErr").textContent="ส่งไม่สำเร็จ: "+errMsg(e); return; }
+  (EX.s.wres=EX.s.wres||{})[it.si+"_"+it.wi]=r; b.remove();
+  const pend=r.pending||/รอ/.test(r.by||"");
+  $("qres").innerHTML=`<div class="ex">${force?"หมดเวลา ส่งคำตอบที่เขียนไว้แล้ว<br>":""}${pend?"ส่งแล้ว AI จะตรวจข้อนี้ภายหลัง คะแนนเบื้องต้น "+fmt(r.total)+"/"+it.w.max:`ได้ <b>${fmt(r.total)}/${it.w.max}</b>`}${r.feedback&&!pend?`<div style="margin-top:4px">${esc(r.feedback)}</div>`:""}</div><button class="btn dark full" id="nx">ต่อไป</button>`;
+  $("nx").onclick=()=>{ EX.busy=false; EX.i++; nextItem(); };
+}
+async function finishExam(){
+  stopTimer(); EX.active=null;
+  $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังรวมคะแนน…</div>`;
+  let o;
+  try{ o=await api("finishExam",ME.key,ME.token,EX.s.sid,{leaves:EX.audit.leaves,pastes:EX.audit.pastes,timeouts:EX.audit.timeouts,forfeits:EX.audit.forfeits,level:"",stage:"หน้าเว็บถาม-ตอบ"}); }
+  catch(e){ $("app").innerHTML=`<div class="card"><h2>ส่งคะแนนไม่สำเร็จ</h2><p>${esc(errMsg(e))}</p><button class="btn dark" onclick="finishExam()">ลองส่งอีกครั้ง</button></div>`; return; }
+  EX.finished=true;
+  const pct=o.tMax?o.total/o.tMax:0, f=o.rec&&o.rec.fate;
+  let fateHtml="";
+  if(o.official&&f&&!f.done){
+    fateHtml=W(f.type==="hell"
+      ?`<div class="card realm-hell"><h2>🔥 ได้ต่ำกว่า ${PASS_PCT*100}%</h2><p>กรรมพาลงสู่ขุมที่ ${f.at} · ${esc(HL()[f.at-1].n)} ${esc(HG()[f.at-1])} สั่งให้ตอบคำถามให้ผ่านขุมละ 1 ข้อ ไต่ขึ้นมาให้ถึงโลกมนุษย์ แล้วคะแนนบทนี้จะปรับเป็น ${PASS_PCT*100}% (${Math.round(o.tMax*PASS_PCT)}/${o.tMax})</p><button class="btn" onclick="openRealm('${EX.c.id}')">ลงนรก เริ่มไต่ขึ้น</button></div>`
+      :`<div class="card realm-sky"><h2>☁️ ได้มากกว่า ${HEAVEN_PCT*100}%</h2><p>บุญพาขึ้นสู่สวรรค์ 6 ชั้น ตอบถูกชั้นละ ${HEAVEN_STEP} คะแนน รวมโบนัสสูงสุด +${HEAVEN_STEP*6}</p><button class="btn sky" onclick="openRealm('${EX.c.id}')">ขึ้นสวรรค์</button></div>`);
+  }
+  const rv=(o.review||[]).map((r,i)=>`<div class="rv">${i+1}. ${rich(r.q)}<br>ตอบ: ${esc(r.mine)} ${r.ok?'<b class="ok">✓</b>':'<b class="no">✗</b>'}${r.ok?"":`<br>ข้อถูก: ${esc(r.right)}`}${r.e?`<div class="small">${rich(r.e)}</div>`:""}</div>`).join("");
+  $("app").innerHTML=`<div class="card"><h2>${esc(EX.c.title)}</h2><div class="small">${o.official?"รอบจริง (นับคะแนน)":"รอบฝึก"}</div>
+    <div class="big">${fmt(o.total)} / ${o.tMax}</div>
+    <div class="small">ปรนัย ${fmt(o.mc)}/${o.mcMax} · ข้อเขียน ${fmt(o.written)}/${o.wMax} (ข้อเขียนที่ AI ยังไม่ตรวจ คะแนนอาจเพิ่มภายหลัง)</div>
+    <div class="bar"><i style="width:${Math.min(100,pct*100)}%"></i></div></div>
+    ${fateHtml}
+    <div class="card"><details><summary>ดูเฉลยปรนัย</summary>${rv||'<p class="small">ไม่มีข้อปรนัย</p>'}</details></div>
+    <button class="btn dark full" onclick="renderHome()">กลับหน้าหลัก</button>`;
+  scrollTo(0,0);
+}
+
+/* ออกจากหน้าสอบ: เกิน 15 วินาทีนับเป็นออกจากเกม · ระหว่างปรนัย ข้อนั้นนับว่าผิด */
+let AWAY=null;
+function goneAway(){ if(!EX||!EX.active||EX.busy||AWAY) return; AWAY={t:Date.now(),act:EX.active,i:EX.i}; }
+function cameBack(){ if(!AWAY) return; const a=AWAY; AWAY=null;
+  if(!EX||!EX.active||EX.i!==a.i||Date.now()-a.t<LEAVE_SEC*1000) return;
+  EX.audit.leaves++;
+  if(a.act==="mc"&&EX.active==="mc"){ EX.audit.forfeits++; answerMC(-2); modal(`<h3>⚠️ ออกจากหน้าสอบระหว่างตอบ</h3><p>ออกจากหน้านี้ครั้งที่ ${EX.audit.leaves} ข้อนี้จึงนับว่าตอบผิด และบันทึกส่งครูแล้ว</p>`); }
+  else modal(`<h3>⚠️ ออกจากหน้าสอบระหว่างเขียน</h3><p>ออกจากหน้านี้ครั้งที่ ${EX.audit.leaves} บันทึกส่งครูแล้ว เวลาเขียนยังเดินต่อ</p>`); }
+document.addEventListener("visibilitychange",()=>document.hidden?goneAway():cameBack());
+window.addEventListener("blur",goneAway); window.addEventListener("focus",cameBack);
+window.addEventListener("beforeunload",e=>{ if(EX&&!EX.finished){ e.preventDefault(); e.returnValue=""; } });
+
+/* ===== ด่านนรก / สวรรค์ ===== */
+let RL=null; // {c, f, q:[], item, busy, pastes}
+async function openRealm(chId){
+  stopTimer(); EX=null;
+  const c=CHAPTERS.find(x=>x.id===chId);
+  $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดด่าน…</div>`;
+  try{ await refresh(); if(!RETAKE) RETAKE=(await api("apiMeta")).retake; }
+  catch(e){ modal(`<h3>เปิดด่านไม่ได้</h3><p>${esc(errMsg(e))}</p>`); return renderHome(); }
+  const d=CHS[chId], f=d&&d.fate;
+  if(!f||f.done) return renderHome();
+  RL={c,f,max:d.max||30,q:lget("dh2:rq:"+ME.key+":"+chId,[]),busy:false,pastes:0};
+  askRealm();
+}
+function realmItems(){ return (RETAKE&&RETAKE[RL.c.set])||[]; }
+function realmHead(){
+  const f=RL.f, H=f.type==="hell", L=H?HL():HV(), lv=L[f.at-1]||L[0], gname=(H?HG():HVG())[f.at-1]||"", say=(H?MALAI_SAY:DEVA_SAY)[(f.at+(f.log||[]).length)%4];
+  const dp=f.depth||f.at, steps=H?Array.from({length:dp},(_,i)=>`<span class="${i<dp-f.at?"on":""}"></span>`).join(""):HEAVENS.map((_,i)=>`<span class="${i<f.at-1?"on":""}"></span>`).join("");
+  return W(`<div class="card ${H?"realm-hell":"realm-sky"}"><div class="small">${esc(RL.c.title)}</div><h2>${H?`🔥 ขุมที่ ${f.at} · ${esc(lv.n)}`:`☁️ ชั้นที่ ${f.at} · ${esc(lv.n)}`}</h2><div class="small">${esc(lv.m)}</div><div class="steps">${steps}</div><div class="small">${H?`ตอบผ่าน 1 ข้อ ไต่ขึ้น 1 ขุม · ถึงโลกมนุษย์แล้วคะแนนปรับเป็น ${Math.round(RL.max*PASS_PCT)}/${RL.max}`:`โบนัสสะสม +${fmt(f.bonus)} · ตอบถูกได้ +${HEAVEN_STEP} ตอบได้ชั้นละครั้งเดียว`}</div><div class="guard"><canvas id="gcv"></canvas><div class="say"><b>${esc(gname)}</b>${esc(say)}</div></div></div>`);
+}
+function askRealm(){
+  const f=RL.f; if(f.done) return realmDone();
+  const all=realmItems(); if(!all.length){ $("app").innerHTML=`<div class="card">ไม่พบคำถามของด่านนี้</div>`; return; }
+  RL.q=RL.q.filter(n=>all.some(x=>x.n===n)); if(!RL.q.length) RL.q=shuffle(all.map(x=>x.n)); lset("dh2:rq:"+ME.key+":"+RL.c.id,RL.q);
+  RL.item=all.find(x=>x.n===RL.q[0]);
+  $("app").innerHTML=realmHead()+`<div class="card"><div class="qtext">${rich(RL.item.q)}</div>
+    <p class="small">ด่านนี้ออกไปค้นข้อมูลเพิ่มได้ ไม่ตัดคะแนน แต่ต้องพิมพ์คำตอบเอง</p>
+    <div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div>
+    <textarea id="rAns" maxlength="900" placeholder="ตอบให้ได้ใจความ 2–4 บรรทัด"></textarea>
+    <div class="err" id="rErr"></div><button class="btn dark full" id="rSend">ส่งคำตอบ</button><div id="rRes"></div></div>
+    <button class="btn ghost" onclick="renderHome()">กลับหน้าหลัก (ทำต่อทีหลังได้)</button>`;
+  { const cv=$("gcv"); if(cv) drawGuard(cv,guardOpt(RL.f.type==="hell",RL.f.at)); }
+  const t=$("rAns"); ["paste","drop"].forEach(ev=>t.addEventListener(ev,e=>{ e.preventDefault(); RL.pastes++; toast("ต้องพิมพ์เอง วางข้อความไม่ได้ (บันทึกส่งครูแล้ว)"); }));
+  $("rSend").onclick=()=>sendRealm(false);
+  startTimer(R_TIME,()=>sendRealm(true));
+  scrollTo(0,0);
+}
+async function sendRealm(force){
+  if(RL.busy) return; const ans=($("rAns").value||"").trim();
+  if(!force&&ans.replace(/\s+/g,"").length<20) return $("rErr").textContent="เขียนอธิบายเป็นประโยค อย่างน้อย 20 ตัวอักษร";
+  RL.busy=true; stopTimer(); $("rErr").textContent=""; $("rAns").readOnly=true;
+  const b=$("rSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังตรวจ…';
+  const f0=RL.f, H=f0.type==="hell", atBefore=f0.at;
+  let R;
+  try{ R=await api("realmAnswer",ME.key,ME.token,RL.c.id,RL.item.n,ans,{pastes:RL.pastes,leaves:0}); RL.pastes=0; }
+  catch(e){ RL.busy=false; b.disabled=false; b.textContent="ส่งอีกครั้ง"; $("rAns").readOnly=false; $("rErr").textContent="ส่งไม่สำเร็จ: "+errMsg(e); return; }
+  RL.f=R.fate; RL.q.shift(); if(H&&!R.ok) RL.q.push(RL.item.n); lset("dh2:rq:"+ME.key+":"+RL.c.id,RL.q);
+  let msg;
+  if(H){ msg=R.ok?`<b class="ok">✓ ผ่าน</b>${RL.f.done?"<br>🪷 พ้นจากนรกกลับสู่โลกมนุษย์แล้ว":RL.f.at!==atBefore?`<br>ไต่ขึ้นสู่ขุมที่ ${RL.f.at} · ${esc(HL()[RL.f.at-1].n)}`:""}`
+        :`<b class="no">✗ ยังไม่ผ่าน</b> ข้อนี้จะวนกลับมาให้ตอบใหม่${R.hint?`<br>💡 คำใบ้: คำตอบควรกล่าวถึง “${esc(R.hint)}”`:""}`; }
+  else msg=R.ok?`<b class="ok">✓ ถูกต้อง +${HEAVEN_STEP} คะแนนโบนัส</b>`:`<b class="no">✗ ยังไม่ถูก</b> ชั้นนี้ไม่ได้โบนัส แต่ขึ้นชั้นต่อไปได้`;
+  b.remove();
+  msg=W(msg);
+  $("rRes").innerHTML=`<div class="ex">${force&&!ans?"หมดเวลา<br>":""}${msg}${R.a?`<div class="small" style="margin-top:6px">📖 แนวคำตอบ: ${esc(R.a)}</div>`:""}<div class="small">ตรวจโดย ${esc(R.by||"คำสำคัญ")}</div></div><button class="btn dark full" id="rNext">${W(RL.f.done?(H?"กลับสู่โลกมนุษย์":"รับพรจากสวรรค์"):"ข้อต่อไป")}</button>`;
+  $("rNext").onclick=()=>{ RL.busy=false; askRealm(); };
+}
+function realmDone(){
+  const f=RL.f, H=f.type==="hell";
+  try{ localStorage.removeItem("dh2:rq:"+ME.key+":"+RL.c.id); }catch(e){}
+  $("app").innerHTML=W(`<div class="card ${H?"":"realm-sky"}">${H?`<h2>🪷 พ้นนรกแล้ว</h2><p>ไต่ขึ้นมาจากนรกได้สำเร็จด้วยความเพียรของตัวเอง</p><div class="big" style="color:var(--green)">คะแนนบทนี้ปรับเป็น ${fmt(f.adj)}/${RL.max}</div><p class="small">ตอบผ่าน ${(f.log||[]).filter(l=>l.ok).length} ข้อ · ไม่ผ่าน ${f.wrong||0} ครั้ง · สอบหน่วยถัดไปได้แล้ว</p>`
+    :`<h2>☁️ รับพรจากสวรรค์</h2><p>เดินทางครบสวรรค์ทั้ง 6 ชั้น</p><div class="big" style="color:#b5560f">โบนัส +${fmt(f.bonus)} คะแนน</div><p class="small">โบนัสบันทึกถึงครูแล้ว บวกรวมคะแนนบทได้ไม่เกินคะแนนเต็ม</p>`}
+    <button class="btn dark full" onclick="renderHome()">กลับหน้าหลัก</button></div>`);
+}
+
+/* ===== เริ่ม ===== */
+ME?renderHome():renderLogin();
+</script>
+</body>
+</html>
