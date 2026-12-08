@@ -69,6 +69,14 @@ label{display:block;font-weight:600;margin:10px 0 4px;color:var(--teak)}
 .lineban{background:#fff0c2;border-bottom:1px solid #e2c56b;padding:8px 14px;font-size:.9rem;text-align:center}
 details summary{cursor:pointer;color:var(--teak);font-weight:600}
 .hide{display:none!important}
+.opt .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#efe3c9;color:var(--teak);font-weight:700;margin-right:8px;flex:none}
+.opt{display:flex;align-items:flex-start}.opt.sel{border-color:var(--teak);background:#fdf0d2;box-shadow:0 0 0 2px var(--saffron) inset}.opt.sel .k{background:var(--teak);color:#fff}
+.chgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chgrid .opt{margin:0;justify-content:center;align-items:center;font-weight:600}
+.ppad{background:#f6ecd6;border:2px dashed #c9a77a;border-radius:12px;padding:16px 12px;margin:8px 0;text-align:center;color:var(--teak);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.ppad b{display:block;font-size:1.05rem}.ppad.open{background:#e9d8b2;border-style:solid}
+#peek{position:fixed;left:10px;right:10px;top:70px;z-index:25;background:var(--paper);border:2px solid var(--teak);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;max-height:70vh;overflow:auto;user-select:none;-webkit-user-select:none;pointer-events:none}
+#peek.on{display:block}.pk-t{font-size:.85rem;color:var(--teak2);font-weight:700;margin-bottom:4px}.pk-q{font-weight:600;font-size:1.05rem;margin-bottom:6px}
+.hopt{display:flex;gap:8px;margin:6px 0}.hopt .k{width:24px;height:24px;border-radius:50%;background:var(--teak);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:.85rem}
 a{color:var(--red)}
 .wsu{margin-top:12px}.wsrow{display:flex;gap:10px;align-items:center;border-top:1px dashed var(--line);padding:8px 0}
 .wsrow .ic{font-size:1.4rem;width:36px;text-align:center}.wsrow .btn{margin:0;padding:8px 14px}
@@ -408,7 +416,7 @@ function renderLogin(){
     let dev=lget("dh2:dev",""); if(!dev){ dev=Math.random().toString(36).slice(2,12); lset("dh2:dev",dev); }
     try{ const r=await api("loginStudent",room,no,pin,dev,join);
       if(!r.ok){ if(r.needJoin) $("joinBox").classList.remove("hide"); $("lgErr").textContent=r.msg||"เข้าไม่ได้"; b.disabled=false; b.textContent="เข้าสู่ระบบ"; return; }
-      ME={key:room+"|"+no,token:r.token,name:r.name,room,at:Date.now()}; lset("dh2:me",ME);
+      ME={key:room+"|"+no,token:r.token,name:r.name,room,noHold:!!r.noHold,at:Date.now()}; lset("dh2:me",ME);
       CHS=(r.player&&r.player.chapters)||{}; setLook(r.player);
       if(r.first) toast("ตั้ง PIN เรียบร้อย จำ PIN นี้ไว้ใช้ครั้งต่อไป",4500);
       renderHome(false);
@@ -501,24 +509,34 @@ function nextItem(){
   const npcHtml=SN?`<div class="npc"><div class="av">${npcSvg(SN.npc)}</div><div class="say"><b>${esc(SN.npc.name)} · ${esc(SN.city)}</b>${esc(firstOfStage&&SN.intro&&SN.intro.length?W(SN.intro.join(" ")).replace(/\{me\}/g,ME.name.split(" ")[0]):(it.t==="w"?"ข้อนี้ให้เขียนอธิบายด้วยความเข้าใจของตนเอง":W(GUIDE_SAY[EX.i%GUIDE_SAY.length])))}</div></div>`:"";
   const head=`<div class="qhead"><span>${esc(EX.c.title.split(" ").slice(0,2).join(" "))} · ${EX.official?"รอบจริง":"รอบฝึก"}</span><span>ข้อ ${n}/${N}</span></div><div class="bar"><i style="width:${(n-1)/N*100}%"></i></div>`;
   if(it.t==="mc"){
-    EX.active="mc";
-    $("app").innerHTML=`<div class="card">${head}${npcHtml}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div><div class="qtext">${rich(it.q.q)}</div><div id="opts">${it.q.o.map((o,k)=>`<button class="opt" data-k="${k}">${rich(o)}</button>`).join("")}</div><div id="qres"></div></div>`;
-    document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>answerMC(Number(b.dataset.k)));
-    startTimer(Q_TIME,()=>{ EX.audit.timeouts++; answerMC(-1); });
+    const H=HOLDQ(); SELI=-1;
+    $("app").innerHTML=`<div class="card">${head}${npcHtml}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div>
+      ${H?`<div id="qpad"></div><div id="opad"></div>`:`<div class="qtext">${rich(it.q.q)}</div>`}
+      <div id="opts" class="${H?"chgrid":""}">${it.q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${KEYS[k]}</span>${H?`ตอบ ${KEYS[k]}`:rich(o)}</button>`).join("")}</div>
+      <button class="btn dark full" id="chok" disabled>แตะเลือกคำตอบก่อน</button><div id="qres"></div></div>`;
+    if(H){ peekPad("qpad",`<div class="pk-t">📜 โจทย์</div><div class="pk-q">${rich(it.q.q)}</div>`,"👆 แตะค้างเพื่ออ่าน<b>โจทย์</b>");
+      peekPad("opad",`<div class="pk-t">🔤 ตัวเลือก</div>${it.q.o.map((o,k)=>`<div class="hopt"><span class="k">${KEYS[k]}</span>${rich(o)}</div>`).join("")}`,"👆 แตะค้างเพื่ออ่าน<b>ตัวเลือก ก ข ค ง</b>"); }
+    document.querySelectorAll("#opts .opt").forEach(b=>b.onclick=()=>pickCh(Number(b.dataset.k)));
+    $("chok").onclick=()=>{ if(SELI>=0) answerMC(SELI); };
+    EX.active="mc"; VW0=window.innerWidth; BLUR=null;
+    startTimer(qSec(it.q),()=>{ if(SELI>=0) answerMC(SELI); else { EX.audit.timeouts++; answerMC(-1); } });
   } else {
-    EX.active="w"; const w=it.w;
-    $("app").innerHTML=`<div class="card">${head}${npcHtml}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div><div class="small">ข้อเขียน · ${w.max} คะแนน</div><div class="qtext">${rich(w.q)}</div>
-      ${w.parts.map((p,j)=>`<div class="part"><label>${w.parts.length>1?`${esc(p.k||("ส่วนที่ "+(j+1)))} (${p.max} คะแนน)`:"คำตอบ"}</label><textarea data-j="${j}" maxlength="900" placeholder="${esc(p.hint||"พิมพ์คำตอบเป็นประโยค")}"></textarea></div>`).join("")}
+    const w=it.w, H=HOLDQ();
+    $("app").innerHTML=`<div class="card">${head}${npcHtml}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div><div class="small">ข้อเขียน · ${w.max} คะแนน</div>
+      ${H?`<div id="wpad"></div>`:`<div class="qtext">${rich(w.q)}</div>`}
+      ${w.parts.map((p,j)=>`<div class="part"><label>${j+1}) ${H?"ข้อย่อย "+(j+1):esc(p.hint||p.k||"")} (${p.max} คะแนน)</label><textarea data-j="${j}" maxlength="900" autocomplete="off" spellcheck="false"></textarea></div>`).join("")}
       <div class="err" id="wErr"></div><button class="btn dark full" id="wSend">ส่งคำตอบข้อนี้</button><div id="qres"></div></div>`;
     document.querySelectorAll("textarea").forEach(t=>{ ["paste","drop"].forEach(ev=>t.addEventListener(ev,e=>{ e.preventDefault(); EX.audit.pastes++; toast("ต้องพิมพ์เอง วางข้อความไม่ได้ (บันทึกส่งครูแล้ว)"); })); });
+    if(H) peekPad("wpad",`<div class="pk-t">📜 โจทย์</div><div class="pk-q">${rich(w.q)}</div>${w.parts.map((p,i)=>`<div class="hopt"><span class="k">${i+1}</span>${esc(p.hint||"")} (${p.max} คะแนน)</div>`).join("")}`,"👆 แตะค้างเพื่ออ่าน<b>โจทย์และข้อย่อย</b>");
     $("wSend").onclick=()=>answerW(false);
-    startTimer(W_TIME,()=>answerW(true));
+    EX.active="w"; VW0=window.innerWidth; BLUR=null;
+    startTimer(W_TIME,()=>{ EX.audit.timeouts++; toast("หมดเวลาเขียน ระบบส่งคำตอบให้อัตโนมัติ"); answerW(true); });
   }
   scrollTo(0,0);
 }
 async function answerMC(k){
   if(EX.busy) return; EX.busy=true; stopTimer(); EX.active=null;
-  const it=EX.items[EX.i]; document.querySelectorAll("#opts .opt").forEach(b=>b.disabled=true);
+  const it=EX.items[EX.i]; hideAllPads(); document.querySelectorAll("#opts .opt").forEach(b=>b.disabled=true); { const c=$("chok"); if(c) c.remove(); }
   let r;
   try{ r=await api("answerMC",ME.key,ME.token,EX.s.sid,it.si,it.qi,k); }
   catch(e){ EX.busy=false; $("qres").innerHTML=`<div class="err">ส่งไม่สำเร็จ: ${esc(errMsg(e))}</div><button class="btn" onclick="retryMC(${k})">ส่งอีกครั้ง</button>`; return; }
@@ -529,7 +547,7 @@ async function answerMC(k){
     $("qres").innerHTML=`<div class="ex">${r.ok?'<b class="ok">✓ ถูกต้อง</b>':k<0?'<b class="no">หมดเวลา</b>':'<b class="no">✗ ยังไม่ถูก</b>'}${r.e?`<div style="margin-top:4px">${rich(r.e)}</div>`:""}</div><button class="btn dark full" id="nx">ข้อต่อไป</button>`;
     $("nx").onclick=()=>{ EX.busy=false; EX.i++; nextItem(); };
   } else {
-    if(k>=0&&bs[k]) bs[k].style.borderColor="var(--teak)";
+    if(k>=0&&bs[k]) bs[k].classList.add("sel");
     $("qres").innerHTML=`<div class="small" style="margin-top:6px">${k===-1?"หมดเวลา ":k===-2?"ข้อนี้นับว่าผิดเพราะออกจากหน้าสอบ ":""}บันทึกคำตอบแล้ว</div>`;
     setTimeout(()=>{ EX.busy=false; EX.i++; nextItem(); },k<0?1600:700);
   }
@@ -540,7 +558,7 @@ async function answerW(force){
   const A=[...document.querySelectorAll("textarea[data-j]")].map(t=>t.value.trim());
   if(!force&&A.every(a=>!a)) return $("wErr").textContent="ยังไม่ได้เขียนคำตอบ";
   if(!force&&A.some(a=>!a)&&!confirm("ยังมีช่องที่ว่างอยู่ ส่งเลยไหม?")) return;
-  EX.busy=true; stopTimer(); EX.active=null;
+  EX.busy=true; stopTimer(); EX.active=null; hideAllPads();
   document.querySelectorAll("textarea[data-j]").forEach(t=>t.readOnly=true);
   const b=$("wSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่ง…';
   let r;
@@ -576,16 +594,42 @@ async function finishExam(){
   scrollTo(0,0);
 }
 
-/* ออกจากหน้าสอบ: เกิน 15 วินาทีนับเป็นออกจากเกม · ระหว่างปรนัย ข้อนั้นนับว่าผิด */
-let AWAY=null;
-function goneAway(){ if(!EX||!EX.active||EX.busy||AWAY) return; AWAY={t:Date.now(),act:EX.active,i:EX.i}; }
-function cameBack(){ if(!AWAY) return; const a=AWAY; AWAY=null;
-  if(!EX||!EX.active||EX.i!==a.i||Date.now()-a.t<LEAVE_SEC*1000) return;
+/* ===== ระบบกันโกงจากเกมเดิม =====
+   รอบสอบจริง: โจทย์และตัวเลือกซ่อนไว้ แตะค้างจึงเห็น (ครูปิดรายคนได้ในชีต) · แตะเลือกแล้วกดยืนยันจึงส่ง · หมดเวลาส่งข้อที่เลือกไว้
+   ออกจากหน้าสอบ (สลับแอป) เกิน 15 วินาที: ปรนัยข้อนั้นนับว่าผิด · หน้าต่างหลุดโฟกัส/จอถูกย่อ: ครั้งแรกเตือน ครั้งต่อไปนับเหมือนออก */
+const KEYS=["ก","ข","ค","ง"];
+let SELI=-1, VW0=0, BLUR=null, AWAY=null;
+const HOLDQ=()=>!!(EX&&EX.official&&!(ME&&ME.noHold));
+function qSec(q){ const n=String(q.q||"").length+(q.o||[]).reduce((a,o)=>a+String(o||"").length,0); return Math.min(150,Math.max(Q_TIME,Math.round(30+n/5)))+(HOLDQ()?15:0); }
+function pickCh(i){ if(!EX||EX.busy||EX.active!=="mc") return; SELI=i; document.querySelectorAll("#opts .opt").forEach((b,j)=>b.classList.toggle("sel",j===i)); const k=$("chok"); if(k){ k.disabled=false; k.textContent=`ยืนยันคำตอบ ${KEYS[i]}`; } }
+function peekPad(id,html,label){ const el=$(id); if(!el) return; el.className="ppad"; el.innerHTML=`<span>${label}</span>`; el._html=html;
+  const show=e=>{ e.preventDefault(); try{el.setPointerCapture(e.pointerId);}catch(_){} let pk=$("peek"); if(!pk){ pk=document.createElement("div"); pk.id="peek"; document.body.appendChild(pk); }
+    pk.innerHTML=el._html; pk.classList.add("on"); el.classList.add("open"); };
+  const hide=()=>{ const pk=$("peek"); if(pk){ pk.innerHTML=""; pk.classList.remove("on"); } el.classList.remove("open"); };
+  el.onpointerdown=show; el.onpointerup=hide; el.onpointercancel=hide; el.onlostpointercapture=hide; el.oncontextmenu=e=>e.preventDefault(); el._hide=hide; }
+function hideAllPads(){ document.querySelectorAll(".ppad.open").forEach(el=>el._hide&&el._hide()); const pk=$("peek"); if(pk){ pk.innerHTML=""; pk.classList.remove("on"); } }
+function activeEx(){ return !!(EX&&EX.active&&!EX.busy); }
+/* สลับแอป/ปิดจอ */
+function goneAway(){ if(!activeEx()||AWAY) return; AWAY={t:Date.now(),act:EX.active,i:EX.i}; }
+function cameBack(){ if(!AWAY) return; const a=AWAY; AWAY=null; BLUR=null;
+  if(!activeEx()||EX.i!==a.i||Date.now()-a.t<LEAVE_SEC*1000){ if(EX) EX.audit.brief=(EX.audit.brief||0)+1; return; }
   EX.audit.leaves++;
-  if(a.act==="mc"&&EX.active==="mc"){ EX.audit.forfeits++; answerMC(-2); modal(`<h3>⚠️ ออกจากหน้าสอบระหว่างตอบ</h3><p>ออกจากหน้านี้ครั้งที่ ${EX.audit.leaves} ข้อนี้จึงนับว่าตอบผิด และบันทึกส่งครูแล้ว</p>`); }
-  else modal(`<h3>⚠️ ออกจากหน้าสอบระหว่างเขียน</h3><p>ออกจากหน้านี้ครั้งที่ ${EX.audit.leaves} บันทึกส่งครูแล้ว เวลาเขียนยังเดินต่อ</p>`); }
-document.addEventListener("visibilitychange",()=>document.hidden?goneAway():cameBack());
-window.addEventListener("blur",goneAway); window.addEventListener("focus",cameBack);
+  if(a.act==="mc"&&EX.active==="mc"){ EX.audit.forfeits++; answerMC(-2); modal(`<h3>⚠️ ออกจากเกมระหว่างตอบ</h3><p>ระบบตรวจพบว่าเธอออกจากหน้าเกมขณะทำข้อสอบ (ครั้งที่ ${EX.audit.leaves})<br><b>ข้อนี้จึงถูกนับว่าตอบผิด</b> และบันทึกส่งครูแล้ว</p>`); }
+  else modal(`<h3>⚠️ ออกจากเกมระหว่างเขียน</h3><p>ระบบตรวจพบว่าเธอออกจากหน้าเกม (ครั้งที่ ${EX.audit.leaves}) และบันทึกส่งครูแล้ว<br>เวลาเขียนยังเดินต่อ</p>`); }
+/* โฟกัสหลุด (เช่น พิมพ์ถามผู้ช่วย AI ในแถบข้างเบราว์เซอร์) หรือจอถูกย่อ */
+function focusLost(why){ if(!activeEx()||document.hidden||BLUR) return; BLUR={t:Date.now(),act:EX.active,why,i:EX.i}; }
+function focusBack(){ if(!BLUR) return; const b=BLUR; BLUR=null; if(!activeEx()||EX.i!==b.i||Date.now()-b.t<LEAVE_SEC*1000) return;
+  EX.audit.blurs=(EX.audit.blurs||0)+1; EX.audit.leaves++;
+  const why=b.why==="panel"?"หน้าจอเกมถูกย่อลง (เช่น เปิดแถบผู้ช่วยข้างจอ)":"หน้าเกมไม่ได้ถูกใช้งานอยู่ (เช่น ไปพิมพ์ในแถบผู้ช่วย AI หรือหน้าต่างอื่น)";
+  if(EX.audit.blurs===1) return modal(`<h3>⚠️ ตรวจพบว่าออกจากหน้าเกม</h3><p>${why}</p><p>ครั้งนี้เป็น<b>คำเตือน</b> และบันทึกส่งครูแล้ว ถ้าเกิดอีก ข้อที่กำลังตอบจะถูกนับว่าผิด</p><p class="small">ห้ามใช้ผู้ช่วย AI ระหว่างสอบ ถ้ามีหน้าต่างเด้งขึ้นเอง ให้ปิดแล้วแจ้งครู</p>`,[["ทำต่อ",null,"dark"]]);
+  if(b.act==="mc"&&EX.active==="mc"){ EX.audit.forfeits++; answerMC(-2); }
+  modal(`<h3>⚠️ ออกจากหน้าเกมอีกครั้ง</h3><p>${why} (ครั้งที่ ${EX.audit.blurs})</p><p>${b.act==="mc"?"ข้อนี้ถูกนับว่าผิด และ":""}ระบบบันทึกส่งครูแล้ว</p>`,[["ทำต่อ",null,"dark"]]); }
+document.addEventListener("visibilitychange",()=>{ hideAllPads(); if(document.hidden) goneAway(); else cameBack(); });
+window.addEventListener("blur",()=>{ hideAllPads(); focusLost("blur"); }); window.addEventListener("focus",()=>{ if(!AWAY) focusBack(); });
+window.addEventListener("resize",()=>{ hideAllPads(); if(!activeEx()){ VW0=0; return; } if(!VW0) VW0=window.innerWidth;
+  if(window.innerWidth<VW0*0.8) focusLost("panel"); else if(BLUR&&BLUR.why==="panel"&&window.innerWidth>=VW0*0.95) focusBack(); });
+document.addEventListener("contextmenu",e=>{ if(activeEx()) e.preventDefault(); });
+document.addEventListener("copy",e=>{ if(activeEx()){ e.preventDefault(); toast("คัดลอกข้อความในข้อสอบไม่ได้"); } });
 window.addEventListener("beforeunload",e=>{ if(EX&&!EX.finished){ e.preventDefault(); e.returnValue=""; } });
 
 /* ===== ด่านนรก / สวรรค์ ===== */
