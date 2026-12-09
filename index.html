@@ -69,6 +69,22 @@ label{display:block;font-weight:600;margin:10px 0 4px;color:var(--teak)}
 .lineban{background:#fff0c2;border-bottom:1px solid #e2c56b;padding:8px 14px;font-size:.9rem;text-align:center}
 details summary{cursor:pointer;color:var(--teak);font-weight:600}
 .hide{display:none!important}
+
+/* หน้าครู */
+body.tmode main{max-width:980px}
+.tbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tbar button{font:inherit;font-size:.88rem;border:1px solid #dccaa5;background:#fff;color:var(--teak);border-radius:20px;padding:5px 12px;cursor:pointer}.tbar button.on{background:var(--teak);color:#fff4dc;border-color:var(--teak)}
+.tbar.small2 button{font-size:.8rem;padding:3px 10px}.tbarw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}.tcards>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.tcards b{display:block;font-size:1.3rem;color:var(--teak)}.tcards span{font-size:.78rem;color:var(--mute)}.tcards .hot b{color:var(--red)}.tcards .warn b{color:#b5560f}
+.trow{display:flex;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 8px}.trow.idle{opacity:.7}.tno{width:34px;height:34px;border-radius:50%;background:#f6e6bf;color:var(--teak);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.tflag{background:#fde3d7;color:var(--red);border-radius:10px;padding:0 8px;font-size:.78rem;margin-left:4px}.tpin{background:#efe5d0;color:var(--mute);border-radius:10px;padding:0 8px;font-size:.78rem;margin-left:4px}
+.nh{font:inherit;font-size:.74rem;border:1px solid #dccaa5;background:#fff;border-radius:10px;padding:1px 8px;margin-left:4px;cursor:pointer;color:var(--teak)}.nh.on{background:#e6f3e3;border-color:var(--green);color:var(--green)}
+.tch{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tch span{font-size:.74rem;background:#efe5d0;border-radius:10px;padding:1px 8px;color:var(--teak)}.tch span.h{background:#f6d9d2;color:var(--red)}.tch span.s{background:#dbe8f6;color:#2c5b8f}
+.tscroll{overflow:auto;max-width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px}.tscroll table{border-collapse:collapse;font-size:.8rem;width:100%}.tscroll th,.tscroll td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;white-space:nowrap}.tscroll th{background:#f6ecd6;color:var(--teak);position:sticky;top:0}
+.tq,.tst,.testcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}.tans{background:#fbf3df;border-radius:8px;padding:8px;font-size:.88rem;white-space:pre-wrap;margin:6px 0}.tsc{width:70px!important;display:inline-block}
+.gbtn{font:inherit;font-size:.85rem;border:1px solid #dccaa5;background:#fff;color:var(--teak);border-radius:10px;padding:5px 10px;cursor:pointer;margin:2px}.gbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.wchip{display:inline-block;font-size:.75rem;border-radius:10px;padding:1px 8px;background:#efe5d0;margin:1px}.wsc{text-align:center}.wsc.ck{color:var(--green)}.wsc.wt{color:#b5560f}.wsc.no{color:var(--mute)}
+.disp{font-weight:700;color:var(--teak)}.nm{font-weight:600}
+@media(max-width:600px){.tcards{grid-template-columns:repeat(2,1fr)}}
 .pcg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pc{border:2px solid var(--line);border-radius:12px;padding:4px;text-align:center;font-size:.72rem;background:#fff;cursor:pointer}.pc svg{width:100%;height:auto;display:block}.pc.sel{border-color:var(--saffron);background:#fdf0d2}
 .tones{display:flex;gap:8px;flex-wrap:wrap}.tone{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}.tone.sel{box-shadow:0 0 0 3px var(--saffron)}
 .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.fc{border:2px solid var(--line);border-radius:10px;text-align:center;font-size:.72rem;padding:4px;background:#fff;cursor:pointer}.fc svg{width:48px;height:48px;display:block;margin:0 auto}.fc.sel{border-color:var(--saffron);background:#fdf0d2}
@@ -431,7 +447,7 @@ function renderLogin(){
     <div id="joinBox" class="hide"><label>รหัสจากครู (ตั้ง PIN ครั้งแรก)</label><input id="lgJoin" autocomplete="off"></div>
     <div class="err" id="lgErr"></div>
     <button class="btn dark full" id="lgGo">เข้าสู่ระบบ</button>
-    <p class="small" style="margin-top:10px">ครั้งแรกให้ตั้ง PIN ใหม่ 4 หลักแล้วจำไว้ ลืม PIN ให้แจ้งครูรีเซ็ต</p></div><p class="small" style="text-align:center"><a href="${API}" target="_blank" rel="noopener">หน้าครู (ลิงก์เกมเดิม)</a></p>`;
+    <p class="small" style="margin-top:10px">ครั้งแรกให้ตั้ง PIN ใหม่ 4 หลักแล้วจำไว้ ลืม PIN ให้แจ้งครูรีเซ็ต</p></div><p class="small" style="text-align:center"><a href="#" onclick="teacherLogin();return false">หน้าครู</a></p>`;
   let roster=[];
   $("lgRoom").onchange=async()=>{ const r=$("lgRoom").value; const s=$("lgNo"); s.disabled=true; s.innerHTML="<option>กำลังโหลด…</option>";
     if(!r){ s.innerHTML="<option>เลือกห้องก่อน</option>"; return; }
@@ -1077,7 +1093,210 @@ window.ALP={card:card,bind:bind,open:open,close:close};
 })();
 
 
+/* ===== หน้าครู (ย้ายมาจากเกมเดิม · ตรรกะเดิมทุกแท็บ หน้าตาตามธีมหน้าใหม่) ===== */
+const GAS=true;
+function showModal(html,label,cb,extra){ const btns=[[label||"ตกลง",cb?()=>{ Promise.resolve(cb()).catch(e=>toast(errMsg(e))); }:null,"dark"]]; if(extra==="cancel"||(cb&&label&&label!=="ตกลง"&&label!=="ปิด")) btns.push(["ยกเลิก",null,"ghost"]); modal(html,btns); }
+function mockTeacher(){ return null; }
+function wsOpenRoom(w){ const g=(TGATES||{})[TWS.room]; return !g||g[w.id]!==false; }
+function openTeacherScreen(){ stopTimer(); EX=null; RL=null; WSCUR=null; $("app").oninput=$("app").onchange=null; document.body.classList.add("tmode");
+  $("who").innerHTML=`หน้าครู <button onclick="exitTeacher()">ออก</button>`;
+  $("app").innerHTML=`<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;flex:1">หน้าครู · เส้นทางแห่งธรรม</h2><button class="btn ghost" onclick="teacherRefresh()">โหลดข้อมูลล่าสุด</button></div><div class="small">ข้อมูลจากชีตเดียวกับที่นักเรียนเล่น</div></div><div id="tBody"></div>`; scrollTo(0,0); }
+function exitTeacher(){ TPIN=""; TDATA=null; document.body.classList.remove("tmode"); ME?renderHome():renderLogin(); }
+let TDATA=null, TPIN="", TFILTER={room:"",show:"all"};
+let TGATES=null, TCODE="", TJOIN=""; const T_ROOMS=["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];
+let TWS={ws:"all",room:"",rows:null,ov:null};
+const T_LOAD=`<div class="small" style="padding:10px"><span class="spin"></span>กำลังโหลด…</div>`;
+function teacherLogin(){
+  showModal(`<h3>👩‍🏫 หน้าครู</h3><p class="small">ใส่รหัสครู (ตั้งไว้ในแท็บ “ตั้งค่า” ช่อง B1 ของ Google Sheet)</p><input id="tpin" type="password" autocomplete="off" style="width:100%;font-size:1.1rem;padding:8px;border-radius:10px;border:2px solid #e3cfa0"><div class="err" id="tErr"></div>`,"เข้าสู่หน้าครู",async()=>{
+    const pin=($("tpin")||{}).value||"";
+    let r; if(GAS){ try{ r=await api("teacherData",pin); }catch(e){ r={ok:false,msg:errMsg(e)||"เชื่อมต่อไม่ได้"}; } } else r=mockTeacher();
+    if(!r||!r.ok){ toast(r&&r.msg||"เข้าไม่ได้"); setTimeout(teacherLogin,400); return; }
+    TPIN=pin; TDATA=r; TJOIN=r.joinCode||""; const rooms=[...new Set(r.list.map(x=>x.room))].sort((a,b)=>a.localeCompare(b,"th",{numeric:true})); TFILTER.room=rooms[0]||""; openTeacherScreen(); renderTeacher(); },"cancel");
+  setTimeout(()=>{ const i=$("tpin"); if(i) i.focus(); },100);
+}
+async function teacherRefresh(){ if(!GAS){ TDATA=mockTeacher(); tShow(); return; } toast("กำลังโหลดข้อมูลล่าสุด…"); try{ const r=await api("teacherData",TPIN); if(r&&r.ok){ TDATA=r; tShow(); toast("อัปเดตแล้ว"); } else toast(r&&r.msg||"โหลดไม่ได้"); }catch(e){ toast("เชื่อมต่อไม่ได้"); } }
+function renderTeacher(){
+  const d=TDATA, rooms=[...new Set(d.list.map(x=>x.room))].sort((a,b)=>a.localeCompare(b,"th",{numeric:true}));
+  const L=d.list.filter(x=>!TFILTER.room||x.room===TFILTER.room);
+  const inHell=x=>x.chapters.some(c=>/ติดนรก/.test(c.fate));
+  const shown=L.filter(x=>TFILTER.show==="all"||(TFILTER.show==="none"&&!x.started)||(TFILTER.show==="hell"&&inHell(x))||(TFILTER.show==="flag"&&x.flags>0)||(TFILTER.show==="nopin"&&!x.hasPin));
+  const st=L.filter(x=>x.started).length, hell=L.filter(inHell).length, fl=L.filter(x=>x.flags>0).length, avg=st?Math.round(L.reduce((a,x)=>a+x.xp,0)/st):0;
+  const cTitle=id=>{ const c=CHAPTERS.find(c=>c.id===id); return c?c.icon+" "+c.set:id; };
+  $("tBody").innerHTML=tTabs()+`<div class="tbar">${rooms.map(r=>`<button class="${r===TFILTER.room?'on':''}" onclick="TFILTER.room='${r}';renderTeacher()">${r}</button>`).join("")}</div>
+   <div class="tcards"><div><b>${st}/${L.length}</b><span>เริ่มเล่นแล้ว</span></div><div><b>${avg}</b><span>EXP เฉลี่ย</span></div><div class="hot"><b>${hell}</b><span>ติดนรกอยู่</span></div><div class="warn"><b>${fl}</b><span>มีธง ⚠️</span></div></div>
+   <div class="tbar small2">${[["all","ทั้งหมด"],["none","ยังไม่เริ่ม"],["hell","ติดนรก"],["flag","มีธง ⚠️"],["nopin","ยังไม่ตั้ง PIN"]].map(([k,t])=>`<button class="${TFILTER.show===k?'on':''}" onclick="TFILTER.show='${k}';renderTeacher()">${t}</button>`).join("")}</div>
+   ${shown.map(x=>`<div class="trow ${x.started?'':'idle'}"><div class="tno">${x.no}</div><div style="flex:1;min-width:0"><div><b>${esc(x.name)}</b> ${x.flags?`<span class="tflag">⚠️ ${x.flags}</span>`:""}${x.hasPin?"":`<span class="tpin">ยังไม่ตั้ง PIN</span>`}<button class="nh ${x.noHold?"on":""}" title="ปิด/เปิดโหมดแตะค้างอ่านโจทย์ให้คนนี้" onclick="tNoHold('${esc(x.room)}','${x.no}',${!x.noHold})">${x.noHold?"👁 อ่านปกติ":"👆 แตะค้าง"}</button>${x.hasPin?`<button class="nh" title="ลืม PIN: ลบ PIN ให้นักเรียนตั้งใหม่" onclick="tResetPin('${esc(x.room)}','${x.no}')">🔑 รีเซ็ต PIN</button>`:""}</div>
+     <div class="small">${x.started?`${esc(x.stage||"")} · ${x.xp} EXP · 👹 ${x.beasts} · อัปเดต ${x.upd?new Date(x.upd).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"-"}`:"ยังไม่เริ่มเล่น"}</div>
+     <div class="tch">${x.chapters.map(c=>`<span class="${/ติดนรก/.test(c.fate)?'h':/สวรรค์/.test(c.fate)?'s':''}">${cTitle(c.id)} · ${c.first}/${c.max}${c.fate?` · ${c.fate}`:""}</span>`).join("")}</div></div></div>`).join("")||`<div class="small" style="padding:20px;text-align:center">ไม่มีรายชื่อในตัวกรองนี้</div>`}
+   <div class="small" style="margin:10px 0">${d.backup?`💾 สำรองไฟล์อัตโนมัติล่าสุด ${d.backup} (สำเนาอยู่ใน Google Drive ของครู) · `:""}ข้อมูล ณ ${new Date(d.at).toLocaleString("th-TH")} ${GAS?"":"· (ข้อมูลตัวอย่างในหน้าทดลอง)"} · ⚠️ = ออกจากเกมระหว่างตอบตั้งแต่ 2 ครั้ง หรือพยายามวางข้อความ</div>`;
+}
+function tTabs(){ return `<div class="tbar">${[["gate","🔓 เปิดบท"],["list","👥 รายชื่อ"],["score","📋 ตารางคะแนน"],["pend","✍️ รอตรวจ"],["stat","📊 สถิติรายข้อ"],["unit","📈 รายงานหน่วย"],["watch","🚩 เฝ้าระวัง"],["ws","📝 ใบงาน"]].map(([k,t])=>`<button class="${(TFILTER.tab||"list")===k?'on':''}" onclick="TFILTER.tab='${k}';tShow()">${t}</button>`).join("")}</div>`; }
+function tShow(){ const t=TFILTER.tab||"list"; if(t==="list") return renderTeacher(); if(t==="score") return tScore(); if(t==="pend") return tPend(); if(t==="stat") return tStat(); if(t==="gate") return tGate(); if(t==="play") return tPlay(); if(t==="ws") return tWs(); if(t==="unit") return tUnit(); if(t==="watch") return tWatch(); }
+async function tGate(){
+  $("tBody").innerHTML=tTabs()+`<div class="small" style="padding:10px"><span class="spin"></span>กำลังโหลด…</div>`;
+  if(!TGATES){ if(GAS){ try{ const r=await api("teacherGates",TPIN); TGATES=r.gates||{}; TCODE=r.examCode||""; TJOIN=r.joinCode||""; }catch(e){ $("tBody").innerHTML=tTabs()+`<p class="err">${esc(String(e.message||e))}</p>`; return; } }
+    else TGATES={"ม.4/8":{u12:true,u34:true,u57:false,u810:false},"ม.4/9":{u12:true,u34:false,u57:false,u810:false}}; }
+  const rooms=[...new Set([...T_ROOMS,...Object.keys(TGATES)])].sort((a,b)=>a.localeCompare(b,"th",{numeric:true}));
+  $("tBody").innerHTML=tTabs()+`<div class="testcard" style="margin-bottom:12px"><b>🔑 รหัสสอบประจำคาบ</b>
+   <p class="small" style="margin:4px 0 8px">ถ้าตั้งรหัสไว้ นักเรียนต้องกรอกรหัสก่อนเริ่มรอบสอบจริง ครูเขียนรหัสบนกระดานเฉพาะในห้อง จึงสอบที่บ้านแล้วถาม AI ไม่ได้ · เปลี่ยนรหัสใหม่ทุกคาบ · ว่าง = ไม่ใช้รหัส</p>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="tcode" value="${esc(TCODE)}" placeholder="ไม่ใช้รหัส" style="width:130px;font-size:1.2rem;letter-spacing:2px;padding:6px 8px;border-radius:10px;border:2px solid #c9a13b;text-transform:uppercase">
+   <button class="gbtn" onclick="$('tcode').value=Math.random().toString(36).slice(2,6).toUpperCase().replace(/[O0I1]/g,'7')">🎲 สุ่ม</button><button class="gbtn on" onclick="tSaveCode()">บันทึก</button><button class="gbtn" onclick="$('tcode').value='';tSaveCode()">ไม่ใช้รหัส</button></div>
+   <div class="small" style="margin-top:6px">ตอนนี้: <b>${TCODE?esc(TCODE):"ไม่ได้ตั้งรหัส"}</b></div></div>
+  <div class="testcard" style="margin-bottom:12px"><b>🪪 รหัสตั้ง PIN ครั้งแรก</b>
+   <p class="small" style="margin:4px 0 8px">นักเรียนที่ยังไม่มี PIN ต้องกรอกรหัสนี้ตอนตั้ง PIN ครั้งแรก กันเพื่อนแอบตั้ง PIN แทนเจ้าของชื่อ · บอกรหัสในห้องเรียนคาบแรก · ว่าง = ไม่ต้องใช้รหัส${TJOIN?"":` <b style="color:#a3311f">(ตอนนี้ยังไม่ได้ตั้ง แนะนำให้ตั้งก่อนเปิดใช้)</b>`}</p>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="tjoin" value="${esc(TJOIN)}" placeholder="ไม่ใช้รหัส" style="width:130px;font-size:1.2rem;letter-spacing:2px;padding:6px 8px;border-radius:10px;border:2px solid #c9a13b;text-transform:uppercase">
+   <button class="gbtn" onclick="$('tjoin').value=Math.random().toString(36).slice(2,6).toUpperCase().replace(/[O0I1]/g,'7')">🎲 สุ่ม</button><button class="gbtn on" onclick="tSaveJoin()">บันทึก</button></div></div>
+  <div class="testcard" style="margin-bottom:12px"><b>📢 ประกาศถึงนักเรียน</b> <span class="small">แสดงบนหน้าหลักของเกม (ห้องละไม่เกิน 3 ข้อความล่าสุด)</span>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><select id="tannR"><option value="all">ทุกห้อง</option>${rooms.map(r=>`<option>${esc(r)}</option>`).join("")}</select>
+   <input id="tannT" maxlength="300" placeholder="เช่น พรุ่งนี้สอบหน่วย 3–4 คาบ 2" style="flex:1;min-width:180px;padding:6px 8px;border-radius:10px;border:2px solid #c9a13b"><button class="gbtn on" onclick="tAnn()">ประกาศ</button></div>
+   <div id="tannL">${((TDATA&&TDATA.ann)||[]).map(a=>`<div class="small" style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">${a.room==="all"?"ทุกห้อง":esc(a.room)} · ${esc(a.text)}</span><button class="gbtn" onclick="tAnn('${a.id}')">ลบ</button></div>`).join("")||`<span class="small">ยังไม่มีประกาศ</span>`}</div></div>
+  <div class="testcard" style="margin-bottom:12px"><b>🤖 การใช้ AI ตรวจข้อเขียน</b>${(()=>{ const a=TDATA&&TDATA.ai; if(!a) return `<p class="small">ยังไม่มีข้อมูล</p>`;
+     return `<p class="small" style="margin:4px 0">โมเดล ${esc(a.model||"-")} · จำกัด ${a.cap} ครั้ง/คน/วัน</p>`+a.months.map(m=>{ const usd=(m.in*1+m.out*5)/1e6; return `<div class="small">${m.month.slice(4)}/${m.month.slice(0,4)}: ตรวจ ${m.calls} ครั้ง · ประมาณ $${usd.toFixed(2)} (≈ ${Math.round(usd*35)} บาท)</div>`; }).join("")+`<p class="small" style="margin-top:4px">ตัวเลขเป็นค่าประมาณจากจำนวนคำที่ส่ง (คิดราคาแบบ Haiku) ยอดจริงดูที่ Console ของ Anthropic</p>`; })()}</div>
+  <p class="small">แตะเพื่อเปิด/ปิดบทของแต่ละห้อง · บทที่ปิด นักเรียนจะเข้าสอบรอบจริงไม่ได้ (ใครสอบไปแล้วยังเข้าดู/ฝึกได้ตามเดิม) · มีผลกับนักเรียนภายใน 1 นาที</p>
+  <div class="tscroll"><table class="tsc"><tr><th>ห้อง</th>${CHAPTERS.map(c=>`<th>${c.icon} ${c.set}</th>`).join("")}${WORKSHEETS.map(w=>`<th>📝 ใบงาน ${w.no}</th>`).join("")}</tr>
+  ${rooms.map(r=>{ const g=TGATES[r]; return `<tr><td class="nm">${esc(r)}</td>${CHAPTERS.map(c=>{ const on=!g||g[c.id]!==false;
+    return `<td><button class="gbtn ${on?'on':''}" onclick="tSetGate('${r}','${c.id}',${!on})">${on?"🔓 เปิด":"🔒 ปิด"}</button></td>`; }).join("")}${WORKSHEETS.map(c=>{ const on=!g||g[c.id]!==false;
+    return `<td><button class="gbtn ${on?'on':''}" onclick="tSetGate('${r}','${c.id}',${!on})">${on?"🔓 เปิด":"🔒 ปิด"}</button></td>`; }).join("")}</tr>`; }).join("")}</table></div>
+  <p class="small">📝 ใบงาน: ห้องที่มีในตารางจะปิดใบงานไว้ก่อนจนกว่าครูจะกดเปิด</p>
+  <p class="small">ห้องที่ยังไม่มีในตาราง = เปิดทุกบท · ลำดับบทยังบังคับเหมือนเดิม (ต้องผ่านบทก่อนหน้า)</p>`;
+}
+async function tResetPin(room,no){ const x=TDATA.list.find(z=>z.room===room&&String(z.no)===String(no));
+  showModal(`<h3>🔑 รีเซ็ต PIN</h3><p>${esc(room)} เลขที่ ${esc(no)} ${x?esc(x.name):""}</p><p class="small">PIN เดิมจะใช้ไม่ได้ทันที และเครื่องที่เข้าเกมค้างไว้จะต้องเข้าใหม่ · นักเรียนตั้ง PIN ใหม่เอง${TJOIN?` โดยใช้รหัสจากครู <b>${esc(TJOIN)}</b>`:""} · คะแนนและตัวละครยังอยู่ครบ</p>`,"รีเซ็ต",async()=>{
+    if(!GAS){ if(x) x.hasPin=false; toast("รีเซ็ตแล้ว (ตัวอย่าง)"); return renderTeacher(); }
+    try{ await api("teacherResetPin",TPIN,room,no); if(x) x.hasPin=false; toast(`รีเซ็ต PIN ${room} เลขที่ ${no} แล้ว`); renderTeacher(); }catch(e){ toast("รีเซ็ตไม่ได้: "+errMsg(e)); } },"cancel"); }
+async function tNoHold(room,no,on){ if(!GAS){ const x=TDATA.list.find(z=>z.room===room&&String(z.no)===String(no)); if(x) x.noHold=on; toast("ตั้งค่าแล้ว (ตัวอย่าง)"); return renderTeacher(); }
+  toast("กำลังบันทึก…"); try{ await api("setNoHold",TPIN,room,no,on); const x=TDATA.list.find(z=>z.room===room&&String(z.no)===String(no)); if(x) x.noHold=on;
+    toast(on?`${room} เลขที่ ${no}: อ่านโจทย์ได้ปกติ (มีผลเมื่อเข้าเกมครั้งถัดไป)`:`${room} เลขที่ ${no}: กลับมาใช้แตะค้าง`); renderTeacher(); }catch(e){ toast("บันทึกไม่ได้: "+(e.message||e)); } }
+async function tBank(){ if(!GAS){ $("tBankNote").textContent="(ตัวอย่าง) บนเว็บจริงจะเขียนลงแท็บ คลังข้อสอบ"; return; }
+  $("tBankNote").innerHTML='<span class="spin"></span>กำลังเขียนลงชีต…'; try{ const r=await api("exportItemBank",TPIN); $("tBankNote").innerHTML=`✓ ปรนัย ${r.mc} ข้อ · อัตนัย ${r.wr} ข้อ · <a href="${r.url}" target="_blank">เปิดแท็บคลังข้อสอบ</a>`; }catch(e){ $("tBankNote").textContent="เขียนไม่ได้: "+(e.message||e); } }
+async function tExport(){ if(!GAS){ $("tExpNote").textContent="(ตัวอย่าง) บนเว็บจริงจะเขียนลงแท็บ สรุปคะแนน"; return; }
+  $("tExpNote").innerHTML='<span class="spin"></span>กำลังเขียนลงชีต…'; try{ const r=await api("exportScores",TPIN); $("tExpNote").innerHTML=`✓ เขียนแล้ว ${r.rows} คน · <a href="${r.url}" target="_blank">เปิดแท็บสรุปคะแนน</a>`; }catch(e){ $("tExpNote").textContent="ไม่สำเร็จ: "+(e.message||e); } }
+async function tSaveJoin(){ const v=($("tjoin").value||"").trim();
+  if(!GAS){ TJOIN=v.toUpperCase(); toast("บันทึกแล้ว (ตัวอย่าง)"); return tGate(); }
+  try{ TJOIN=await api("setJoinCode",TPIN,v); toast(TJOIN?`รหัสตั้ง PIN: ${TJOIN}`:"ไม่ใช้รหัสตั้ง PIN"); tGate(); }catch(e){ toast("บันทึกไม่ได้: "+errMsg(e)); } }
+async function tAnn(delId){ const t=delId?"":(($("tannT")||{}).value||"").trim(), room=($("tannR")||{}).value||"all";
+  if(!delId&&!t) return toast("พิมพ์ข้อความประกาศก่อน");
+  if(!GAS){ TDATA.ann=TDATA.ann||[]; if(delId) TDATA.ann=TDATA.ann.filter(a=>a.id!==delId); else TDATA.ann.unshift({id:String(Date.now()),room,text:t,at:new Date().toISOString()}); return tGate(); }
+  try{ TDATA.ann=await api("setAnnounce",TPIN,room,t,delId||""); toast(delId?"ลบประกาศแล้ว":"ประกาศแล้ว นักเรียนเห็นภายใน 1 นาที"); tGate(); }catch(e){ toast("ไม่สำเร็จ: "+errMsg(e)); } }
+async function tSaveCode(){ const v=($("tcode").value||"").trim();
+  if(!GAS){ TCODE=v.toUpperCase(); toast("บันทึกแล้ว (ตัวอย่าง)"); return tGate(); }
+  toast("กำลังบันทึก…"); try{ TCODE=await api("setExamCode",TPIN,v); toast(TCODE?`รหัสสอบ: ${TCODE}`:"ยกเลิกรหัสสอบแล้ว"); tGate(); }catch(e){ toast("บันทึกไม่ได้: "+(e.message||e)); } }
+async function tSetGate(room,id,open){
+  if(!GAS){ TGATES[room]=TGATES[room]||{u12:true,u34:true,u57:true,u810:true}; TGATES[room][id]=open; toast((open?"เปิด":"ปิด")+"แล้ว (ตัวอย่าง)"); return tGate(); }
+  toast("กำลังบันทึก…"); try{ const g=await api("setGate",TPIN,room,id,open); if(g&&g.ok===false) return toast(g.msg||"บันทึกไม่ได้"); TGATES=g; toast(`${room} · ${open?"เปิด":"ปิด"}บทแล้ว`); tGate(); }catch(e){ toast("บันทึกไม่ได้: "+(e.message||e)); }
+}
+function tRoomBar(){ const rooms=[...new Set(TDATA.list.map(x=>x.room))].sort((a,b)=>a.localeCompare(b,"th",{numeric:true}));
+  return `<div class="tbar">${rooms.map(r=>`<button class="${r===TFILTER.room?'on':''}" onclick="TFILTER.room='${r}';tShow()">${r}</button>`).join("")}</div>`; }
+function tScore(){
+  const L=TDATA.list.filter(x=>x.room===TFILTER.room).sort((a,b)=>Number(a.no)-Number(b.no));
+  const rows=L.map(x=>{ const cells=CHAPTERS.map(c=>{ const d=x.chapters.find(z=>z.id===c.id); if(!d) return {v:"",b:""}; return {v:d.adj!==""&&d.adj!==undefined?d.adj:d.first,b:d.bonus!==""&&d.bonus!==undefined?d.bonus:"",h:d.adj!==""&&d.adj!==undefined,p:d.pend}; });
+    const sum=cells.reduce((a,c)=>a+(Number(c.v)||0),0), bon=cells.reduce((a,c)=>a+(Number(c.b)||0),0); return {x,cells,sum,bon}; });
+  const tsv=["เลขที่\tชื่อ-สกุล\t"+CHAPTERS.map(c=>"หน่วย "+c.set).join("\t")+"\tรวม\tโบนัสสวรรค์"].concat(rows.map(r=>[r.x.no,r.x.name,...r.cells.map(c=>c.v),r.sum,r.bon||""].join("\t"))).join("\n");
+  window.__tsv=tsv;
+  $("tBody").innerHTML=tTabs()+tRoomBar()+`<div class="tscroll"><table class="tsc"><tr><th>ที่</th><th>ชื่อ</th>${CHAPTERS.map(c=>`<th>${c.icon} ${c.set}<br><span class="small">/30</span></th>`).join("")}<th>รวม</th><th>โบนัส</th></tr>
+    ${rows.map(r=>`<tr><td>${r.x.no}</td><td class="nm">${esc(r.x.name)}</td>${r.cells.map(c=>`<td class="${c.h?'adj':''} ${c.p?'pnd':''}">${c.v===""?"–":c.v}${c.b!==""?`<sup>+${c.b}</sup>`:""}</td>`).join("")}<td><b>${r.sum}</b></td><td>${r.bon?"+"+r.bon:""}</td></tr>`).join("")}</table></div>
+    <button class="btn ghost" style="margin-top:10px" onclick="tExport()">📤 สรุปคะแนนทุกห้องลงชีต (แท็บ “สรุปคะแนน”)</button><div class="small" id="tExpNote"></div>
+    <button class="btn ghost" style="margin-top:8px" onclick="tPlan()">🧮 ตารางคะแนนตามโครงการสอน 30/20/30/20 (แท็บ “คะแนนตามโครงการสอน”)</button><div class="small" id="tPlanNote"></div>
+    <button class="btn ghost" style="margin-top:8px" onclick="tBank()">📚 ส่งออกคลังข้อสอบลงชีต (แท็บ “คลังข้อสอบ”)</button><div class="small" id="tBankNote"></div>
+    <button class="btn" style="margin-top:10px" onclick="tCopy()">📋 คัดลอกตาราง (วางใน Excel / Google Sheet ได้)</button>
+    <p class="small">ตัวเลขสีเขียว = คะแนนที่ปรับเป็น 60% หลังพ้นนรก · <sup>+x</sup> = โบนัสสวรรค์ (ตอบถูกชั้นละ 0.5 รวมไม่เกิน +3) · แท็บ “สรุปคะแนน” มีทั้งคอลัมน์รวมปกติ และ “รวมโบนัส” (บวกโบนัสแล้วไม่เกิน 30 ต่อบท) ครูเลือกใช้ได้ · ขีดเส้นใต้ = ยังเล่นนรก/สวรรค์ไม่จบ</p>`;
+}
+async function tCopy(){ try{ await navigator.clipboard.writeText(window.__tsv); toast("คัดลอกแล้ว นำไปวางในตารางได้เลย"); }
+  catch(e){ showModal(`<h3>คัดลอกตาราง</h3><p class="small">กดค้างในกล่อง เลือกทั้งหมด แล้วคัดลอก</p><textarea style="width:100%;min-height:220px;font-size:.75rem">${esc(window.__tsv)}</textarea>`,"ปิด"); } }
+async function tPend(){
+  $("tBody").innerHTML=tTabs()+`<div class="small" style="padding:10px"><span class="spin"></span>กำลังโหลด…</div>`;
+  let L; if(GAS){ try{ L=await api("teacherPending",TPIN); }catch(e){ $("tBody").innerHTML=tTabs()+`<p class="err">${esc(String(e.message||e))}</p>`; return; } }
+  else L=[{row:5,room:"ม.4/8",no:"7",name:"(ตัวอย่าง) ปภังกร",chapter:CHAPTERS[0].title,official:true,mc:12,written:4,total:16,answer:"【อัตนัยข้อ 1】\n1) ผ่อนของเกินตัว เงินไม่พอใช้\n2) ใช้หัวใจเศรษฐี เก็บออมก่อนใช้\n3) มีเงินเก็บ",detail:"【ข้อ 1: 4/10】 1) 2: ระบุปัญหาได้ | 2) 1: ยังไม่ครบ"}];
+  window.__pend=L;
+  $("tBody").innerHTML=tTabs()+(L.length?`<p class="small">ข้อเขียนที่ AI ยังตรวจไม่ทัน (ตอนนี้ใช้คะแนนจากคำสำคัญไปก่อน) · ใส่คะแนนอัตนัย 0–10 แล้วกดบันทึก</p>`+L.map((x,i)=>`<div class="trow" style="display:block"><div><b>${esc(x.room)} เลขที่ ${esc(x.no)} ${esc(x.name)}</b> <span class="small">· ${esc(x.chapter)} ${x.official?"· รอบจริง":"· รอบฝึก"}</span></div>
+    <pre class="tans">${esc(x.answer)}</pre><div class="small">ระบบให้เบื้องต้น: อัตนัย ${x.written}/10 · ${esc(x.detail).slice(0,300)}</div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:6px">อัตนัย <input id="tg${i}" type="number" min="0" max="10" step="0.5" value="${x.written}" style="width:70px;padding:4px;border-radius:8px;border:1px solid #c9a13b"> /10 · ปรนัย ${x.mc} <button class="btn" style="width:auto;padding:6px 14px" onclick="tGrade(${i})">บันทึก</button><span id="tgs${i}" class="small"></span></div></div>`).join(""):`<p class="small" style="padding:16px;text-align:center">ไม่มีข้อเขียนที่รอตรวจ 🎉</p>`);
+}
+async function tGrade(i){ const x=window.__pend[i], v=Number($("tg"+i).value); if(isNaN(v)||v<0||v>10) return toast("ใส่คะแนน 0–10");
+  $("tgs"+i).textContent="กำลังบันทึก…";
+  if(!GAS){ $("tgs"+i).textContent=`✓ บันทึกแล้ว (รวม ${x.mc+v}) · ตัวอย่าง`; return; }
+  try{ const r=await api("teacherGrade",TPIN,x.row,v); $("tgs"+i).textContent=r.ok?`✓ บันทึกแล้ว (รวม ${r.total})`:r.msg; }catch(e){ $("tgs"+i).textContent="บันทึกไม่ได้"; } }
+async function tStat(){
+  $("tBody").innerHTML=tTabs()+tRoomBar()+`<div class="small" style="padding:10px"><span class="spin"></span>กำลังโหลด…</div>`;
+  let S, QT={}; if(GAS){ try{ const R0=await api("teacherItemStats",TPIN,TFILTER.room); S=R0.stats||{}; QT=R0.texts||{}; }catch(e){ $("tBody").innerHTML=tTabs()+`<p class="err">โหลดไม่ได้</p>`; return; } }
+  else { S={}; S[CHAPTERS[0].title]={1:[12,30,24.5,18,6,4,2,0],2:[20,30,19,10,8,7,5,0],3:[25,30,15.25,5,7,10,7,1],4:[8,30,26,22,5,2,1,0]}; }
+  const qText=(c,n)=>((QT[c.title]||{})[n])||"";
+  let h=tTabs()+tRoomBar()+`<p class="small">เฉพาะรอบสอบจริง · เรียงจากข้อที่ได้คะแนนเฉลี่ยน้อยที่สุด · แถบสี = นักเรียนเลือกตัวเลือกระดับไหน (เขียว 1 · เหลือง 0.5 · ส้ม 0.25 · แดงเข้ม 0) · ข้อที่ได้เฉลี่ยต่ำกว่า 0.6 ควรสอนซ่อมเสริม หรือตรวจว่าตัวเลือกกำกวมไหม${GAS?"":" · (ข้อมูลตัวอย่าง)"}</p>`;
+  const keys=Object.keys(S); if(!keys.length) h+=`<p class="small" style="padding:16px;text-align:center">ยังไม่มีข้อมูลรายข้อ</p>`;
+  const COL=["#2f6b3a","#e0b43a","#e07a2e","#c0392b","#7a1f12"];
+  keys.forEach(ch=>{ const c=CHAPTERS.find(z=>z.title===ch)||{stages:[],icon:""};
+    const items=Object.entries(S[ch]).map(([n,a])=>{ const t=a[1]||0, d=a.length>3?a.slice(3,8):[t-a[0],0,0,0,a[0]], sum=a.length>2?a[2]:t-a[0]; return {n,t,avg:t?sum/t:0,d}; }).sort((a,b)=>a.avg-b.avg);
+    h+=`<div class="disp" style="margin:10px 0 4px;color:var(--teak2);font-size:.95rem">${c.icon} ${esc(ch)}</div>`+items.map(it=>`<div class="tst"><span class="tq">ข้อ ${it.n}</span><span class="tbarw" style="display:flex">${it.d.map((v,k)=>v?`<i style="width:${Math.round(v/it.t*100)}%;background:${COL[k]};display:block;height:100%"></i>`:"").join("")}</span><b>${it.avg.toFixed(2)}</b><span class="small">เฉลี่ย · ${it.t} คน</span></div><div class="small" style="margin:-2px 0 8px 4px;color:#7a5a32">${esc(qText(c,it.n)).slice(0,110)}</div>`).join("");
+  });
+  $("tBody").innerHTML=h;
+}
+async function tWatch(){
+  $("tBody").innerHTML=tTabs()+tRoomBar()+T_LOAD; let R;
+  if(GAS){ try{ R=await api("teacherWatch",TPIN,TFILTER.room); }catch(e){ $("tBody").innerHTML=tTabs()+tRoomBar()+`<p class="err">โหลดไม่ได้: ${esc(String(e.message||e))}</p>`; return; } }
+  else R={fastMin:6,slow:5,list:[{room:TFILTER.room,no:"7",name:"(ตัวอย่าง) ปภังกร",n:3,rows:[{ch:CHAPTERS[0].title,score:27,at:"14/11 09:12",why:["ออกจากเกม 3 ครั้ง","ทำเสร็จใน 4.5 นาที"]},{ch:CHAPTERS[1].title,score:22,at:"21/11 09:40",why:["พยายามวางข้อความ 1 ครั้ง"]}]},{room:TFILTER.room,no:"11",name:"(ตัวอย่าง) พีรดนย์",n:1,rows:[{ch:CHAPTERS[0].title,score:9,at:"14/11 09:20",why:["หมดเวลา 6 ข้อ"]}]}]};
+  const L=R.list||[];
+  $("tBody").innerHTML=tTabs()+tRoomBar()+`<p class="small">เฉพาะรอบสอบจริง · ขึ้นรายชื่อเมื่อ: ออกจากเกมตั้งแต่ 2 ครั้ง · พยายามวางข้อความ · ทำเสร็จเร็วกว่า ${R.fastMin} นาที · เริ่มรอบจริงใหม่ · หมดเวลาตั้งแต่ ${R.slow} ข้อ<br><b>เป็นสัญญาณให้ครูดูเท่านั้น ไม่ได้ตัดสินว่าทุจริต</b>${GAS?"":" · (ข้อมูลตัวอย่าง)"}</p>`+
+   (L.length?L.map(x=>`<div class="trow" style="display:block"><div><b>เลขที่ ${esc(String(x.no))} ${esc(x.name)}</b> <span class="tflag">⚠️ ${x.n} สัญญาณ</span></div>${x.rows.map(r=>`<div class="small" style="margin-top:4px">${esc(r.ch)} · ${esc(String(r.score))} คะแนน${r.at?` · ${esc(r.at)}`:""}<br>${r.why.map(w=>`<span class="wchip">${esc(w)}</span>`).join("")}</div>`).join("")}</div>`).join(""):`<p class="small" style="padding:16px;text-align:center">ห้องนี้ยังไม่มีสัญญาณที่ต้องดู</p>`);
+}
+async function tUnit(){
+  const id=TFILTER.unit||CHAPTERS[0].id; TFILTER.unit=id;
+  const ubar=`<div class="tbar small2">${CHAPTERS.map(c=>`<button class="${c.id===id?"on":""}" onclick="TFILTER.unit='${c.id}';tUnit()">${c.icon} หน่วย ${c.set}</button>`).join("")}</div>`;
+  $("tBody").innerHTML=tTabs()+tRoomBar()+ubar+T_LOAD; let R;
+  if(GAS){ try{ R=await api("teacherUnitReport",TPIN,TFILTER.room,id); }catch(e){ $("tBody").innerHTML=tTabs()+tRoomBar()+ubar+`<p class="err">โหลดไม่ได้: ${esc(String(e.message||e))}</p>`; return; } }
+  else { const c=CHAPTERS.find(z=>z.id===id); R={title:c.title,max:30,roster:40,taken:36,avg:19.4,hi:29,lo:8,med:20,hell:9,hellDone:6,mid:19,heaven:8,bins:[3,6,9,10,8],stages:c.stages.map((s,i)=>({city:s.city,rate:[78,52,66,71,84][i%5],n:144})),missed:[{n:7,rate:31,tried:36,q:"(ตัวอย่าง) โจทย์ข้อที่นักเรียนพลาดมากที่สุด",city:c.stages[1].city},{n:12,rate:44,tried:36,q:"(ตัวอย่าง) โจทย์ข้อที่พลาดรองลงมา",city:c.stages[2].city}]}; }
+  const BL=["ต่ำกว่า 40%","40–59%","60–69%","70–80%","เกิน 80%"], BC=["#7a1f12","#c0392b","#e0b43a","#8fae4a","#2f6b3a"], bmax=Math.max(1,...R.bins);
+  const cTopic=city=>{ const c=CHAPTERS.find(z=>z.id===id), s=c&&c.stages.find(z=>z.city===city), f=String((s||{}).fact||""), m=f.match(/<\/b>\s*([\s\S]*?)(<br|$)/); return (m?m[1]:"").replace(/<[^>]+>/g,"").trim(); };
+  $("tBody").innerHTML=tTabs()+tRoomBar()+ubar+(R.taken?`
+   <div class="tcards"><div><b>${R.taken}/${R.roster}</b><span>สอบแล้ว</span></div><div><b>${R.avg}</b><span>เฉลี่ย (เต็ม ${R.max})</span></div><div><b>${R.hi}</b><span>สูงสุด</span></div><div><b>${R.lo}</b><span>ต่ำสุด</span></div></div>
+   <div class="tcards" style="grid-template-columns:repeat(3,1fr)"><div class="hot"><b>${R.hell}</b><span>ต่ำกว่า 60% · พ้นด่านแก้ตัวแล้ว ${R.hellDone}</span></div><div><b>${R.mid}</b><span>60–80%</span></div><div><b>${R.heaven}</b><span>เกิน 80% ได้ด่านโบนัส</span></div></div>
+   <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem;line-height:1.6">การกระจายคะแนน</div>${R.bins.map((v,i)=>`<div class="tst"><span class="tq" style="min-width:88px">${BL[i]}</span><span class="tbarw"><i style="width:${Math.round(v/bmax*100)}%;background:${BC[i]}"></i></span><b>${v}</b><span class="small">คน</span></div>`).join("")}
+   <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem;line-height:1.6">ทำได้แค่ไหนในแต่ละเรื่อง (ปรนัย)</div>${R.stages.map(s=>`<div class="tst"><span class="tq" style="min-width:120px">${esc(s.city)}</span><span class="tbarw"><i style="width:${s.rate||0}%;background:${s.rate===null?"#ccc":s.rate<60?"#c0392b":s.rate<=80?"#e0b43a":"#2f6b3a"}"></i></span><b>${s.rate===null?"–":s.rate+"%"}</b></div><div class="small" style="margin:-2px 0 8px 4px;color:#7a5a32">${esc(cTopic(s.city))}</div>`).join("")}
+   <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem;line-height:1.6">ข้อที่พลาดมากที่สุด</div>${(R.missed||[]).map(m=>`<div class="trow" style="display:block"><b>ข้อ ${m.n}</b> <span class="small">· ${esc(m.city)} · ได้คะแนนเฉลี่ย ${m.rate}% จาก ${m.tried} คน</span><div class="small" style="margin-top:3px">${esc(String(m.q)).slice(0,220)}</div></div>`).join("")}
+   <p class="small">นับเฉพาะรอบสอบจริง · คะแนนในหน้านี้เป็นคะแนนรอบแรกก่อนแก้ตัวและก่อนบวกโบนัส${GAS?"":" · (ข้อมูลตัวอย่าง)"}</p>`
+   :`<p class="small" style="padding:16px;text-align:center">ห้องนี้ยังไม่มีใครสอบหน่วย ${esc(String((CHAPTERS.find(z=>z.id===id)||{}).set||""))} (รายชื่อ ${R.roster} คน)</p>`);
+}
+async function tPlan(){ const n=$("tPlanNote"); if(!n) return;
+  if(!GAS){ n.textContent="(ตัวอย่าง) บนเว็บจริงจะสร้างแท็บ “กรอกคะแนน (ครู)” และ “คะแนนตามโครงการสอน” ในชีต"; return; }
+  n.innerHTML='<span class="spin"></span>กำลังคำนวณและเขียนลงชีต…';
+  try{ const r=await api("exportPlan",TPIN);
+    n.innerHTML=`✓ เขียนแล้ว ${r.rows} คน · <a href="${r.url}" target="_blank">เปิดแท็บคะแนนตามโครงการสอน</a> · <a href="${r.inUrl}" target="_blank">เปิดแท็บกรอกคะแนน (ครู)</a>${(!r.fullMid||!r.fullFin)?`<br>ยังไม่ได้ใส่คะแนนเต็มของข้อสอบ${!r.fullMid?"กลางภาค (ช่อง B1)":""}${!r.fullMid&&!r.fullFin?" และ":""}${!r.fullFin?"ปลายภาค (ช่อง B2)":""} ในแท็บกรอกคะแนน ช่องนั้นจะว่างไว้ก่อน`:""}<br>กรอกใบงาน 1–9 และคะแนนสอบดิบในแท็บกรอกคะแนน แล้วกดปุ่มนี้อีกครั้งเพื่อคำนวณใหม่`; }
+  catch(e){ n.textContent="ไม่สำเร็จ: "+(e.message||e); } }
+async function tWs(){ const rooms=T_ROOMS; if(!TWS.room) TWS.room=rooms[0]||"";
+  $("tBody").innerHTML=tTabs()+`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="gbtn ${TWS.ws==='all'?'on':''}" onclick="TWS.ws='all';TWS.rows=null;tWs()">📊 ภาพรวมห้อง</button>${WORKSHEETS.map(w=>`<button class="gbtn ${TWS.ws===w.id?'on':''}" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">ใบงานที่ ${w.no}</button>`).join("")}
+   <select onchange="TWS.room=this.value;TWS.rows=null;TWS.ov=null;tWs()" style="font:inherit;border-radius:10px;padding:4px">${rooms.map(r=>`<option ${r===TWS.room?"selected":""}>${esc(r)}</option>`).join("")}</select></div><div id="twsBox"><span class="spin"></span>กำลังโหลด…</div>`;
+  if(TWS.ws==="all") return tWsAll();
+  if(!TWS.rows){ if(GAS){ try{ TWS.rows=await api("teacherWorksheets",TPIN,TWS.room,TWS.ws); }catch(e){ $("twsBox").innerHTML=`<p class="err">${esc(String(e.message||e))}</p>`; return; } }
+    else { const w=WORKSHEETS.find(x=>x.id===TWS.ws); TWS.rows=[{key:"x1",no:1,name:"(ตัวอย่าง) ภาคิน",auto:7.5,teacher:"",status:"รอครูตรวจ",at:"2 พ.ย. 10:15",ans:{},track:[1,1,0,1,0,0,0]},{key:"x2",no:2,name:"(ตัวอย่าง) วรัญญู",auto:6,teacher:8,status:"ครูตรวจแล้ว",at:"2 พ.ย. 10:40",ans:{}}]; } }
+  const w=WORKSHEETS.find(x=>x.id===TWS.ws), R=TWS.rows;
+  const done=R.filter(r=>r.status==="ครูตรวจแล้ว").length;
+  $("twsBox").innerHTML=`<p class="small">ส่งแล้ว ${R.length} คน · ครูตรวจแล้ว ${done} คน · กด “ดูคำตอบ” เพื่ออ่าน แล้วใส่คะแนน (ว่างไว้ = ใช้คะแนนระบบ) กด ✓ ยืนยัน</p>
+   ${R.length?R.map((r,i)=>`<div class="testcard" style="margin-bottom:8px;padding:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:140px">${r.no}. ${esc(r.name)}</b>
+     <span class="small">ระบบ ${r.auto}/10</span><input id="twsS${i}" type="number" step="0.25" min="0" max="10" value="${r.teacher!==""&&r.teacher!=null?r.teacher:""}" placeholder="${r.auto}" style="width:64px;padding:4px;border-radius:8px;border:1px solid #c9a13b">
+     <button class="gbtn ${r.status==="ครูตรวจแล้ว"?'on':''}" onclick="tWsGrade(${i})">${r.status==="ครูตรวจแล้ว"?"✓ ตรวจแล้ว":"✓ ยืนยัน"}</button><button class="gbtn" onclick="tWsView(${i})">ดูคำตอบ</button></div>
+     <div class="small">${esc(r.at||"")}${w.track&&r.track?` · ติดตามผล ${r.track.filter(Boolean).length}/7 วัน`:""}${r.ans&&r.ans._paste?` · <b style="color:#a3311f">⚠️ พยายามวางข้อความ ${r.ans._paste} ครั้ง</b>`:""}</div><div id="twsV${i}"></div></div>`).join(""):`<p class="small">ยังไม่มีใครส่งใบงานนี้</p>`}`; }
+async function tWsAll(){ const box=$("twsBox");
+  if(!TWS.ov||TWS.ov.room!==TWS.room){ if(GAS){ try{ TWS.ov=await api("teacherWsOverview",TPIN,TWS.room); TWS.ov.room=TWS.room; }catch(e){ box.innerHTML=`<p class="err">${esc(String(e.message||e))}</p>`; return; } }
+    else TWS.ov={room:TWS.room,roster:[{no:"1",name:"(ตัวอย่าง) ภาคิน"},{no:"2",name:"(ตัวอย่าง) วรัญญู"},{no:"3",name:"(ตัวอย่าง) ชนิดา"}],ws:{"1":{w10:{auto:7.5,teacher:"",status:"รอครูตรวจ"},w11:{auto:6,teacher:8,status:"ครูตรวจแล้ว"}},"2":{w10:{auto:9,teacher:9,status:"ครูตรวจแล้ว"}}}}; }
+  const O=TWS.ov, W=WORKSHEETS, cnt=W.map(w=>O.roster.filter(r=>(O.ws[r.no]||{})[w.id]).length);
+  const cell=(x,w)=>!x?`<td class="wsc no" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">—</td>`:x.status==="ครูตรวจแล้ว"?`<td class="wsc ck" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">✓${x.teacher}</td>`:`<td class="wsc wt" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">📨${x.auto}</td>`;
+  const miss=O.roster.filter(r=>W.some(w=>!(O.ws[r.no]||{})[w.id]&&wsOpenRoom(w))).length;
+  box.innerHTML=`<p class="small">✓ = ครูตรวจแล้ว · 📨 = ส่งแล้ว รอครูตรวจ (คะแนนระบบ) · — = ยังไม่ส่ง · แตะช่องเพื่อไปตรวจใบงานนั้น</p>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><button class="gbtn on" onclick="tWsExport()">📤 ส่งออกตารางใบงานลงชีต (ทุกห้อง)</button><button class="gbtn" onclick="TWS.ov=null;tWs()">↻ โหลดใหม่</button><span class="small" id="twsExp"></span></div>
+   <div class="tscroll"><table class="tsc"><tr><th>เลขที่</th><th>ชื่อ</th>${W.map((w,k)=>`<th>ใบงาน ${w.no}<br><small>${cnt[k]}/${O.roster.length}</small></th>`).join("")}<th>ส่ง</th></tr>
+   ${O.roster.map(r=>{ const m=O.ws[r.no]||{}, n=W.filter(w=>m[w.id]).length; return `<tr><td>${esc(r.no)}</td><td class="nm">${esc(r.name)}</td>${W.map(w=>cell(m[w.id],w)).join("")}<td><b>${n}</b>/${W.length}</td></tr>`; }).join("")}</table></div>
+   ${O.roster.length?"":`<p class="small">ยังไม่มีรายชื่อห้องนี้</p>`}`; }
+async function tWsExport(){ const n=$("twsExp"); n.innerHTML='<span class="spin"></span>กำลังเขียนลงชีต…';
+  if(!GAS){ n.textContent="(ตัวอย่าง) ใช้ได้เมื่อเปิดจากเว็บจริง"; return; }
+  try{ const r=await api("exportWorksheets",TPIN); n.innerHTML=`✓ เขียนแล้ว ${r.rows} คน · <a href="${r.url}" target="_blank">เปิดแท็บ “สรุปใบงาน”</a>`; }catch(e){ n.textContent="ส่งออกไม่ได้: "+(e.message||e); } }
+function tWsView(i){ const r=TWS.rows[i], w=WORKSHEETS.find(x=>x.id===TWS.ws), box=$("twsV"+i); if(box.innerHTML){ box.innerHTML=""; return; }
+  const AIV=wsAiValid(w,r.ans||{});
+  box.innerHTML=w.sec.map((s,a)=>`<div style="margin-top:6px"><b class="small">${esc(s.t)}</b>${s.items.map((it,b)=>{ const x=(r.ans||{})[a+"_"+b]||{}, av=AIV[a+"_"+b], sc=((r.ans||{})._sc||{})[a+"_"+b]||{p:"–",max:(it.sc||{}).max||"?"};
+    return `<div class="small" style="background:#fff;border:1px solid #eadcb8;border-radius:8px;padding:5px 7px;margin-top:3px"><div style="color:#5a3418">${esc(it.q)} <b>[${sc.p}/${sc.max}]</b></div>${it.f.map(f=>`<div>${f.label?esc(f.label)+": ":""}<b>${esc(x[f.k]||"—")}</b></div>`).join("")}${av?`<div style="color:#5a3f8a;margin-top:2px">🤖 AI ${av.p}/${av.mx}: ${esc(av.fb||"")}</div>`:""}</div>`; }).join("")}</div>`).join(""); }
+async function tWsGrade(i){ const r=TWS.rows[i]; let v=$("twsS"+i).value.trim(); const sc=v===""?r.auto:Math.max(0,Math.min(10,+v));
+  if(!GAS){ r.teacher=sc; r.status="ครูตรวจแล้ว"; toast("บันทึกแล้ว (ตัวอย่าง)"); return tWs(); }
+  toast("กำลังบันทึก…"); try{ await api("teacherGradeWs",TPIN,r.key,TWS.ws,sc); r.teacher=sc; r.status="ครูตรวจแล้ว"; toast(`${r.name}: ${sc}/10`); tWs(); }catch(e){ toast("บันทึกไม่ได้: "+(e.message||e)); } }
 /* ===== เริ่ม ===== */
+if(new URLSearchParams(location.search).has("teacher")) setTimeout(teacherLogin,300);
 if(ME){ QQ=lget(qKey(),[]); if(QQ.length) qRun(); }
 ME?renderHome():renderLogin();
 </script>
