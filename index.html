@@ -329,7 +329,9 @@ const STAGE_NPC={"u12": [{"city": "ท่าน้ำคงคา", "region": "�
 </script>
 <script>
 /* ===== ตั้งค่า ===== */
-const API_DEFAULT = "https://script.google.com/macros/s/AKfycbwAtUk2m2lnBNOX-j2LJf-KXG_IkCPJkLwGtqQ0HC_WBprhfFkc92mTXyS1VsP8EbxSoA/exec";
+const API_REAL = "https://script.google.com/macros/s/AKfycbynaWVkS3iJXMeEi5GecEOmfJR8KUIp0L6Ao7Az2m2IC6url-mMu8ygh9bHqslQitwj/exec";   // เกมสำเนาที่นักเรียนใช้จริง
+const API_TEST = "https://script.google.com/macros/s/AKfycbwAtUk2m2lnBNOX-j2LJf-KXG_IkCPJkLwGtqQ0HC_WBprhfFkc92mTXyS1VsP8EbxSoA/exec";   // โปรเจกต์ทดสอบ (ชีตทดลอง)
+const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST : API_REAL;
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const ROOMS = ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"].concat(new URLSearchParams(location.search).has("test")?["ทดสอบ"]:[]);
 const CHAPTERS = [
@@ -429,7 +431,7 @@ function renderLogin(){
     <div id="joinBox" class="hide"><label>รหัสจากครู (ตั้ง PIN ครั้งแรก)</label><input id="lgJoin" autocomplete="off"></div>
     <div class="err" id="lgErr"></div>
     <button class="btn dark full" id="lgGo">เข้าสู่ระบบ</button>
-    <p class="small" style="margin-top:10px">ครั้งแรกให้ตั้ง PIN ใหม่ 4 หลักแล้วจำไว้ ลืม PIN ให้แจ้งครูรีเซ็ต</p></div>`;
+    <p class="small" style="margin-top:10px">ครั้งแรกให้ตั้ง PIN ใหม่ 4 หลักแล้วจำไว้ ลืม PIN ให้แจ้งครูรีเซ็ต</p></div><p class="small" style="text-align:center"><a href="${API}" target="_blank" rel="noopener">หน้าครู (ลิงก์เกมเดิม)</a></p>`;
   let roster=[];
   $("lgRoom").onchange=async()=>{ const r=$("lgRoom").value; const s=$("lgNo"); s.disabled=true; s.innerHTML="<option>กำลังโหลด…</option>";
     if(!r){ s.innerHTML="<option>เลือกห้องก่อน</option>"; return; }
