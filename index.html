@@ -349,7 +349,9 @@ const API_REAL = "https://script.google.com/macros/s/AKfycbynaWVkS3iJXMeEi5GecEO
 const API_TEST = "https://script.google.com/macros/s/AKfycbwAtUk2m2lnBNOX-j2LJf-KXG_IkCPJkLwGtqQ0HC_WBprhfFkc92mTXyS1VsP8EbxSoA/exec";   // โปรเจกต์ทดสอบ (ชีตทดลอง)
 const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST : API_REAL;
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
-const ROOMS = ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"].concat(new URLSearchParams(location.search).has("test")?["ทดสอบ"]:[]);
+const IS_TEST = API!==API_REAL;
+const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
+const APP_VER = "2569-12-11a";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -462,7 +464,7 @@ function renderLogin(){
     let dev=lget("dh2:dev",""); if(!dev){ dev=Math.random().toString(36).slice(2,12); lset("dh2:dev",dev); }
     try{ const r=await api("loginStudent",room,no,pin,dev,join);
       if(!r.ok){ if(r.needJoin) $("joinBox").classList.remove("hide"); $("lgErr").textContent=r.msg||"เข้าไม่ได้"; b.disabled=false; b.textContent="เข้าสู่ระบบ"; return; }
-      ME={key:room+"|"+no,token:r.token,name:r.name,room,noHold:!!r.noHold,at:Date.now()}; lset("dh2:me",ME); QQ=lget(qKey(),[]); qRun();
+      ME={key:room+"|"+no,token:r.token,name:r.name,room,noHold:!!r.noHold,at:Date.now(),api:API}; lset("dh2:me",ME); QQ=lget(qKey(),[]); qRun();
       CHS=(r.player&&r.player.chapters)||{}; setPL(r.player);
       if(r.first) toast("ตั้ง PIN เรียบร้อย จำ PIN นี้ไว้ใช้ครั้งต่อไป",4500);
       renderHome(false);
@@ -1296,6 +1298,12 @@ async function tWsGrade(i){ const r=TWS.rows[i]; let v=$("twsS"+i).value.trim();
   if(!GAS){ r.teacher=sc; r.status="ครูตรวจแล้ว"; toast("บันทึกแล้ว (ตัวอย่าง)"); return tWs(); }
   toast("กำลังบันทึก…"); try{ await api("teacherGradeWs",TPIN,r.key,TWS.ws,sc); r.teacher=sc; r.status="ครูตรวจแล้ว"; toast(`${r.name}: ${sc}/10`); tWs(); }catch(e){ toast("บันทึกไม่ได้: "+(e.message||e)); } }
 /* ===== เริ่ม ===== */
+// ป้ายโหมดทดสอบ
+if(IS_TEST){ const b=document.createElement("div"); b.textContent="โหมดทดสอบของครู · ไม่ใช่ลิงก์สำหรับนักเรียน"; b.style.cssText="position:sticky;top:0;z-index:50;background:#b3261e;color:#fff;text-align:center;padding:6px;font-weight:700"; document.body.prepend(b); }
+// ข้อมูลเข้าระบบที่ค้างจากคนละเซิร์ฟเวอร์ (เช่น เคยเปิดลิงก์ทดสอบ) ให้ล้างแล้วเข้าใหม่
+try{ if(ME&&ME.api&&ME.api!==API){ ME=null; localStorage.removeItem("dh2:me"); } }catch(e){}
+// หน้าเว็บเวอร์ชันเก่าค้างในเครื่อง (เช่น ในไลน์) ให้โหลดใหม่เอง
+(async()=>{ try{ const t=await (await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"})).text(); const m=t.match(/const APP_VER = "([^"]+)"/); if(m&&m[1]!==APP_VER&&!sessionStorage.getItem("dh2:rl"+m[1])){ sessionStorage.setItem("dh2:rl"+m[1],"1"); location.reload(); } }catch(e){} })();
 if(new URLSearchParams(location.search).has("teacher")) setTimeout(teacherLogin,300);
 if(ME){ QQ=lget(qKey(),[]); if(QQ.length) qRun(); }
 ME?renderHome():renderLogin();
