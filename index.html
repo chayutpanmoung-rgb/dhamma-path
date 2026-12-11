@@ -351,7 +351,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-11c";
+const APP_VER = "2569-12-11d";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -491,6 +491,8 @@ async function renderHome(reload){
   let h=(STATUS.ann||[]).map(a=>`<div class="ann">📢 ${esc(a.text||a.t||"")}</div>`).join("");
   if(!PL.g) return openDress(true);
   h=wpHomeHtml()+h; h+=meCardHtml();
+  try{ const op=lget("dh2:open:"+ME.key); if(op&&CHS[op.ch]) localStorage.removeItem("dh2:open:"+ME.key);
+    else if(op){ const oc=CHAPTERS.find(x=>x.id===op.ch); if(oc) h=`<div class="ann" style="background:#fde8e4;border-color:#b3261e">⚠️ สอบ${esc(oc.title)}ยังไม่ได้ส่งคะแนน <button class="btn dark" style="margin-top:6px" onclick="startExam('${op.ch}')">สอบต่อและส่งคะแนน</button></div>`+h; } }catch(e){}
   h+=`<div class="card"><h2>สอบท้ายหน่วย</h2><p class="small">${W(`รอบแรกคือรอบจริง นับคะแนน · หลังจากนั้นฝึกซ้ำได้ไม่จำกัด · ได้ต่ำกว่า ${PASS_PCT*100}% ต้องผ่านด่านนรกก่อนสอบหน่วยถัดไป · ได้เกิน ${HEAVEN_PCT*100}% ขึ้นสวรรค์รับโบนัส`)}</p></div>`;
   CHAPTERS.forEach(c=>{
     const d=CHS[c.id], f=d&&d.fate, reqOk=!c.req||chapCleared(c.req), gate=!d&&g[c.id]===false;
@@ -549,9 +551,11 @@ async function startExam(chId){
   const items=[];
   s.stages.forEach((st,si)=>{ st.qs.forEach((q,qi)=>items.push({t:"mc",si,qi,q})); st.writtens.forEach((w,wi)=>items.push({t:"w",si,wi,w})); });
   EX={c,s,items,i:0,official:s.official,audit:{leaves:0,pastes:0,timeouts:0,forfeits:0},busy:false,active:null,finished:false};
+  if(s.official){ try{ lset("dh2:open:"+ME.key,{ch:chId,sid:s.sid,at:Date.now()}); Object.assign(EX.audit,lget("dh2:au:"+s.sid)||{}); }catch(e){} }
   if(s.resumed) toast("ต่อจากข้อที่ค้างไว้ ข้อที่ตอบแล้วใช้คำตอบเดิม",4000);
   nextItem();
 }
+setInterval(()=>{ try{ if(EX&&EX.official&&EX.s&&!EX.finished) lset("dh2:au:"+EX.s.sid,EX.audit); }catch(e){} },2000);
 function doneItem(it){ const a=EX.s.answered||{}, w=EX.s.wres||{}; return it.t==="mc"?!!a[it.si+"_"+it.qi]:!!w[it.si+"_"+it.wi]; }
 function nextItem(){
   stopTimer();
@@ -640,7 +644,7 @@ async function finishExam(){
   let o;
   try{ o=await api("finishExam",ME.key,ME.token,EX.s.sid,{leaves:EX.audit.leaves,pastes:EX.audit.pastes,timeouts:EX.audit.timeouts,forfeits:EX.audit.forfeits,level:"",stage:"หน้าเว็บถาม-ตอบ"}); }
   catch(e){ $("app").innerHTML=`<div class="card"><h2>ส่งคะแนนไม่สำเร็จ</h2><p>${esc(errMsg(e))}</p><button class="btn dark" onclick="finishExam()">ลองส่งอีกครั้ง</button></div>`; return; }
-  EX.finished=true;
+  EX.finished=true; try{ if(EX.official){ localStorage.removeItem("dh2:open:"+ME.key); localStorage.removeItem("dh2:au:"+EX.s.sid); } }catch(e){}
   let gain=0; if(!EX.xpGiven){ EX.xpGiven=true; gain=examXP(o,EX.bonusXp); }
   const pct=o.tMax?o.total/o.tMax:0, f=o.rec&&o.rec.fate;
   let fateHtml="";
@@ -1034,6 +1038,7 @@ function bonusQuest(){ return new Promise(res=>{
   EX.active="w"; VW0=window.innerWidth; BLUR=null;
   $("app").innerHTML=`<div class="card"><h2>ภารกิจพิเศษ · ${esc(B.title)}</h2>
     <p class="small">ไม่คิดคะแนนสอบ แต่ได้สูงสุด <b>${BONUS_MAX} EXP</b> · เวลา ${BONUS_TIME/60} นาที · ต้องพิมพ์เอง</p>
+    <p class="small" style="color:#b3261e"><b>คะแนนสอบจะส่งหลังกด "ส่งภารกิจ" หรือ "ข้าม" อย่าเพิ่งปิดหน้านี้</b></p>
     <p>${esc(B.ask)}</p><p class="small">${esc(B.note||"")}</p>
     <div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div>
     <textarea id="bq" style="min-height:150px" maxlength="1200" autocomplete="off" spellcheck="false"></textarea>
