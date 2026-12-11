@@ -351,7 +351,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-11a";
+const APP_VER = "2569-12-11b";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -539,7 +539,7 @@ async function startExam(chId){
     code=await new Promise(res=>{ modal(`<h3>รหัสสอบ</h3><p class="small">ใส่รหัสที่ครูบอกในห้องเรียน</p><input id="exCode" autocomplete="off">`,[["เริ่มสอบ",()=>res($("exCode").value.trim()),"dark"],["ยกเลิก",()=>res(null),"ghost"]]); setTimeout(()=>{const i=$("exCode"); if(i) i.focus();},50); });
     if(code===null) return;
   }
-  if(official&&!STATUS.needCode){ const go=await new Promise(res=>modal(`<h3>เริ่มสอบรอบจริง</h3><p>${esc(c.title)}</p><p class="small">รอบนี้นับคะแนน · ปรนัยข้อละ ${Q_TIME} วินาที อัตนัยข้อละ ${W_TIME/60} นาที · ออกจากหน้านี้เกิน ${LEAVE_SEC} วินาทีระหว่างตอบปรนัย ข้อนั้นนับว่าผิด</p>`,[["เริ่มเลย",()=>res(true),"dark"],["ยังก่อน",()=>res(false),"ghost"]])); if(!go) return; }
+  if(official&&!STATUS.needCode){ const go=await new Promise(res=>modal(`<h3>เริ่มสอบรอบจริง</h3><p>${esc(c.title)}</p><p class="small">รอบนี้นับคะแนน · ปรนัยข้อละ ${Q_TIME} วินาที อัตนัยข้อละ ${W_TIME/60} นาที · ออกจากหน้านี้ระหว่างสอบ ระบบจะเตือนและบันทึกส่งครู</p>`,[["เริ่มเลย",()=>res(true),"dark"],["ยังก่อน",()=>res(false),"ghost"]])); if(!go) return; }
   await new Promise(r=>medShow(r));
   $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเตรียมข้อสอบ…</div>`;
   await qDrain();
@@ -662,7 +662,7 @@ async function finishExam(){
 
 /* ===== ระบบกันโกงจากเกมเดิม =====
    รอบสอบจริง: โจทย์และตัวเลือกซ่อนไว้ แตะค้างจึงเห็น (ครูปิดรายคนได้ในชีต) · แตะเลือกแล้วกดยืนยันจึงส่ง · หมดเวลาส่งข้อที่เลือกไว้
-   ออกจากหน้าสอบ (สลับแอป) เกิน 15 วินาที: ปรนัยข้อนั้นนับว่าผิด · หน้าต่างหลุดโฟกัส/จอถูกย่อ: ครั้งแรกเตือน ครั้งต่อไปนับเหมือนออก */
+   ออกจากหน้าสอบ (สลับแอป) เกิน 15 วินาที หรือหน้าต่างหลุดโฟกัส/จอถูกย่อ: เตือนและบันทึกส่งครูเท่านั้น ไม่หักคะแนน (ครูสั่ง 11 ธ.ค. 2569)
 const KEYS=["ก","ข","ค","ง"];
 let SELI=-1, VW0=0, BLUR=null, AWAY=null;
 const HOLDQ=()=>!!(EX&&EX.official&&!(ME&&ME.noHold));
@@ -680,16 +680,13 @@ function goneAway(){ if(!activeEx()||AWAY) return; AWAY={t:Date.now(),act:EX.act
 function cameBack(){ if(!AWAY) return; const a=AWAY; AWAY=null; BLUR=null;
   if(!activeEx()||EX.i!==a.i||Date.now()-a.t<LEAVE_SEC*1000){ if(EX) EX.audit.brief=(EX.audit.brief||0)+1; return; }
   EX.audit.leaves++;
-  if(a.act==="mc"&&EX.active==="mc"){ EX.audit.forfeits++; answerMC(-2); modal(`<h3>⚠️ ออกจากเกมระหว่างตอบ</h3><p>ระบบตรวจพบว่าเธอออกจากหน้าเกมขณะทำข้อสอบ (ครั้งที่ ${EX.audit.leaves})<br><b>ข้อนี้จึงถูกนับว่าตอบผิด</b> และบันทึกส่งครูแล้ว</p>`); }
-  else modal(`<h3>⚠️ ออกจากเกมระหว่างเขียน</h3><p>ระบบตรวจพบว่าเธอออกจากหน้าเกม (ครั้งที่ ${EX.audit.leaves}) และบันทึกส่งครูแล้ว<br>เวลาเขียนยังเดินต่อ</p>`); }
+  modal(`<h3>⚠️ ออกจากหน้าเกมระหว่างสอบ</h3><p>ระบบตรวจพบว่าเธอออกจากหน้าเกม (ครั้งที่ ${EX.audit.leaves}) และบันทึกส่งครูแล้ว<br>ทำข้อนี้ต่อได้เลย เวลายังเดินต่อ</p>`,[["ทำต่อ",null,"dark"]]); }
 /* โฟกัสหลุด (เช่น พิมพ์ถามผู้ช่วย AI ในแถบข้างเบราว์เซอร์) หรือจอถูกย่อ */
 function focusLost(why){ if(!activeEx()||document.hidden||BLUR) return; BLUR={t:Date.now(),act:EX.active,why,i:EX.i}; }
 function focusBack(){ if(!BLUR) return; const b=BLUR; BLUR=null; if(!activeEx()||EX.i!==b.i||Date.now()-b.t<LEAVE_SEC*1000) return;
   EX.audit.blurs=(EX.audit.blurs||0)+1; EX.audit.leaves++;
   const why=b.why==="panel"?"หน้าจอเกมถูกย่อลง (เช่น เปิดแถบผู้ช่วยข้างจอ)":"หน้าเกมไม่ได้ถูกใช้งานอยู่ (เช่น ไปพิมพ์ในแถบผู้ช่วย AI หรือหน้าต่างอื่น)";
-  if(EX.audit.blurs===1) return modal(`<h3>⚠️ ตรวจพบว่าออกจากหน้าเกม</h3><p>${why}</p><p>ครั้งนี้เป็น<b>คำเตือน</b> และบันทึกส่งครูแล้ว ถ้าเกิดอีก ข้อที่กำลังตอบจะถูกนับว่าผิด</p><p class="small">ห้ามใช้ผู้ช่วย AI ระหว่างสอบ ถ้ามีหน้าต่างเด้งขึ้นเอง ให้ปิดแล้วแจ้งครู</p>`,[["ทำต่อ",null,"dark"]]);
-  if(b.act==="mc"&&EX.active==="mc"){ EX.audit.forfeits++; answerMC(-2); }
-  modal(`<h3>⚠️ ออกจากหน้าเกมอีกครั้ง</h3><p>${why} (ครั้งที่ ${EX.audit.blurs})</p><p>${b.act==="mc"?"ข้อนี้ถูกนับว่าผิด และ":""}ระบบบันทึกส่งครูแล้ว</p>`,[["ทำต่อ",null,"dark"]]); }
+  modal(`<h3>⚠️ ตรวจพบว่าออกจากหน้าเกม</h3><p>${why} (ครั้งที่ ${EX.audit.blurs})</p><p>บันทึกส่งครูแล้ว ทำข้อนี้ต่อได้เลย</p><p class="small">ห้ามใช้ผู้ช่วยหรือเปิดหน้าอื่นระหว่างสอบ ถ้ามีหน้าต่างเด้งขึ้นเอง ให้ปิดแล้วแจ้งครู</p>`,[["ทำต่อ",null,"dark"]]); }
 document.addEventListener("visibilitychange",()=>{ hideAllPads(); if(document.hidden) goneAway(); else cameBack(); });
 window.addEventListener("blur",()=>{ hideAllPads(); focusLost("blur"); }); window.addEventListener("focus",()=>{ if(!AWAY) focusBack(); });
 window.addEventListener("resize",()=>{ hideAllPads(); if(!activeEx()){ VW0=0; return; } if(!VW0) VW0=window.innerWidth;
