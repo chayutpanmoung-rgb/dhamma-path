@@ -351,7 +351,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-12a";
+const APP_VER = "2569-12-12b";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -694,8 +694,14 @@ function focusBack(){ if(!BLUR) return; const b=BLUR; BLUR=null; if(!activeEx()|
 /* กันจอดับเองระหว่างสอบ (จอดับ = ระบบเห็นว่าออกจากหน้าเกม แล้วเด้งเตือนตอนเปิดจอกลับมา) */
 let WL=null;
 function wakeOn(){ try{ if(WL||!("wakeLock" in navigator)||document.hidden) return; navigator.wakeLock.request("screen").then(l=>{ WL=l; l.addEventListener("release",()=>{ WL=null; }); }).catch(()=>{}); }catch(e){} }
-function wakeOff(){ try{ if(WL) WL.release(); }catch(e){} WL=null; }
-setInterval(()=>{ if(EX&&!EX.finished) wakeOn(); else if(WL) wakeOff(); },3000);
+function wakeOff(){ try{ if(WL) WL.release(); }catch(e){} WL=null; try{ if(NSV) NSV.pause(); }catch(e){} }
+/* สำรองสำหรับเบราว์เซอร์ที่ไม่มี Wake Lock (เช่น ในไลน์บางรุ่น): เล่นวิดีโอดำไม่มีเสียงวนไว้ จอจะไม่ดับ */
+let NSV=null;
+function noSleepVideo(){ try{ if(WL||!(EX&&!EX.finished)) return; if(!NSV){ NSV=document.createElement("video"); NSV.setAttribute("playsinline",""); NSV.setAttribute("muted",""); NSV.muted=true; NSV.loop=true;
+    NSV.style.cssText="position:fixed;width:1px;height:1px;opacity:0.01;left:0;bottom:0;pointer-events:none;z-index:-1"; NSV.src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOvbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAtl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAQAAABAAAAAAJRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAB/G1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAbxzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADACg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAANNAAADTQAAAAYc3R0cwAAAAAAAAABAAAACgAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAGBjdHRzAAAAAAAAAAoAAAABAAAQAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAAQAAKAAAAAABAAAQAAAAAAEAAAAAAAAAAQAACAAAAAABAAAQAAAAABxzdHNjAAAAAAAAAAEAAAABAAAACgAAAAEAAAA8c3RzegAAAAAAAAAAAAAACgAAAtQAAAANAAAADQAAAA0AAAANAAAADgAAAA8AAAANAAAADQAAAA4AAAAUc3RjbwAAAAAAAAABAAAD3wAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAANVbWRhdAAAArkGBf//tdxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0xIGRlYmxvY2s9MTotMzotMyBhbmFseXNlPTB4MzoweDMgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTIuMDA6MC43MCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0xIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4yMACAAAAAE2WIhAAZzn/sf8JVf9ECkR5tf/EAAAAJQZokGIMZz/7wAAAACUGeQkILZz+cgQAAAAkBnmFEFc5/oYAAAAAJAZ5jRBXOf6GBAAAACkGaaDRMQWzn/uEAAAALQZ6GRREsFs5/nIEAAAAJAZ6lRBXOf6GBAAAACQGep0QVzn+hgAAAAApBmqk0TEFc5/7g"; document.body.appendChild(NSV); }
+  if(NSV.paused) NSV.play().catch(()=>{}); }catch(e){} }
+document.addEventListener("pointerdown",()=>{ if(EX&&!EX.finished&&!WL) noSleepVideo(); },true);
+setInterval(()=>{ if(EX&&!EX.finished) wakeOn(); else if(WL||(NSV&&!NSV.paused)) wakeOff(); },3000);
 document.addEventListener("visibilitychange",()=>{ hideAllPads(); if(document.hidden) goneAway(); else { cameBack(); if(EX&&!EX.finished) wakeOn(); } });
 window.addEventListener("blur",()=>{ hideAllPads(); focusLost("blur"); }); window.addEventListener("focus",()=>{ if(!AWAY) focusBack(); });
 window.addEventListener("resize",()=>{ hideAllPads(); if(!activeEx()){ VW0=0; return; } if(!VW0) VW0=window.innerWidth;
