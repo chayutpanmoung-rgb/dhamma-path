@@ -351,7 +351,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-15b";
+const APP_VER = "2569-12-15c";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -850,10 +850,14 @@ function wsAiFix(w,ans){ const V=wsAiValid(w,ans), out=[]; Object.entries(V).for
 /* ===== ใบงาน 10–21 (หน้าเดียว ไม่ต้องเดิน) ===== */
 let WSDATA={}, WSCUR=null, WSANS={}, WSIMG={};
 function wsN(id){ const d=WSDATA[id]||{}; return d.at?Math.max(1,Number(d.ans&&d.ans._n)||1):0; }
-function wsFull(w){ return wsN(w.id)>=2; }
-function wsLeftTxt(w){ return wsFull(w)?"ส่งแก้ครบ 1 ครั้งแล้ว รอครูตรวจ":"ส่งแก้ได้อีก 1 ครั้ง"; }
+const WS_BOUNCE="ตีกลับให้แก้", WS_TFIX="ครูให้แก้";
+function wsSt(w){ return (WSDATA[w.id]||{}).status||""; }
+function wsFull(w){ return wsN(w.id)>=2&&wsSt(w)!==WS_TFIX; }
+function wsLeftTxt(w){ const st=wsSt(w); if(st===WS_TFIX) return "ครูให้แก้ ส่งใหม่ได้อีก 1 ครั้ง"; if(st===WS_BOUNCE) return "แก้แล้วส่งใหม่ได้ 1 ครั้ง (ครั้งสุดท้าย)"; return wsFull(w)?"ส่งแก้ครบ 1 ครั้งแล้ว รอครูตรวจ":"ส่งแก้ได้อีก 1 ครั้ง"; }
 function wsStatus(w){ const d=WSDATA[w.id]||{};
   if(d.status==="ครูตรวจแล้ว") return `<span class="tag ok">ครูตรวจแล้ว ${fmt(d.teacher)}/10</span>`;
+  if(d.status===WS_BOUNCE) return `<span class="tag" style="background:#fde8e4;color:#a3311f">↩︎ ถูกตีกลับ ต้องแก้แล้วส่งใหม่</span>`;
+  if(d.status===WS_TFIX) return `<span class="tag" style="background:#fde8e4;color:#a3311f">↩︎ ครูให้แก้ แล้วส่งใหม่</span>`;
   if(d.at) return `<span class="tag">ส่งแล้ว · เบื้องต้น ${fmt(d.auto)}/10</span>${wsFull(w)?"":`<span class="tag">ส่งแก้ได้อีก 1 ครั้ง</span>`}`;
   return `<span class="tag">ยังไม่ส่ง</span>`; }
 function wsHomeHtml(){
@@ -878,6 +882,10 @@ function wsCollect(w){ const ans={}; w.sec.forEach((s,i)=>s.items.forEach((it,j)
   ["_ai","_aih","_sc","_n","_paste"].forEach(k=>{ if(WSANS&&WSANS[k]!=null) ans[k]=WSANS[k]; }); return ans; }
 function wsGapsHtml(w,ans){ const g=wsGaps(w,ans); if(!g.length) return `<div class="ex ok">ตรวจก่อนส่ง: ตอบครบทุกข้อแล้ว</div>`;
   return `<div class="ex"><b>ตรวจก่อนส่ง</b> มี ${g.length} ข้อที่ควรกลับไปปรับ (ไม่ใช่เฉลย ครูเป็นผู้ตรวจจริง)${g.map(x=>`<div class="small" style="margin-top:4px">${x.k==="empty"?"⬜":"✏️"} <a href="#wsit_${x.i}_${x.j}">${x.lab}</a> ${esc(x.msg)}</div>`).join("")}</div>`; }
+function wsBounceHtml(w,d){ const A=d.ans||{};
+  if(d.status===WS_TFIX) return `<div class="ex" style="border-color:#b3261e;background:#fde8e4"><b>↩︎ ครูให้กลับไปแก้</b><div class="small" style="margin-top:4px">${esc(A._tb||"แก้คำตอบให้ตรงกับคำถาม")}</div><div class="small" style="margin-top:4px">แก้แล้วกดส่งใหม่ได้อีก 1 ครั้ง</div></div>`;
+  if(d.status===WS_BOUNCE&&Array.isArray(A._pc)) return `<div class="ex" style="border-color:#b3261e;background:#fde8e4"><b>↩︎ ใบงานถูกตีกลับ ${A._pc.length} ข้อ</b> แก้ตามนี้แล้วกดส่งใหม่ (ส่งได้อีก 1 ครั้ง เป็นครั้งสุดท้าย)${A._pc.map(x=>{ const [i,j]=String(x.id).split("_"); return `<div class="small" style="margin-top:4px">✏️ <a href="#wsit_${i}_${j}">${esc(x.lab)}</a> ${esc(x.msg)}</div>`; }).join("")}</div>`;
+  return ""; }
 async function wsOpen(id){
   stopTimer(); EX=null; RL=null;
   const w=WORKSHEETS.find(x=>x.id===id); WSCUR=w; const d=WSDATA[id]||{};
@@ -889,13 +897,13 @@ async function wsOpen(id){
   let h=`<div class="card"><div class="small">${esc(w.unit)} ${esc(w.unitName||"")}</div><h2>${w.icon} ใบงานที่ ${w.no} ${esc(w.title)}</h2>
     <div class="npc"><div class="av">${monk("m",{elder:true,skin:"#d9a878",stage:1})}</div><div class="say"><b>${esc(stg.npc)} · ${esc(stg.place)}</b>${esc(stg.say)}</div></div>
     <div class="small">งานเดี่ยว · 10 คะแนน · ${lock?`<b>ครูตรวจแล้ว ${fmt(d.teacher)}/10 แก้ไขไม่ได้</b>`:d.at?`ส่งแล้ว · คะแนนเบื้องต้น ${fmt(sc.total)}/10 · ${wsLeftTxt(w)}`:"ระบบบันทึกร่างไว้ในเครื่องให้อัตโนมัติ"}</div>
-    ${d.at&&!lock?wsGapsHtml(w,WSANS):""}</div>`;
+    ${wsBounceHtml(w,d)}${d.at&&!lock?wsGapsHtml(w,WSANS):""}</div>`;
   w.sec.forEach((s,i)=>{ const deco=(WSDECO[w.id]||[])[i]||{};
     h+=`<div class="card"><h2>${esc(s.t)} <span class="tag">${s.pts} คะแนน${d.at?` · ได้ ${sc.det[i]}`:""}</span></h2>${deco.n?`<div class="small">📍 ${esc(deco.n)}</div>`:""}
       ${deco.pic?wsPhoto(deco.pic):""}${s.note?`<p class="small">${esc(s.note)}</p>`:""}${s.box?`<div class="ex wsbox">${s.box}</div>`:""}${s.ref?`<details class="ex" style="margin-top:8px"><summary>ตัวช่วยจำ</summary>${s.ref}</details>`:""}
       ${s.items.map((it,j)=>`<div class="wsit" id="wsit_${i}_${j}"><div class="qtext" style="font-size:1rem">${esc(it.q)}</div>${it.f.map(f=>wsField(i,j,f,WSANS[i+"_"+j],ro)).join("")}</div>`).join("")}</div>`; });
   if(w.track){ const t=d.track||[]; h+=`<div class="card"><h2>ติดตามผล 7 วัน <span class="tag">ไม่นับคะแนน</span></h2><p class="small">ทำตามแผนแล้วกลับมาติ๊กวันที่ทำได้ (ส่งใบงานก่อนจึงติ๊กได้) ครูจะเห็นว่าทำได้กี่วัน</p><div class="track">${[0,1,2,3,4,5,6].map(k=>`<label><input type="checkbox" ${t[k]?"checked":""} ${d.at?"":"disabled"} onchange="wsTrack(${k},this.checked)"> วันที่ ${k+1}</label>`).join("")}</div></div>`; }
-  h+=ro?"":`<div class="card"><button class="btn dark full" id="wsSend" onclick="wsSubmit()">${d.at?"ส่งแก้ (ได้อีก 1 ครั้ง)":"ส่งใบงาน"}</button><div class="small" id="wsMsg" style="margin-top:6px"></div></div>`;
+  h+=ro?"":`<div class="card"><button class="btn dark full" id="wsSend" onclick="wsSubmit()">${d.status===WS_BOUNCE||d.status===WS_TFIX?"ส่งใหม่":d.at?"ส่งแก้ (ได้อีก 1 ครั้ง)":"ส่งใบงาน"}</button><div class="small" id="wsMsg" style="margin-top:6px"></div></div>`;
   h+=`<button class="btn ghost" onclick="renderHome()">กลับหน้าหลัก</button>`;
   $("app").innerHTML=h; scrollTo(0,0); wsImgFill();
   if(!ro){
@@ -906,17 +914,19 @@ async function wsOpen(id){
 async function wsTrack(k,on){ const w=WSCUR, d=WSDATA[w.id]=WSDATA[w.id]||{}; const t=(d.track||[0,0,0,0,0,0,0]).slice(); t[k]=on?1:0;
   try{ await api("saveWsTrack",ME.key,ME.token,w.id,t); d.track=t; toast(`บันทึกแล้ว · ทำได้ ${t.filter(Boolean).length}/7 วัน`); }catch(e){ toast("บันทึกไม่ได้ ลองใหม่อีกครั้ง"); } }
 const ask=(html,yes,no)=>new Promise(res=>modal(html,[[yes,()=>res(true),"dark"],[no||"ยกเลิก",()=>res(false),"ghost"]]));
-async function wsSubmit(){ const w=WSCUR, ans=wsCollect(w), n0=wsN(w.id);
-  if(n0>=2) return toast("ใบงานนี้ส่งแก้ครบ 1 ครั้งแล้ว รอครูตรวจ");
+async function wsSubmit(){ const w=WSCUR, ans=wsCollect(w), n0=wsN(w.id), st0=wsSt(w);
+  if(n0>=2&&st0!==WS_TFIX) return toast("ใบงานนี้ส่งแก้ครบ 1 ครั้งแล้ว รอครูตรวจ");
   const empty=[]; w.sec.forEach((s,i)=>s.items.forEach((it,j)=>{ if(it.f.some(f=>!ans[i+"_"+j][f.k])) empty.push(`ตอน ${i+1} ข้อ ${j+1}`); }));
   if(empty.length&&!(await ask(`<h3>ยังมีช่องว่าง ${empty.length} ข้อ</h3><p class="small">${esc(empty.slice(0,6).join(", "))}${empty.length>6?"…":""}</p><p>ส่งเลยไหม?</p>`,"ส่งเลย","กลับไปเขียนต่อ"))) return;
-  if(n0===1&&!(await ask(`<h3>ส่งแก้ครั้งสุดท้าย</h3><p>ใบงานนี้ส่งแก้ได้ 1 ครั้งเท่านั้น ส่งครั้งนี้แล้วจะแก้เพิ่มไม่ได้</p>`,"ยืนยันส่ง"))) return;
+  if((n0===1||st0===WS_TFIX)&&!(await ask(`<h3>ส่งครั้งสุดท้าย</h3><p>${st0===WS_TFIX?"ครูให้ส่งใหม่ได้ 1 ครั้ง":"ใบงานนี้ส่งแก้ได้ 1 ครั้งเท่านั้น"} ส่งครั้งนี้แล้วจะแก้เพิ่มไม่ได้</p>`,"ยืนยันส่ง"))) return;
   const b=$("wsSend"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่งใบงาน…'; $("wsMsg").textContent="";
   let G;
   try{ G=await api("submitWorksheet",ME.key,ME.token,w.id,ans,ME.name); }
   catch(e){ const em=errMsg(e); b.disabled=false; b.textContent=n0?"ส่งแก้ (ได้อีก 1 ครั้ง)":"ส่งใบงาน"; $("wsMsg").textContent=/ส่งแก้ครบ/.test(em)?"ใบงานนี้ส่งแก้ครบ 1 ครั้งแล้ว รอครูตรวจ":"ส่งไม่ได้: "+em+" · คำตอบยังอยู่ในเครื่อง ลองกดส่งใหม่"; return; }
-  ["_ai","_aih","_sc"].forEach(k=>{ ans[k]=G.ans[k]; }); ans._n=Number(G.ans&&G.ans._n)||n0+1; WSANS=ans; lset(wsDraftKey(w.id),ans);
-  WSDATA[w.id]=Object.assign(WSDATA[w.id]||{},{ans:JSON.parse(JSON.stringify(ans)),auto:G.total,at:new Date().toISOString(),status:"รอครูตรวจ"});
+  ["_ai","_aih","_sc","_pc","_tx"].forEach(k=>{ if(G.ans&&G.ans[k]!=null) ans[k]=G.ans[k]; else delete ans[k]; }); delete ans._tb; ans._n=Number(G.ans&&G.ans._n)||n0+1; WSANS=ans; lset(wsDraftKey(w.id),ans);
+  const stNew=G.status||"รอครูตรวจ";
+  WSDATA[w.id]=Object.assign(WSDATA[w.id]||{},{ans:JSON.parse(JSON.stringify(ans)),auto:G.total,at:new Date().toISOString(),status:stNew});
+  if(stNew===WS_BOUNCE){ const pc=G.bounce||[]; return modal(`<h3>ยังส่งไม่ผ่าน ต้องแก้ ${pc.length} ข้อ</h3><p class="small">ระบบตีกลับใบงานนี้ แก้ตามรายการแล้วกดส่งใหม่ได้อีก 1 ครั้ง (ครั้งสุดท้าย)</p>${pc.slice(0,8).map(x=>`<div class="small" style="margin-top:4px">✏️ <b>${esc(x.lab)}</b> ${esc(x.msg)}</div>`).join("")}`,[["ไปแก้",()=>wsOpen(w.id),"dark"]]); }
   const fix=wsAiFix(w,ans);
   PL.wsStamp=PL.wsStamp||{}; let gainWs=0, ub=0;
   if(!PL.wsStamp[w.id]){ gainWs=Math.max(5,Math.round((Number(G.total)||0)*3)); PL.wsStamp[w.id]=gainWs;
@@ -1293,15 +1303,16 @@ async function tWs(){ const rooms=T_ROOMS; if(!TWS.room) TWS.room=rooms[0]||"";
   $("twsBox").innerHTML=`<p class="small">ส่งแล้ว ${R.length} คน · ครูตรวจแล้ว ${done} คน · กด “ดูคำตอบ” เพื่ออ่าน แล้วใส่คะแนน (ว่างไว้ = ใช้คะแนนระบบ) กด ✓ ยืนยัน</p>
    ${R.length?R.map((r,i)=>`<div class="testcard" style="margin-bottom:8px;padding:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:140px">${r.no}. ${esc(r.name)}</b>
      <span class="small">ระบบ ${r.auto}/10</span><input id="twsS${i}" type="number" step="0.25" min="0" max="10" value="${r.teacher!==""&&r.teacher!=null?r.teacher:""}" placeholder="${r.auto}" style="width:64px;padding:4px;border-radius:8px;border:1px solid #c9a13b">
-     <button class="gbtn ${r.status==="ครูตรวจแล้ว"?'on':''}" onclick="tWsGrade(${i})">${r.status==="ครูตรวจแล้ว"?"✓ ตรวจแล้ว":"✓ ยืนยัน"}</button><button class="gbtn" onclick="tWsView(${i})">ดูคำตอบ</button></div>
-     <div class="small">${esc(r.at||"")}${w.track&&r.track?` · ติดตามผล ${r.track.filter(Boolean).length}/7 วัน`:""}${r.ans&&r.ans._paste?` · <b style="color:#a3311f">⚠️ พยายามวางข้อความ ${r.ans._paste} ครั้ง</b>`:""}</div><div id="twsV${i}"></div></div>`).join(""):`<p class="small">ยังไม่มีใครส่งใบงานนี้</p>`}`; }
+     <button class="gbtn ${r.status==="ครูตรวจแล้ว"?'on':''}" onclick="tWsGrade(${i})">${r.status==="ครูตรวจแล้ว"?"✓ ตรวจแล้ว":"✓ ยืนยัน"}</button><button class="gbtn" onclick="tWsView(${i})">ดูคำตอบ</button>
+     <button class="gbtn" onclick="tWsBounce(${i})">↩︎ ตีกลับ</button></div>
+     ${tWsFlag(r)}<div class="small">${esc(r.at||"")}${w.track&&r.track?` · ติดตามผล ${r.track.filter(Boolean).length}/7 วัน`:""}${r.ans&&r.ans._paste?` · <b style="color:#a3311f">⚠️ พยายามวางข้อความ ${r.ans._paste} ครั้ง</b>`:""}</div><div id="twsV${i}"></div></div>`).join(""):`<p class="small">ยังไม่มีใครส่งใบงานนี้</p>`}`; }
 async function tWsAll(){ const box=$("twsBox");
   if(!TWS.ov||TWS.ov.room!==TWS.room){ if(GAS){ try{ TWS.ov=await api("teacherWsOverview",TPIN,TWS.room); TWS.ov.room=TWS.room; }catch(e){ box.innerHTML=`<p class="err">${esc(String(e.message||e))}</p>`; return; } }
     else TWS.ov={room:TWS.room,roster:[{no:"1",name:"(ตัวอย่าง) ภาคิน"},{no:"2",name:"(ตัวอย่าง) วรัญญู"},{no:"3",name:"(ตัวอย่าง) ชนิดา"}],ws:{"1":{w10:{auto:7.5,teacher:"",status:"รอครูตรวจ"},w11:{auto:6,teacher:8,status:"ครูตรวจแล้ว"}},"2":{w10:{auto:9,teacher:9,status:"ครูตรวจแล้ว"}}}}; }
   const O=TWS.ov, W=WORKSHEETS, cnt=W.map(w=>O.roster.filter(r=>(O.ws[r.no]||{})[w.id]).length);
-  const cell=(x,w)=>!x?`<td class="wsc no" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">—</td>`:x.status==="ครูตรวจแล้ว"?`<td class="wsc ck" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">✓${x.teacher}</td>`:`<td class="wsc wt" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">📨${x.auto}</td>`;
+  const cell=(x,w)=>!x?`<td class="wsc no" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">—</td>`:x.status==="ครูตรวจแล้ว"?`<td class="wsc ck" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">✓${x.teacher}</td>`:(x.status==="ตีกลับให้แก้"||x.status==="ครูให้แก้")?`<td class="wsc wt" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">↩︎</td>`:`<td class="wsc wt" onclick="TWS.ws='${w.id}';TWS.rows=null;tWs()">${x.off?"⚠️":"📨"}${x.auto}</td>`;
   const miss=O.roster.filter(r=>W.some(w=>!(O.ws[r.no]||{})[w.id]&&wsOpenRoom(w))).length;
-  box.innerHTML=`<p class="small">✓ = ครูตรวจแล้ว · 📨 = ส่งแล้ว รอครูตรวจ (คะแนนระบบ) · — = ยังไม่ส่ง · แตะช่องเพื่อไปตรวจใบงานนั้น</p>
+  box.innerHTML=`<p class="small">✓ = ครูตรวจแล้ว · 📨 = ส่งแล้ว รอครูตรวจ (คะแนนระบบ) · ⚠️ = AI ว่ามีข้อตอบไม่ตรงคำถาม · ↩︎ = ตีกลับ รอเด็กส่งใหม่ · — = ยังไม่ส่ง · แตะช่องเพื่อไปตรวจใบงานนั้น</p>
    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><button class="gbtn on" onclick="tWsExport()">📤 ส่งออกตารางใบงานลงชีต (ทุกห้อง)</button><button class="gbtn" onclick="TWS.ov=null;tWs()">↻ โหลดใหม่</button><span class="small" id="twsExp"></span></div>
    <div class="tscroll"><table class="tsc"><tr><th>เลขที่</th><th>ชื่อ</th>${W.map((w,k)=>`<th>ใบงาน ${w.no}<br><small>${cnt[k]}/${O.roster.length}</small></th>`).join("")}<th>ส่ง</th></tr>
    ${O.roster.map(r=>{ const m=O.ws[r.no]||{}, n=W.filter(w=>m[w.id]).length; return `<tr><td>${esc(r.no)}</td><td class="nm">${esc(r.name)}</td>${W.map(w=>cell(m[w.id],w)).join("")}<td><b>${n}</b>/${W.length}</td></tr>`; }).join("")}</table></div>
@@ -1312,7 +1323,17 @@ async function tWsExport(){ const n=$("twsExp"); n.innerHTML='<span class="spin"
 function tWsView(i){ const r=TWS.rows[i], w=WORKSHEETS.find(x=>x.id===TWS.ws), box=$("twsV"+i); if(box.innerHTML){ box.innerHTML=""; return; }
   const AIV=wsAiValid(w,r.ans||{});
   box.innerHTML=w.sec.map((s,a)=>`<div style="margin-top:6px"><b class="small">${esc(s.t)}</b>${s.items.map((it,b)=>{ const x=(r.ans||{})[a+"_"+b]||{}, av=AIV[a+"_"+b], sc=((r.ans||{})._sc||{})[a+"_"+b]||{p:"–",max:(it.sc||{}).max||"?"};
-    return `<div class="small" style="background:#fff;border:1px solid #eadcb8;border-radius:8px;padding:5px 7px;margin-top:3px"><div style="color:#5a3418">${esc(it.q)} <b>[${sc.p}/${sc.max}]</b></div>${it.f.map(f=>`<div>${f.label?esc(f.label)+": ":""}<b>${esc(x[f.k]||"—")}</b></div>`).join("")}${av?`<div style="color:#5a3f8a;margin-top:2px">🤖 AI ${av.p}/${av.mx}: ${esc(av.fb||"")}</div>`:""}</div>`; }).join("")}</div>`).join(""); }
+    return `<div class="small" style="background:#fff;border:1px solid #eadcb8;border-radius:8px;padding:5px 7px;margin-top:3px"><div style="color:#5a3418">${esc(it.q)} <b>[${sc.p}/${sc.max}]</b></div>${it.f.map(f=>`<div>${f.label?esc(f.label)+": ":""}<b>${esc(x[f.k]||"—")}</b></div>`).join("")}${av?`<div style="color:${av.off?"#a3311f":"#5a3f8a"};margin-top:2px">${av.off?"⚠️ ตอบไม่ตรงคำถาม · ":""}🤖 AI ${av.p}/${av.mx}: ${esc(av.fb||"")}</div>`:""}</div>`; }).join("")}</div>`).join(""); }
+function tWsFlag(r){ const A=r.ans||{}, out=[];
+  if(r.status==="ตีกลับให้แก้") out.push(`↩︎ ระบบตีกลับ ${(A._pc||[]).length} ข้อ รอเด็กแก้แล้วส่งใหม่`);
+  if(r.status==="ครูให้แก้") out.push(`↩︎ ครูให้แก้แล้ว รอเด็กส่งใหม่${A._tb?` (“${esc(A._tb)}”)`:""}`);
+  if(Array.isArray(A._off)&&A._off.length&&r.status!=="ครูให้แก้") out.push(`⚠️ AI ว่าตอบไม่ตรงคำถาม: ${A._off.map(id=>{ const [a,b]=String(id).split("_").map(Number); return `ตอน ${a+1} ข้อ ${b+1}`; }).join(", ")} · ครูตัดสิน: ให้คะแนน หรือกด ↩︎ ตีกลับ`);
+  return out.length?`<div class="small" style="color:#a3311f;font-weight:600;margin-top:4px">${out.join("<br>")}</div>`:""; }
+async function tWsBounce(i){ const r=TWS.rows[i];
+  const msg=await new Promise(res=>{ modal(`<h3>ตีกลับใบงาน: ${esc(r.name)}</h3><p class="small">เด็กจะเห็นข้อความนี้ แล้วส่งใหม่ได้อีก 1 ครั้ง (แม้ส่งครบแล้ว)</p><textarea id="tbMsg" rows="3" style="width:100%">แก้คำตอบให้ตรงกับคำถาม</textarea>`,[["ตีกลับ",()=>res($("tbMsg").value.trim()||"แก้คำตอบให้ตรงกับคำถาม"),"dark"],["ยกเลิก",()=>res(null),"ghost"]]); });
+  if(msg==null) return;
+  if(!GAS){ r.status="ครูให้แก้"; r.ans=Object.assign({},r.ans,{_tb:msg}); toast("ตีกลับแล้ว (ตัวอย่าง)"); return tWs(); }
+  toast("กำลังบันทึก…"); try{ await api("teacherBounceWs",TPIN,r.key,TWS.ws,msg); r.status="ครูให้แก้"; r.teacher=""; r.ans=Object.assign({},r.ans,{_tb:msg}); TWS.ov=null; toast(`ตีกลับแล้ว: ${r.name}`); tWs(); }catch(e){ toast("ตีกลับไม่ได้: "+(e.message||e)); } }
 async function tWsGrade(i){ const r=TWS.rows[i]; let v=$("twsS"+i).value.trim(); const sc=v===""?r.auto:Math.max(0,Math.min(10,+v));
   if(!GAS){ r.teacher=sc; r.status="ครูตรวจแล้ว"; toast("บันทึกแล้ว (ตัวอย่าง)"); return tWs(); }
   toast("กำลังบันทึก…"); try{ await api("teacherGradeWs",TPIN,r.key,TWS.ws,sc); r.teacher=sc; r.status="ครูตรวจแล้ว"; toast(`${r.name}: ${sc}/10`); tWs(); }catch(e){ toast("บันทึกไม่ได้: "+(e.message||e)); } }
