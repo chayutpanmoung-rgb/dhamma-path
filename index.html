@@ -351,7 +351,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-15a";
+const APP_VER = "2569-12-15b";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -534,6 +534,11 @@ function stopTimer(){ if(TM){ clearInterval(TM); TM=null; } }
 
 /* ===== สอบ ===== */
 let EX=null;  // {c, s, items, i, official, audit, busy, active}
+const UNIT_KEYS={"u12": [[1, "นักเรียนคนหนึ่งสงสัยว่า แม้เจ้าชาย"], [1, "นักโบราณคดีพบสระน้ำ"], [1, "ชายผู้หนึ่งในชมพูทวีป"], [1, "ชาวชมพูทวีปกลุ่มหนึ่ง"], [1, "ต้นหารายได้พิเศษ"], [1, "ที่ประชุมสงฆ์ 20 รูป"], [1, "ต้นกล่าวว่า “พระพุทธศาสนากับวิทยาศาสตร์"], [1, "แพรเสียใจที่โทรศัพท์"], [1, "เมถูกเพื่อนล้อ"], [1, "ปอแบ่งเงินออม"], [2, "ข้อใดเล่าเหตุการณ์ช่วงประสูติ"], [2, "คนแก่ คนเจ็บ และคนตาย"], [2, "วันวิสาขบูชามีความสำคัญ"], [2, "ฝนพูดว่า"], [2, "ครูสอนเรื่องเดียวกัน"], [2, "เหตุการณ์ต่อไปนี้จัดเป็นพุทธจริยา"], [2, "งานเทศน์มหาชาติ"], [2, "การกระทำของนักเรียนข้อใดสะท้อนข้อคิด"], [2, "นักเรียน 2 คนส่งการบ้าน"], [2, "เจนสะสมการ์ด"]], "u34": [[3, "ข้อใดอธิบายลักษณะของเหตุการณ์"], [3, "เหตุใดวันอาสาฬหบูชา"], [3, "ในวันอัฏฐมีบูชา"], [3, "ช่วงเข้าพรรษา ชมรม"], [3, "สภานักเรียนต้องการ"], [3, "ชุมชนแห่งหนึ่งจัดงานแห่เทียน"], [3, "ยายของปลาย"], [3, "คณะศรัทธาบ้านคุ้งตะเภา"], [3, "ข้อใดอธิบายกลุ่ม"], [4, "ชมรมช่วยเลิกติดเกม"], [4, "เต้ได้คะแนนสูงสุด"], [4, "ยายของนัท"], [4, "ปอใช้อริยสัจ"], [4, "ในโรงอาหาร"], [4, "ลูกมีลักยิ้ม"], [4, "เปรมคิดวน"], [4, "ก่อนสอบ ปั้น"], [4, "มีข่าวในกลุ่มไลน์"], [4, "พ่อของภูมิ"], [4, "โทรศัพท์ของมิ้นท์"]], "u57": [[5, "ข้อใดอธิบายจำนวนเล่ม"], [5, "ในอดีต วัดต่าง ๆ"], [5, "ข่าวหนึ่งรายงานว่า"], [5, "นักโบราณคดีใช้ข้อความ"], [5, "ฝ้ายเป็นหัวหน้าห้อง"], [5, "ต้นเปิดร้านน้ำผลไม้"], [5, "นิดเป็นประธานชมรม"], [6, "ระหว่างซ้อมวิ่ง"], [6, "บอมมักคิดว่า"], [6, "ข้อใดอธิบายลักษณะของจิต"], [6, "หลังประกาศผลสอบ"], [6, "มิ้นท์เรียนเรื่องวิธีคิด"], [7, "ตอน ม.1 ต้นเห็นรุ่นพี่"], [7, "ป้าข้างบ้านของมุก"], [7, "ข้อใดกล่าวถึงหมอชีวก"], [7, "แพรกับเพื่อนสนิท"], [7, "พระนาคเสนอธิบาย"], [7, "ชมรมพุทธศาสน์อยากชวน"], [7, "ข้อใดกล่าวถึงบทบาทของพระอาจารย์มั่น"], [7, "พี่ปอเคยบวชเรียน"]], "u810": [[8, "ภูมิทำงานพิเศษ"], [8, "ในการซ้อมพิธีแสดงตน"], [8, "ที่วัดแห่งหนึ่งในอำเภอพิชัย"], [8, "พระภิกษุจากวัดแห่งหนึ่งในอุตรดิตถ์"], [8, "เพจหนึ่งโพสต์ภาพ"], [8, "“ใบเตย”"], [8, "ครอบครัวของ “ต้นกล้า”"], [9, "คำว่า “ศาสนา”"], [9, "เพื่อนต่างชาติสงสัย"], [9, "ข้อใดอธิบายการจัดประเภทของคริสต์"], [9, "ปีก่อน นักเรียนหลายคน"], [9, "ครูประจำชั้นห้องหนึ่ง"], [9, "ห้อง ม.4 ซึ่งมีนักเรียนนับถือ"], [10, "“ฟาตีมะฮ์”"], [10, "“แพรว”"], [10, "“ไมเคิล”"], [10, "ร้านค้าแห่งหนึ่งตั้งรูปเคารพ"], [10, "“ราช”"], [10, "“อมาร์”"], [10, "ครูให้แต่ละกลุ่มนำเสนอ"]]};
+function unitOfQ(ch,q){ const L=UNIT_KEYS[ch]; if(!L) return null; const t=String(q||"").replace(/\s+/g,""); for(const [u,k] of L){ if(t.startsWith(k.replace(/\s+/g,""))) return u; } return null; }
+function seedRnd(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; let t=(h>>>0)+0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+// สลับลำดับปรนัยทั่วทั้งหน่วย (ไม่ข้ามหน่วย) · ลำดับคงที่ต่อรอบสอบ (seed จาก sid) จึงกลับมาทำต่อได้ลำดับเดิม · ข้อเขียนไว้ท้ายตามลำดับเดิม
+function shuffleByUnit(chId,items,seed){ try{ const mc=items.filter(x=>x.t==="mc"), wr=items.filter(x=>x.t!=="mc"); const us=mc.map(x=>unitOfQ(chId,x.q&&x.q.q)); if(!mc.length||us.some(u=>u==null)) return items; const rnd=seedRnd(String(seed)); const order=[...new Set(us)].sort((a,b)=>a-b); const out=[]; order.forEach(u=>{ const g=mc.filter((x,i)=>us[i]===u); for(let i=g.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [g[i],g[j]]=[g[j],g[i]]; } out.push(...g); }); return out.concat(wr); }catch(e){ return items; } }
 async function startExam(chId){
   const c=CHAPTERS.find(x=>x.id===chId), official=!CHS[chId];
   let code="";
@@ -550,7 +555,8 @@ async function startExam(chId){
   catch(e){ modal(`<h3>เริ่มสอบไม่ได้</h3><p>${esc(errMsg(e))}</p>`); return renderHome(); }
   const items=[];
   s.stages.forEach((st,si)=>{ st.qs.forEach((q,qi)=>items.push({t:"mc",si,qi,q})); st.writtens.forEach((w,wi)=>items.push({t:"w",si,wi,w})); });
-  EX={c,s,items,i:0,official:s.official,audit:{leaves:0,pastes:0,timeouts:0,forfeits:0},busy:false,active:null,finished:false};
+  const items2=shuffleByUnit(chId,items,s.sid?(s.sid+"|"+chId):String(Math.random()));
+  EX={c,s,items:items2,i:0,official:s.official,audit:{leaves:0,pastes:0,timeouts:0,forfeits:0},busy:false,active:null,finished:false};
   if(s.official){ try{ lset("dh2:open:"+ME.key,{ch:chId,sid:s.sid,at:Date.now()}); Object.assign(EX.audit,lget("dh2:au:"+s.sid)||{}); }catch(e){} }
   if(s.resumed) toast("ต่อจากข้อที่ค้างไว้ ข้อที่ตอบแล้วใช้คำตอบเดิม",4000);
   nextItem();
