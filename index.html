@@ -351,7 +351,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-12b";
+const APP_VER = "2569-12-15a";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -374,7 +374,7 @@ const HEAVENS=[
  {n:"ดุสิต",m:"สวรรค์ชั้นที่ 4 แดนแห่งความยินดีเป็นนิจ เป็นที่ประทับของพระโพธิสัตว์ก่อนลงมาตรัสรู้"},
  {n:"นิมมานรดี",m:"สวรรค์ชั้นที่ 5 เทวดาเนรมิตสิ่งที่ปรารถนาได้เอง"},
  {n:"ปรนิมมิตวสวัตดี",m:"สวรรค์ชั้นที่ 6 สูงสุดในฉกามาพจร มีผู้อื่นเนรมิตสิ่งที่ปรารถนาให้"}];
-const Q_TIME=75, W_TIME=600, R_TIME=300, LEAVE_SEC=15, HEAVEN_STEP=0.5, PASS_PCT=0.6, HEAVEN_PCT=0.8;
+const Q_TIME=75, W_TIME=600, R_TIME=300, LEAVE_SEC=15, HEAVEN_STEP=0.5, PASS_PCT=0.6, HEAVEN_PCT=0.66;   // ครูปรับ 15 ธ.ค. 2569: 20/30 ขึ้นไปขึ้นสวรรค์ (ต้องตรงกับหลังบ้าน)
 
 /* ===== เครื่องมือเล็ก ===== */
 const $=id=>document.getElementById(id);
@@ -493,7 +493,7 @@ async function renderHome(reload){
   h=wpHomeHtml()+h; h+=meCardHtml();
   try{ const op=lget("dh2:open:"+ME.key); if(op&&CHS[op.ch]) localStorage.removeItem("dh2:open:"+ME.key);
     else if(op){ const oc=CHAPTERS.find(x=>x.id===op.ch); if(oc) h=`<div class="ann" style="background:#fde8e4;border-color:#b3261e">⚠️ สอบ${esc(oc.title)}ยังไม่ได้ส่งคะแนน <button class="btn dark" style="margin-top:6px" onclick="startExam('${op.ch}')">สอบต่อและส่งคะแนน</button></div>`+h; } }catch(e){}
-  h+=`<div class="card"><h2>สอบท้ายหน่วย</h2><p class="small">${W(`รอบแรกคือรอบจริง นับคะแนน · หลังจากนั้นฝึกซ้ำได้ไม่จำกัด · ได้ต่ำกว่า ${PASS_PCT*100}% ต้องผ่านด่านนรกก่อนสอบหน่วยถัดไป · ได้เกิน ${HEAVEN_PCT*100}% ขึ้นสวรรค์รับโบนัส`)}</p></div>`;
+  h+=`<div class="card"><h2>สอบท้ายหน่วย</h2><p class="small">${W(`รอบแรกคือรอบจริง นับคะแนน · หลังจากนั้นฝึกซ้ำได้ไม่จำกัด · ได้ต่ำกว่า ${PASS_PCT*100}% ต้องผ่านด่านนรกก่อนสอบหน่วยถัดไป · ได้ 20 จาก 30 ขึ้นไป ขึ้นสวรรค์รับโบนัส`)}</p></div>`;
   CHAPTERS.forEach(c=>{
     const d=CHS[c.id], f=d&&d.fate, reqOk=!c.req||chapCleared(c.req), gate=!d&&g[c.id]===false;
     let tags="", act="";
@@ -651,7 +651,7 @@ async function finishExam(){
   if(o.official&&f&&!f.done){
     fateHtml=W(f.type==="hell"
       ?`<div class="card realm-hell"><h2>🔥 ได้ต่ำกว่า ${PASS_PCT*100}%</h2><p>กรรมพาลงสู่ขุมที่ ${f.at} · ${esc(HL()[f.at-1].n)} ${esc(HG()[f.at-1])} สั่งให้ตอบคำถามให้ผ่านขุมละ 1 ข้อ ไต่ขึ้นมาให้ถึงโลกมนุษย์ แล้วคะแนนบทนี้จะปรับเป็น ${PASS_PCT*100}% (${Math.round(o.tMax*PASS_PCT)}/${o.tMax})</p><button class="btn" onclick="openRealm('${EX.c.id}')">ลงนรก เริ่มไต่ขึ้น</button></div>`
-      :`<div class="card realm-sky"><h2>☁️ ได้มากกว่า ${HEAVEN_PCT*100}%</h2><p>บุญพาขึ้นสู่สวรรค์ 6 ชั้น ตอบถูกชั้นละ ${HEAVEN_STEP} คะแนน รวมโบนัสสูงสุด +${HEAVEN_STEP*6}</p><button class="btn sky" onclick="openRealm('${EX.c.id}')">ขึ้นสวรรค์</button></div>`);
+      :`<div class="card realm-sky"><h2>☁️ ได้ 20 จาก 30 ขึ้นไป</h2><p>บุญพาขึ้นสู่สวรรค์ 6 ชั้น ตอบถูกชั้นละ ${HEAVEN_STEP} คะแนน รวมโบนัสสูงสุด +${HEAVEN_STEP*6}</p><button class="btn sky" onclick="openRealm('${EX.c.id}')">ขึ้นสวรรค์</button></div>`);
   }
   const rv=(o.review||[]).map((r,i)=>`<div class="rv">${i+1}. ${rich(r.q)}<br>ตอบ: ${esc(r.mine)} ${r.ok?'<b class="ok">✓</b>':'<b class="no">✗</b>'}${r.ok?"":`<br>ข้อถูก: ${esc(r.right)}`}${r.e?`<div class="small">${rich(r.e)}</div>`:""}</div>`).join("");
   $("app").innerHTML=`<div class="card"><h2>${esc(EX.c.title)}</h2><div class="small">${o.official?"รอบจริง (นับคะแนน)":"รอบฝึก"}</div>
@@ -1263,7 +1263,7 @@ async function tUnit(){
   const cTopic=city=>{ const c=CHAPTERS.find(z=>z.id===id), s=c&&c.stages.find(z=>z.city===city), f=String((s||{}).fact||""), m=f.match(/<\/b>\s*([\s\S]*?)(<br|$)/); return (m?m[1]:"").replace(/<[^>]+>/g,"").trim(); };
   $("tBody").innerHTML=tTabs()+tRoomBar()+ubar+(R.taken?`
    <div class="tcards"><div><b>${R.taken}/${R.roster}</b><span>สอบแล้ว</span></div><div><b>${R.avg}</b><span>เฉลี่ย (เต็ม ${R.max})</span></div><div><b>${R.hi}</b><span>สูงสุด</span></div><div><b>${R.lo}</b><span>ต่ำสุด</span></div></div>
-   <div class="tcards" style="grid-template-columns:repeat(3,1fr)"><div class="hot"><b>${R.hell}</b><span>ต่ำกว่า 60% · พ้นด่านแก้ตัวแล้ว ${R.hellDone}</span></div><div><b>${R.mid}</b><span>60–80%</span></div><div><b>${R.heaven}</b><span>เกิน 80% ได้ด่านโบนัส</span></div></div>
+   <div class="tcards" style="grid-template-columns:repeat(3,1fr)"><div class="hot"><b>${R.hell}</b><span>ต่ำกว่า 60% · พ้นด่านแก้ตัวแล้ว ${R.hellDone}</span></div><div><b>${R.mid}</b><span>60% ถึงต่ำกว่า 20/30</span></div><div><b>${R.heaven}</b><span>20/30 ขึ้นไป ได้ด่านโบนัส</span></div></div>
    <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem;line-height:1.6">การกระจายคะแนน</div>${R.bins.map((v,i)=>`<div class="tst"><span class="tq" style="min-width:88px">${BL[i]}</span><span class="tbarw"><i style="width:${Math.round(v/bmax*100)}%;background:${BC[i]}"></i></span><b>${v}</b><span class="small">คน</span></div>`).join("")}
    <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem;line-height:1.6">ทำได้แค่ไหนในแต่ละเรื่อง (ปรนัย)</div>${R.stages.map(s=>`<div class="tst"><span class="tq" style="min-width:120px">${esc(s.city)}</span><span class="tbarw"><i style="width:${s.rate||0}%;background:${s.rate===null?"#ccc":s.rate<60?"#c0392b":s.rate<=80?"#e0b43a":"#2f6b3a"}"></i></span><b>${s.rate===null?"–":s.rate+"%"}</b></div><div class="small" style="margin:-2px 0 8px 4px;color:#7a5a32">${esc(cTopic(s.city))}</div>`).join("")}
    <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem;line-height:1.6">ข้อที่พลาดมากที่สุด</div>${(R.missed||[]).map(m=>`<div class="trow" style="display:block"><b>ข้อ ${m.n}</b> <span class="small">· ${esc(m.city)} · ได้คะแนนเฉลี่ย ${m.rate}% จาก ${m.tried} คน</span><div class="small" style="margin-top:3px">${esc(String(m.q)).slice(0,220)}</div></div>`).join("")}
