@@ -4,7 +4,7 @@
 (function(){
 const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,"");
 const css=document.createElement("style"); css.textContent=`
-#d3c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;background:#dfe9ee}
+body.d3tb.d3on>#d3c+div{position:fixed!important;left:0;right:0;opacity:.96}#d3c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;background:#dfe9ee}
 #d3v{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:12;display:none;font:inherit;font-size:.85rem;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,250,240,.92);color:var(--teak);box-shadow:0 1px 6px rgba(0,0,0,.18)}
 #d3n{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:11;display:none;max-width:62vw;padding:6px 14px 8px;border-radius:12px;background:rgba(255,250,240,.92);color:var(--teak);box-shadow:0 1px 6px rgba(0,0,0,.18);line-height:1.35}#d3n b{display:block;font-size:.98rem}#d3n span{font-size:.8rem;color:var(--mute)}
 #d3n .dt{display:flex;gap:4px;margin-top:4px}#d3n .dt i{flex:1;max-width:26px;height:6px;border-radius:3px;background:#dccdab}#d3n .dt i.ok{background:var(--green)}#d3n .dt i.no{background:var(--red)}
@@ -43,7 +43,12 @@ function boot(){ if(ready||!window.D3) return; ready=D3.init({canvas:el("d3c"),b
   el("d3v").onclick=()=>{ if(!D3.can()) return toast("เบราว์เซอร์นี้เปิดภาพ 3D ไม่ได้ สอบแบบถาม-ตอบได้ตามปกติ หรือลองเปิดด้วย Chrome / Safari",5000); const o={hi:"low",low:"off",off:"hi"}, v=o[D3.view()]; D3.setView(v); vlab(); if(v==="off"){ B.remove("d3on","d3walk","d3ws","d3dr"); el("d3f").classList.remove("on"); } else if(cur&&cur.open){ B.add("d3on"); if(cur.k==="ws"){ B.add("d3ws"); cur.show(cur.step); } if(cur.k==="dress") B.add("d3dr"); } else toast("ฉากจะขึ้นตั้งแต่ข้อถัดไป"); };
   const sz=()=>D3.sheet(B.contains("d3on")&&!B.contains("d3walk")&&!(innerWidth>=900&&innerWidth>innerHeight)?el("app").offsetHeight:0,B.contains("d3tb")?96:66); new ResizeObserver(sz).observe(el("app")); new MutationObserver(sz).observe(document.body,{attributes:true,attributeFilter:["class"]});
   if(window.visualViewport){ const v=visualViewport, f=()=>{ const k=Math.max(0,innerHeight-v.height-v.offsetTop), m=document.querySelector("main"); if(!B.contains("d3on")||k<80){ m.style.bottom=""; el("app").style.maxHeight=""; return; } m.style.bottom=k+"px"; el("app").style.maxHeight=v.height*.94+"px"; }; v.addEventListener("resize",f); v.addEventListener("scroll",f); } }
-const look=()=>({g:P.g||"m",skin:P.skin||null,glasses:!!P.glasses,face:P.face||0});
+const look=()=>{ const e=enl(PL.xp||0); return {g:P.g||"m",skin:P.skin||null,glasses:!!P.glasses,face:P.face||0,lv:e.lv,st:e.i,aura:e.aura}; };
+/* เลเวลขึ้นตั้งแต่ครั้งก่อนที่เข้าฉาก: แสงวาบรอบตัวตอนเปิดฉาก (จำในเครื่องต่อคน) */
+function lvUp(){ try{ const e=enl(PL.xp||0), k="dh5:lv:"+ME.key, o=lget(k,null); lset(k,e.lv); if(o!=null&&e.lv>o){ D3.burst(); const s=STAGES_ENL.reduce((a,x,i)=>(o-1)*LV_XP+LV_XP-1>=x.xp?i:a,0); toast(e.i>s?`เลื่อนขั้นเป็น ${e.t} · Lv.${e.lv}`:`เลเวลขึ้นเป็น Lv.${e.lv}`,2600); return true; } }catch(_){ } return false; }
+/* เลเวลขึ้นขณะอยู่ในฉาก (เช่น เพิ่งส่งใบงาน): รอปิดกล่องข้อความก่อนแล้วค่อยแสดงแสง */
+const o_add=addXP; addXP=function(n,why){ const b=enl(PL.xp).lv, r=o_add(n,why), a=enl(PL.xp).lv; if(a>b&&on3()&&cur&&cur.open&&ME){ const me=cur; lset("dh5:lv:"+ME.key,a); let k=0; const t=setInterval(()=>{ if(cur!==me||!on3()||++k>240) return clearInterval(t); if(k<4||el("modal").classList.contains("on")) return; clearInterval(t); D3.player(look()).then(()=>D3.burst()).catch(()=>{}); },350); } return r; };
+const openShot=async()=>{ if(!on3()) return; setTimeout(()=>{ if(on3()) lvUp(); },250); await D3.intro(); };
 /* ผู้ถามในฉาก จากชื่อในข้อมูลเดิม */
 function who3(ch,si){ const n=((STAGE_NPC[ch]||[])[si]||{}).npc||{}; if(n.monk) return {k:/ธุดงค์|รักษาคัมภีร์/.test(n.name)?"monk":"smonk",name:n.name}; if(n.long){ const o={cloth:[n.cloth||"#c0504d",.55,3]}; if(/^#[9a-f]/i.test(n.hair||"")&&n.hair.length===4) o.hair=["#dcd8d2",.94,42]; if(/ศีล/.test(n.name)) o.cloth=["#ffffff",.9,3.6]; return {k:"woman",name:n.name,wai:1,o}; } if(n.beard) return {k:"elder",name:n.name,wai:1}; return {k:"noble",name:n.name,wai:1,o:{cloth:[n.cloth||"#7b4fa0",.6,3]}}; }
 
@@ -52,7 +57,7 @@ const o_next=nextItem, o_finish=finishExam, o_home=renderHome, o_login=renderLog
 nextItem=async function(){ boot(); const ex=EX; if(!ex) return; stopTimer(); B.add("d3v","d3ex");
   while(ex.i<ex.items.length&&doneItem(ex.items[ex.i])) ex.i++;
   const end=ex.i>=ex.items.length;
-  if(on3()&&!end&&!(cur&&cur.k==="exam"&&cur.id===ex.s.sid&&cur.open)){ el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5–8 MB</div>`; cur={k:"exam",id:ex.s.sid}; await D3.player(look()).catch(()=>{}); const list=ex.items.map(it=>who3(ex.c.id,it.si)), ok=await D3.exam(ex.c.id,list,ex.i); if(EX!==ex) return; if(cur) cur.open=ok; if(ok){ nameBar(ex.c.title.split(" ").slice(0,2).join(" "),ME.name); hide(); await D3.intro(); if(EX!==ex) return; } }
+  if(on3()&&!end&&!(cur&&cur.k==="exam"&&cur.id===ex.s.sid&&cur.open)){ el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5–8 MB</div>`; cur={k:"exam",id:ex.s.sid}; await D3.player(look()).catch(()=>{}); const list=ex.items.map(it=>who3(ex.c.id,it.si)), ok=await D3.exam(ex.c.id,list,ex.i); if(EX!==ex) return; if(cur) cur.open=ok; if(ok){ nameBar(ex.c.title.split(" ").slice(0,2).join(" "),ME.name); hide(); await openShot(); if(EX!==ex) return; } }
   if(on3()&&cur&&cur.open){ nameBar(ex.c.title.split(" ").slice(0,2).join(" ")+(ex.official?" · รอบจริง":" · รอบฝึก"),end?"ครบทุกข้อแล้ว":`ข้อ ${ex.i+1} จาก ${ex.items.length}`); hide(); end?await D3.end():await D3.walkTo(ex.i); if(EX!==ex) return; if(on3()) show(); else B.remove("d3on","d3walk"); }
   o_next(); el("app").scrollTop=0; };
 finishExam=async function(){ exit3(); return o_finish(); };
@@ -95,26 +100,27 @@ function askHell(rl,s,i,who,lv,nm,res){ return new Promise(done=>{ const q=s.qs[
   ok.onclick=()=>{ if(sel>=0) send(sel); }; startTimer(sec,()=>send(sel)); }); }
 /* ---------- ใบงาน: ฟอร์มเดิมทั้งใบอยู่ครบใน #app แสดงทีละตอนตามจุดที่ยืน (ร่าง ส่ง ตีกลับ ใช้โค้ดเดิม) ---------- */
 const o_ws=wsOpen, o_dress=openDress;
+const stg0=id=>(WSSTAGE[id]||{}).place||"จุดส่งงาน";
 wsOpen=async function(id){ boot(); const w=WORKSHEETS.find(x=>x.id===id); if(!on3()||!D3.hasWs(id)){ exit3(); await o_ws(id); if(window.D3&&D3.hasWs(id)) B.add("d3v"); return; }
-  const same=cur&&cur.k==="ws"&&cur.id===id&&cur.open, N=w.sec.length, stg=WSSTAGE[id]||{npc:"พระอาจารย์",place:""}, dc=WSDECO[id]||[]; B.add("d3v"); 
+  const same=cur&&cur.k==="ws"&&cur.id===id&&cur.open, N=w.sec.length, endN=D3.wsEnd(id)||stg0(id), stg=WSSTAGE[id]||{npc:"พระอาจารย์",place:""}, dc=WSDECO[id]||[]; B.add("d3v"); 
   if(!same){ exit3(true); B.add("d3v"); el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5 MB</div>`; }
-  const me=cur=same?cur:{k:"ws",id,at:-1,step:0}; if(!same){ await D3.player(look()).catch(()=>{}); me.open=await D3.ws(id,w.sec.map((_,i)=>({k:"smonk",name:stg.npc}))); if(cur!==me) return; }
+  const me=cur=same?cur:{k:"ws",id,at:-1,step:0}; if(!same){ await D3.player(look()).catch(()=>{}); me.open=await D3.ws(id,w.sec.map((_,i)=>({k:"smonk",name:stg.npc,place:(dc[i]||{}).n||""}))); if(cur!==me) return; }
   await o_ws(id); if(cur!==me) return; if(!me.open||!on3()){ B.remove("d3on","d3walk","d3ws"); return; }
   const cards=[...document.querySelectorAll("#app>.card")], intro=cards[0], secs=cards.slice(1,1+N), tail=cards.slice(1+N), home=document.querySelector("#app>.btn"); 
   const miss=i=>{ const a=wsCollect(w); return w.sec[i].items.filter((it,j)=>it.f.some(f=>!(a[i+"_"+j]||{})[f.k])).length; };
   el("app").insertAdjacentHTML("beforeend",`<div id="d3nav"><button class="btn ghost" id="d3bk"></button><button class="btn dark" id="d3nx"></button></div>`);
   const ro=!el("wsSend");
   me.show=st=>{ me.step=st; [...cards,home].forEach(e=>e&&e.classList.remove("d3sec")); const S=st===0?[intro]:st<=N?[secs[st-1]]:tail; S.forEach(e=>e.classList.add("d3sec")); if((st===0||st>N)&&home) home.classList.add("d3sec");
-    const place=st===0?stg.place:st<=N?((dc[st-1]||{}).n||`จุดที่ ${st}`):"หอไตร"; nameBar(`ใบงานที่ ${w.no} · ${place}`,st===0?w.title:st<=N?`ตอนที่ ${st} จาก ${N}`:"ตรวจแล้วส่ง",w.sec.map((_,i)=>miss(i)===0?true:null));
-    const bk=el("d3bk"), nx=el("d3nx"); bk.style.display=st===0?"none":""; bk.textContent="ย้อน"; nx.style.display=st>N?"none":""; nx.textContent=st===0?(ro?"เดินดูคำตอบ":"เริ่มตอนที่ 1"):st<N?`เดินไปตอนที่ ${st+1}`:ro&&!tail.length?"กลับหน้าหลัก":"เดินไปส่งที่หอไตร"; if(st>N&&!tail.length&&home) home.classList.add("d3sec"); { let q=el("d3sum"); if(q) q.remove(); if(st>N&&!ro&&tail.length) tail[tail.length-1].insertAdjacentHTML("afterbegin",`<div id="d3sum" style="margin-bottom:8px"><div class="d3w sky">${esc(stg.npc)}</div>${w.sec.map((_,i)=>{ const m=miss(i); return `<div class="small"><a href="#wsit_${i}_0">ตอนที่ ${i+1}</a> ${m?`<b class="no">ยังว่าง ${m} ข้อ</b>`:`<b class="ok">ครบแล้ว</b>`}</div>`; }).join("")}</div>`); }
+    const place=st===0?stg.place:st<=N?((dc[st-1]||{}).n||`จุดที่ ${st}`):endN; nameBar(place,`ใบงานที่ ${w.no} · `+(st===0?"เริ่มที่นี่":st<=N?`ตอนที่ ${st} จาก ${N}`:"ตรวจแล้วส่ง"),w.sec.map((_,i)=>miss(i)===0?true:null));
+    const bk=el("d3bk"), nx=el("d3nx"); bk.style.display=st===0?"none":""; bk.textContent="ย้อน"; nx.style.display=st>N?"none":""; nx.textContent=st===0?(ro?"เดินดูคำตอบ":"เริ่มตอนที่ 1"):st<N?`เดินไปตอนที่ ${st+1}`:ro&&!tail.length?"กลับหน้าหลัก":"เดินไปส่งที่"+endN; if(st>N&&!tail.length&&home) home.classList.add("d3sec"); { let q=el("d3sum"); if(q) q.remove(); if(st>N&&!ro&&tail.length) tail[tail.length-1].insertAdjacentHTML("afterbegin",`<div id="d3sum" style="margin-bottom:8px"><div class="d3w sky">${esc(stg.npc)}</div>${w.sec.map((_,i)=>{ const m=miss(i); return `<div class="small"><a href="#wsit_${i}_0">ตอนที่ ${i+1}</a> ${m?`<b class="no">ยังว่าง ${m} ข้อ</b>`:`<b class="ok">ครบแล้ว</b>`}</div>`; }).join("")}</div>`); }
     el("app").scrollTop=0; show(); B.add("d3ws"); };
   me.go=async st=>{ if(!ro) lset(wsDraftKey(id),WSANS=wsCollect(w)); if(st>N&&ro&&!tail.length) return renderHome(); const t=st>N?N:Math.max(0,st-1); if(t!==me.at&&on3()){ if(document.activeElement) document.activeElement.blur(); hide(); if(t===N) await D3.end(); else await D3.jump(t); if(cur!==me) return; me.at=t; } if(!on3()) return; me.show(st); };
   el("d3nx").onclick=()=>{ const st=me.step; if(st>0&&st<=N&&!ro&&miss(st-1)) toast(`ตอนที่ ${st} ยังว่าง ${miss(st-1)} ข้อ กลับมาเขียนต่อได้`,2600); me.go(st+1); }; el("d3bk").onclick=()=>me.go(me.step-1);
   /* ลิงก์ "ข้อที่ควรปรับ" พาเดินไปตอนนั้น */
   if(me.off) me.off();
   const lk=async e=>{ const a=e.target.closest&&e.target.closest('a[href^="#wsit_"]'); if(!a||cur!==me||!B.contains("d3ws")) return; e.preventDefault(); const h=a.getAttribute("href").slice(1), i=+h.split("_")[1]; await me.go(i+1); const q=el(h); if(q) q.scrollIntoView({block:"start"}); }; el("app").addEventListener("click",lk); me.off=()=>el("app").removeEventListener("click",lk);
-  if(same) me.show(0); else { nameBar(`ใบงานที่ ${w.no}`,w.title); B.add("d3on","d3walk"); await D3.intro(); if(cur!==me) return; await me.go(0); } };
+  if(same) me.show(0); else { nameBar(`ใบงานที่ ${w.no}`,w.title); B.add("d3on","d3walk"); await openShot(); if(cur!==me) return; await me.go(0); } };
 /* ---------- แต่งตัว: เห็นตัวละคร 3D หน้าตรงระหว่างเลือก ---------- */
-openDress=async function(first){ boot(); exit3(true); o_dress(first); if(!on3()) return; B.add("d3v"); const me=cur={k:"dress"}; const d=()=>({g:draft.g||"m",skin:draft.skin,glasses:draft.glasses,face:draft.face}); await D3.player(d()).catch(()=>{}); me.open=await D3.dress(); if(cur!==me||!me.open) return; nameBar("แต่งตัวละคร","แตะเลือกแล้วดูตัวจริงได้เลย"); B.add("d3on","d3dr"); const f=()=>setTimeout(()=>{ if(cur===me) D3.player(d()); },0); el("app").addEventListener("click",f); me.off=()=>el("app").removeEventListener("click",f); };
+openDress=async function(first){ boot(); exit3(true); o_dress(first); if(!on3()) return; B.add("d3v"); const me=cur={k:"dress"}; const d=()=>({g:draft.g||"m",skin:draft.skin,glasses:draft.glasses,face:draft.face,lv:enl(PL.xp||0).lv,st:enl(PL.xp||0).i,aura:enl(PL.xp||0).aura}); await D3.player(d()).catch(()=>{}); me.open=await D3.dress(); if(cur!==me||!me.open) return; nameBar("แต่งตัวละคร","แตะเลือกแล้วดูตัวจริงได้เลย"); B.add("d3on","d3dr"); const f=()=>setTimeout(()=>{ if(cur===me) D3.player(d()); },0); el("app").addEventListener("click",f); me.off=()=>el("app").removeEventListener("click",f); };
 if(window.D3) boot(); else { const t=setInterval(()=>{ if(window.D3){ clearInterval(t); boot(); } },200); setTimeout(()=>clearInterval(t),30000); }
 })();

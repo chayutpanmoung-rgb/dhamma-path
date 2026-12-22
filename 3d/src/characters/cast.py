@@ -1,9 +1,9 @@
 import sys,re;KEY=sys.argv[1]
 SK=lambda n:n
 SPEC=dict(
- monk=dict(g='male',skin='young_asian_male',wear='monk',tan=(.74,.60,.50),smile=.26,col=('cb5a07','ad4705','d06009','bf5005'),sash='b0752a',tri=1.0),
- nun=dict(g='female',skin='young_asian_female',wear='monk',angsa='b4480a',tan=(.80,.67,.57),smile=.3,col=('d8740f','b85a0a','dd7c14','c9670c'),sash=None,breast=0,tri=1.0),
- smonk=dict(g='male',age='old',old=.75,skin='old_asian_male',wear='monk',tan=(.84,.76,.68),smile=.3,col=('9a4a10','7c380b','a25214','8c420e'),sash=None),
+ monk=dict(g='male',skin='young_asian_male',wear='monk',tan=(.74,.60,.50),smile=.26,col=('c06417','a04f10','ca6e1e','b45a14'),sash='a56a26',tri=1.0),
+ nun=dict(g='female',skin='young_asian_female',wear='monk',angsa='a54e12',tan=(.80,.67,.57),smile=.3,col=('cf7d22','ae6317','d68930','c27120'),sash='a87628',breast=0,tri=1.0),
+ smonk=dict(g='male',age='old',old=.75,skin='old_asian_male',wear='monk',tan=(.84,.76,.68),smile=.3,col=('95501c','783c10','a05a24','8a4718'),sash='7d4c1e'),
  tm=dict(g='male',skin='young_asian_male',wear='tm',tan=(.80,.66,.56),smile=.3,hair='short02',hairc=(.34,.24,.19),brow='eyebrow010',tri=1.0),
  tf=dict(g='female',skin='young_asian_female',wear='tf',tan=(.86,.73,.64),smile=.32,hair='braid01',hairc=(.42,.30,.26),brow='eyebrow004',lash=1,tri=1.0),
  elder=dict(g='male',age='old',old=.85,skin='old_asian_male',wear='elder',tan=(.84,.75,.66),smile=.28,hair='short01',hairc=(2.6,2.6,2.5),brow='eyebrow008',browc=(3,3,3)),
@@ -272,9 +272,9 @@ def piping(o,col,r=.0055,tri=260):
 TOR={'spine','clavicle','pelvis'}
 # ===== จีวรพระ
 def monkrobe(c1,c2,c3,c4,sashc,angsa=None):
-    zf=H/1.64;LOW=KN*.80;LIN=KN*.47;zt=NK.z-.345
-    rb=grid('low',skirt(.017,LOW,min(1.055,zt),2.,.055),420,300,True,c1);recalc(rb);add(rb,4200,'skirt')
-    sab=grid('sab',skirt(.004,LIN,LOW+.17,7.,-.02),300,130,True,c2);recalc(sab);add(sab,1300,'skirt')
+    zf=H/1.64;LOW=KN*.66;LIN=KN*.45;zt=NK.z-.345
+    rb=grid('low',skirt(.017,LOW,min(1.055,zt),2.,.055,1.4),420,300,True,c1);recalc(rb);add(rb,4200,'skirt')
+    sab=grid('sab',skirt(.004,LIN,LOW+.17,7.,-.02,1.25),300,130,True,c2);recalc(sab);add(sab,1300,'skirt')
     if angsa:
         an=shell('angsa',lambda p,d:d.split('_')[0] in('spine','clavicle','pelvis') or (d.startswith('upperarm') and armpar(p,d[-1])<.34) or (d=='neck_01' and p.z<NK.z+.03),.006,mind=.006)
         c0=V((0,NK.y-.02,NK.z+.035));finish_shell(an,lambda p:p.z<PV+.1 or (p-c0).length<.088 or (abs(p.x)>AL_.x-.02 and armpar(p,'l' if p.x>0 else 'r')>.2),lambda p,n:foldtunic(p,n,.5));piping(an,'8f3a08',.004);solid(an,.003);tint(an,angsa);add(an,1500)
@@ -283,7 +283,7 @@ def monkrobe(c1,c2,c3,c4,sashc,angsa=None):
     global line
     A=V((NK.x+.068,0,NK.z+.012));B=V((ar.x+.012,0,ar.z-.165));sl=(A.z-B.z)/(A.x-B.x);line=lambda x:B.z+(x-B.x)*sl;pn=V((-sl,0,1)).normalized();PSH.x=al.x-.03;PSH.z=NK.z+.015
     ax=(J['lowerarm_l']-al);AL=ax.length;ax=ax.normalized()
-    finish_shell(up,lambda p:p.x>al.x-.03 and armpar(p,'l')>.43 and near(p).endswith('arm_l'),foldrad,planes=((B,pn),(V((0,0,zt-.025)),V((0,0,-1)))),relax=22,snap=lambda p:(p+ax*((.43-armpar(p,'l'))*AL)) if p.x>al.x-.05 and p.z>ar.z-.25 and abs(line(p.x)-p.z)>.02 else None)
+    finish_shell(up,lambda p:p.x>al.x-.03 and armpar(p,'l')>.43 and near(p).endswith('arm_l'),lambda p,n:foldrad(p,n,1.3),planes=((B,pn),(V((0,0,zt-.025)),V((0,0,-1)))),relax=22,snap=lambda p:(p+ax*((.43-armpar(p,'l'))*AL)) if p.x>al.x-.05 and p.z>ar.z-.25 and abs(line(p.x)-p.z)>.02 else None)
     print('UP1',len(up.data.vertices),[round(f_(getattr(v.co,a_) for v in up.data.vertices),2) for a_ in 'xz' for f_ in(min,max)]);lp=loops_of(up);solid(up,.0035);tint(up,c1);add(up,4200);UB=bvh([up])
     nl=max(lp,key=lambda l:sum(abs(line(p.x)-p.z)<.014 for p in l));N=380;E=resample(nl,N);dn=V((sl,0,-1)).normalized()
     def pleat(u,v):
@@ -294,7 +294,7 @@ def monkrobe(c1,c2,c3,c4,sashc,angsa=None):
     pl_=grid('pleat',pleat,N,72,True,c3);m=pl_.modifiers.new('s','SMOOTH');m.factor=.5;m.iterations=5;bake_mod(pl_);tint(pl_,c3);recalc(pl_);add(pl_,2400)
     x=AL_.x-.052;top=NK.z+.0
     sg=ribbon('sangha',([(x,PV-.07),(x,NK.z-.05)],[(x,PV-.04),(x,NK.z-.05)]),.096,c4,bvh([rb,up,pl_]),th=.016,tri=1500)
-    if sashc: band('sash',zt-.037,zt+.057,sashc,[rb,up,pl_,sg],knots=.012,tri=1900)
+    if sashc: band('sash',zt-.037,zt+.075,sashc,[rb,up,pl_,sg],wr=1.25,knots=.012,tri=1900)
 W_=K['wear'];GA='e8b23a'
 def top(name,sleeve,off,col,zlow,neck=.075,fold=1,trim=None,neckdrop=.02,tri=4200,vneck=0):
     kb=lambda p,d:d.split('_')[0] in TOR|({'thigh'} if p.z>zlow-.06 else set()) or (d.split('_')[0] in('upperarm','lowerarm') and armpar(p,d[-1])<sleeve+.2) or (d=='neck_01' and p.z<NK.z+.04)
