@@ -1,0 +1,1 @@
+cd /home/claude/real; npx esbuild view.js --bundle --minify --format=iife --target=es2020 --outfile=app.js --log-level=warning; sed -e 's#/home/claude/look#/home/claude/real#; s#/tmp/look.png#/tmp/real.png#; s#"height":[0-9]*#"height":860#' ../look/s.py > s.py; timeout 170 python3 s.py
