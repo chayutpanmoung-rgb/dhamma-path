@@ -1,35 +1,36 @@
-<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><title>ตัวอย่างด่านนรก · เส้นทางแห่งธรรม</title>
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>ตัวอย่างสอบแบบเดินเอง · เส้นทางแห่งธรรม</title><link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=K2D:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#2a0b07;font-family:K2D,sans-serif;color:#fff3dc;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-button{font:inherit;color:inherit;border:0;cursor:pointer}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#2a0b07;z-index:20}
-.test{position:fixed;top:0;left:0;right:0;padding:calc(4px + env(safe-area-inset-top)) 12px 4px;background:#b3261eeb;font-size:13px;text-align:center;z-index:9}
-#hud{opacity:0;pointer-events:none;transition:opacity .5s}#hud.on{opacity:1}#hud.on button,#hud.on #joy{pointer-events:auto}
-#lv{position:fixed;left:12px;top:calc(36px + env(safe-area-inset-top));max-width:62vw;text-shadow:0 1px 4px #000a}#lv b{display:block;font-size:19px;font-weight:800;color:#ffd98a;line-height:1.25}#goal{font-size:14px}
-#low{position:fixed;right:12px;top:calc(36px + env(safe-area-inset-top));padding:8px 12px;border-radius:10px;background:#2a0b07b3;font-size:13px;min-height:40px}
-#joy{position:fixed;left:calc(20px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:#1d080580;border:2px solid #ffd98a88;touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#e8a548;box-shadow:inset 0 4px 0 #ffd98a,0 4px 10px #0008}
-#act{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(48px + env(safe-area-inset-bottom));min-width:104px;height:64px;padding:0 20px;border-radius:32px;background:#ffd36a;color:#401408;font-weight:800;font-size:18px;box-shadow:0 5px 0 #b9822f;transform:translateY(140px);transition:transform .25s}#act.on{transform:none}#act.on:active{transform:translateY(4px);box-shadow:0 1px 0 #b9822f}
-#toast{position:fixed;left:50%;top:calc(110px + env(safe-area-inset-top));transform:translate(-50%,-12px);background:#fff3dc;color:#401408;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;width:max-content;max-width:86vw;text-align:center;z-index:5}#toast.on{opacity:1;transform:translate(-50%,0)}
-.sh{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:#fff8ea;color:#3a1a10;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility .3s;z-index:6;max-height:82dvh;overflow:auto}.sh.on{transform:none;visibility:visible}
-.sh .who{font-weight:800;color:#a3311f;font-size:17px;margin-bottom:4px}.sh .tx{font-size:18px;line-height:1.6}
-.bt{display:block;width:100%;min-height:52px;border-radius:14px;background:#a3311f;color:#fff8ea;font-weight:700;font-size:18px;margin-top:14px}.bt:disabled{opacity:.6}.gh{background:none;color:#7a4a38;margin-top:4px;font-weight:600;font-size:16px;min-height:46px}
-textarea{width:100%;height:112px;margin-top:12px;padding:12px;border:2px solid #d9b98a;border-radius:12px;font:inherit;font-size:17px;background:#fff;color:#3a1a10;resize:none;-webkit-user-select:text;user-select:text}textarea:focus{outline:3px solid #ffd36a}
-.tm{display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-size:14px;margin:8px 0 0}.tm i{flex:1;height:6px;border-radius:3px;background:#ecd9b8;overflow:hidden}.tm i b{display:block;height:100%;background:#d9772e}
-#err{color:#b3261e;font-size:15px;min-height:22px;margin-top:4px}
-#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(56px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(#2a0b07d9,#2a0b0700 34%,#2a0b0700 56%,#2a0b07e6);transition:opacity .5s;text-align:center;z-index:7}#title.off{opacity:0;pointer-events:none}
-#title h1{margin:0;font-size:clamp(34px,10vw,54px);font-weight:800;color:#ffd98a;line-height:1.15;text-shadow:0 3px 0 #7a2412}#title p{margin:6px 0 0;font-size:17px;text-wrap:balance;text-shadow:0 1px 4px #000}
-#title .bt{background:#ffd36a;color:#401408;box-shadow:0 5px 0 #b9822f}#title .lo{width:min(420px,100%)}
-#pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#pick button{min-height:46px;border-radius:12px;background:#2a0b07b3;border:2px solid #ffd98a55;font-weight:600;font-size:16px}#pick button.on{background:#ffd98a;color:#401408;border-color:#ffd98a}
-#end{position:fixed;inset:0;display:grid;place-content:center;gap:6px;text-align:center;padding:24px;background:radial-gradient(#fff3cf,#f3b75a);color:#5a2410;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:8}#end.on{opacity:1;pointer-events:auto}#end h2{margin:0;font-size:34px;font-weight:800}#end p{margin:0;font-size:18px;max-width:26em;line-height:1.6}
-@media (max-height:480px){#title{padding-top:36px}#title h1{font-size:30px}#pick{grid-template-columns:repeat(4,1fr)}#joy{bottom:12px}}
-</style></head><body><canvas id="cv"></canvas><div class="test">ตัวอย่างให้ครูลองเดิน · ยังไม่บันทึกคะแนน</div>
-<div id="hud"><div id="lv"><b>ขุมที่ 1 · สัญชีพนรก</b><span id="goal">ข้ามสะพานหินไปหานายนิรยบาล</span></div><button id="low"></button><div id="joy"><div id="knob"></div></div><button id="act"><span>คุย</span></button></div>
-<div id="toast" role="status"></div>
-<div class="sh" id="dlg"><div class="who" id="dlgN"></div><div class="tx" id="dlgT"></div><button class="bt" id="dlgB"></button></div>
-<div class="sh" id="sheet"><div class="who">คำถามของนายนิรยบาล</div><div class="tx" id="qT"></div><div class="tm"><i><b id="bar"></b></i><span id="time"></span></div><textarea id="ans" maxlength="900" placeholder="ตอบให้ได้ใจความ 2–4 บรรทัด" autocomplete="off" spellcheck="false"></textarea><div id="err"></div><button class="bt" id="send">ส่งคำตอบ</button><button class="bt gh" id="later">ขอไปเดินคิดก่อน</button></div>
-<div id="title"><div><h1>สัญชีพนรก</h1><p>ขุมที่ 1 ผู้ใช้กรรมล้มลงแล้วฟื้นขึ้นมาใหม่ ไม่จบไม่สิ้น</p></div><div class="lo"><div id="pick"><button data-g="tm" class="on">นักเดินทางชาย</button><button data-g="tf">นักเดินทางหญิง</button><button data-g="m">ภิกษุ</button><button data-g="f">ภิกษุณี</button></div><button class="bt" id="start">เริ่มเดิน</button></div></div>
-<div id="end"><h2>พ้นขุมที่ 1 แล้ว</h2><p>ในเกมจริง บันไดนี้จะพาขึ้นไปขุมถัดไป จนถึงโลกมนุษย์</p><button class="bt" id="again">เล่นอีกครั้ง</button></div>
-<div id="load">กำลังเปิดด่าน…</div><script src="app.js"></script></body></html>
+:root{--ink:#3a2412;--pa:#fffaf0;--br:#b5481f;--ln:#e3cfa8;--gold:#ffd36a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#a9dcf0,#ffe3b0);font-family:K2D,sans-serif;color:var(--ink);overscroll-behavior:none}
+body[data-st=hell]{background:linear-gradient(#3a0f0a,#a3311f)}body[data-st=heaven]{background:linear-gradient(#a9d3f0,#ffe9da)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;display:block}.off #cv{display:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid #2f7fb8;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#ffe3b0;z-index:20}
+.test{position:fixed;top:0;left:0;right:0;padding:calc(4px + env(safe-area-inset-top)) 12px 4px;background:#b3261e;color:#fff;font-size:13px;text-align:center;z-index:9}
+#hud{opacity:0;transition:opacity .4s}#hud.on{opacity:1}
+#lv{position:fixed;left:12px;top:calc(36px + env(safe-area-inset-top));padding:6px 12px 8px;border-radius:12px;background:#fffaf0e8;max-width:62vw}#lvN{display:block;font-size:16px;font-weight:800;line-height:1.3}
+#dots{display:flex;gap:5px;margin-top:4px}#dots i{width:22px;height:7px;border-radius:4px;background:#d9c7a4}#dots .done{background:#3f7f9c}#dots .ok{background:#3b8a4a}#dots .no{background:#c23a2a}
+#view{position:fixed;right:12px;top:calc(36px + env(safe-area-inset-top));padding:0 14px;border-radius:12px;background:#fffaf0e8;font-size:14px;font-weight:600;min-height:44px;z-index:5}
+#skip{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 16px;border-radius:12px;background:#2a180ecc;color:#fff3dc;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}#skip.on{opacity:1}
+#toast{position:fixed;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translate(-50%,-10px);background:var(--pa);padding:9px 16px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:86vw;text-align:center;z-index:5}#toast.on{opacity:1;transform:translate(-50%,0)}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;background:var(--pa);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .28s,visibility .28s;z-index:6;max-height:80vh;overflow:auto}#sheet.on{transform:none;visibility:visible}
+.who{display:flex;justify-content:space-between;gap:10px;font-size:15px}.who b{color:var(--br);font-weight:800}.tx{font-size:18px;line-height:1.5;margin-top:6px;text-wrap:pretty}.sm{font-size:15px;color:#6d5238}
+.tm{display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-size:14px;margin-top:4px}.tm i{flex:1;height:6px;border-radius:3px;background:#ecdcbb;overflow:hidden}.tm i b{display:block;height:100%;background:#3f7f9c}.tm i.hot b{background:#c23a2a}
+.ops{display:grid;gap:7px;margin-top:10px}.op{display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:6px 12px 6px 7px;border-radius:12px;border:2px solid var(--ln);background:#fff;font-size:17px;line-height:1.35}.op span{flex:none;width:32px;height:32px;border-radius:9px;background:#f3e6ca;display:grid;place-items:center;font-weight:700}
+.op.on{border-color:#3f7f9c;background:#e6f2f6}.op.on span{background:#3f7f9c;color:#fff}.op.yes{border-color:#3b8a4a;background:#e5f3e4}.op.yes span{background:#3b8a4a;color:#fff}.op.bad{border-color:#c23a2a;background:#fbe6e1}.op.bad span{background:#c23a2a;color:#fff}.op:disabled{color:inherit;cursor:default}
+.ex{margin-top:9px;font-size:16px;line-height:1.5}.ex .g{color:#2c7139}.ex .r{color:#b3261e}
+.bt{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--br);color:#fff;font-weight:700;font-size:18px;margin-top:10px}.bt:disabled{background:#d8c8a8;color:#5e4a30;cursor:default}.bt.gh{background:none;color:#6d4526;font-size:16px;min-height:46px;margin-top:4px}
+textarea{width:100%;height:104px;margin-top:10px;padding:11px;border:2px solid var(--ln);border-radius:12px;font:inherit;font-size:17px;background:#fff;color:var(--ink);resize:none}#err{color:#b3261e;font-size:15px;min-height:22px;margin-top:2px}
+.score{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}.score b{font-size:42px;font-weight:800;color:var(--br);line-height:1.1}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(92px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));transition:opacity .4s;text-align:center;z-index:4}#title.gone{opacity:0;pointer-events:none;visibility:hidden}
+#title h1{margin:0;font-size:clamp(34px,10vw,52px);font-weight:800;line-height:1.15;color:#7a2f12;text-shadow:0 2px 0 #fff6}#title p{margin:4px 0 0;font-size:17px;font-weight:600}
+.lo{width:min(440px,100%);background:#fffaf0ee;border-radius:18px;padding:12px}#pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#pick button{min-height:46px;border-radius:12px;background:#fff;border:2px solid var(--ln);font-weight:600;font-size:16px}#pick button.on{background:#e6f2f6;border-color:#3f7f9c}
+#fade{position:fixed;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .6s;z-index:8;text-align:center;padding:20px}#fade.on{opacity:1}
+@media (max-height:480px){#title{padding-top:60px}#title h1{font-size:28px}#pick{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){#sheet,#toast{transition:none}}
+</style></head><body><canvas id="cv"></canvas><div class="test">ตัวอย่างให้ครูลอง · ข้อสมมติ ยังไม่บันทึกคะแนน</div>
+<div id="hud"><div id="lv"><b id="lvN"></b><div id="dots"></div></div><div id="skip">แตะจอเพื่อเดินเร็วขึ้น</div></div><button id="view"></button>
+<div id="toast" role="status"></div><div id="sheet"></div>
+<div id="title"><div><h1>เส้นทางแห่งธรรม</h1><p>กดเริ่ม แล้วตัวละครจะพาเดินไปทีละข้อ</p></div><div class="lo"><div id="pick"><button data-g="tm" class="on">นักเดินทางชาย</button><button data-g="tf">นักเดินทางหญิง</button><button data-g="m">ภิกษุ</button><button data-g="f">ภิกษุณี</button></div><button class="bt" id="start">เริ่มสอบ</button></div></div>
+<div id="fade"></div><div id="load">กำลังเปิดฉาก…</div><script src="app.js"></script></body></html>

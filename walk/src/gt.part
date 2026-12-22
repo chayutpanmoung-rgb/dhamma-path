@@ -1,0 +1,10 @@
+function groundTex(){ const n=LOW?512:1024, a=document.createElement("canvas"), e=document.createElement("canvas"); a.width=a.height=e.width=e.height=n; const x=a.getContext("2d"), y=e.getContext("2d"); x.fillStyle="#6d3c30"; x.fillRect(0,0,n,n); y.fillStyle="#000"; y.fillRect(0,0,n,n);
+  const N=9, P=[]; for(let j=0;j<N;j++) for(let i=0;i<N;i++) P.push([(i+.15+rnd()*.7)/N,(j+.15+rnd()*.7)/N,rnd()]);
+  const im=x.getImageData(0,0,n,n), em=y.getImageData(0,0,n,n), D=im.data, G=em.data;
+  for(let v=0;v<n;v++) for(let u=0;u<n;u++){ const px=u/n,py=v/n,ci=px*N|0,cj=py*N|0; let d1=9,d2=9,id=0;
+    for(let j=-2;j<=2;j++) for(let i=-2;i<=2;i++){ const q=P[((cj+j+N)%N)*N+(ci+i+N)%N]; let dx=Math.abs(q[0]-px),dy=Math.abs(q[1]-py); if(dx>.5)dx=1-dx; if(dy>.5)dy=1-dy; const d=Math.hypot(dx,dy); if(d<d1){d2=d1;d1=d;id=q[2];} else if(d<d2) d2=d; }
+    const g=(d2-d1)*N, k=(v*n+u)*4, gr=(Math.random()-.5)*9, edge=clamp(g/.16,0,1), sh=.74+id*.34;
+    D[k]=(112*sh+gr)*(.42+.58*edge); D[k+1]=(74*sh+gr)*(.36+.64*edge); D[k+2]=(66*sh+gr)*(.36+.64*edge);
+    const hot=clamp(1-g/.085,0,1)*(id>.52?1:.12); G[k]=255*hot; G[k+1]=92*hot*hot; G[k+2]=16*hot*hot; }
+  x.putImageData(im,0,0); y.putImageData(em,0,0); return [a,e].map(c=>{ const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3.2,4.6); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }); }
+
