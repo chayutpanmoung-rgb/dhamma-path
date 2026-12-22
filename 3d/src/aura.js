@@ -18,7 +18,7 @@ export function auraSet(S,p){ const lv=p.lv||1, st=p.st||0, tv=p.g==="tm"||p.g==
 export const auraRim=r=>{ if(A&&A.st){ r.color.lerp(new THREE.Color(A.col),.35); r.intensity+=.22*A.st; } };
 const d=new THREE.Vector3();
 export function auraTick(me,dt,T,walk,C,yf){ G.visible=FT.visible=!!me; if(!me) return; const p=me.position; if(B) burstTick(me,dt);
-  if(!A) return; const pu=1+.06*Math.sin(T*2.1); A.pool.position.set(p.x,p.y+.045,p.z); A.pool.scale.setScalar(pu*(walk?1.12:1)); d.set(p.x-C.position.x,0,p.z-C.position.z).normalize();
+  if(!A) return; /* กล้องเข้าใกล้ตัว (ตอนคุย) แสงต้องไม่บังจอ */ const cd=Math.hypot(p.x-C.position.x,p.z-C.position.z), fd=sm(2.3,3.7,cd); for(const o of [A.b,A.a,A.ry]) if(o){ if(o.userData.o==null) o.userData.o=o.material.opacity; o.material.opacity=o.userData.o*fd; o.visible=fd>.01; } if(A.hd) A.hd.visible=fd>.35; if(A.mt) A.mt.visible=fd>.35; const pu=1+.06*Math.sin(T*2.1); A.pool.position.set(p.x,p.y+.045,p.z); A.pool.scale.setScalar(pu*(walk?1.12:1)); d.set(p.x-C.position.x,0,p.z-C.position.z).normalize();
   if(A.b){ const y=p.y+.98; A.b.position.set(p.x+d.x*.42,y,p.z+d.z*.42); A.a.position.copy(A.b.position); const s=(2.6+.2*A.st)*pu; A.b.scale.set(s*.86,s*1.12,1); }
   if(A.ry){ A.ry.position.set(p.x+d.x*.5,p.y+1.3,p.z+d.z*.5); A.ry.material.rotation=T*.12; }
   if(A.hd){ const hy=me.userData.k==="nun"?1.40:1.525, a=me.rotation.y; A.hd.position.set(p.x-Math.sin(a)*.10,p.y+hy,p.z-Math.cos(a)*.10); A.hd.rotation.y=a; }
