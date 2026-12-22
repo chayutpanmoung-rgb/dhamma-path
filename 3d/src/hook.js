@@ -23,6 +23,9 @@ body.d3tb #d3v,body.d3tb #d3n{top:calc(38px + env(safe-area-inset-top))}body.d3t
 body.d3on #app .ppad{padding:12px}body.d3on #app .chgrid .opt{padding:10px}
 body.d3on #peek{top:calc(64px + env(safe-area-inset-top))}
 .d3w{font-weight:700;color:var(--red)}body.d3on .d3w.sky{color:#b5560f}
+body.d3ws #app>.card,body.d3ws #app>.btn{display:none}body.d3ws #app>.d3sec{display:block}body.d3ws #app>.card h2{font-size:1.02rem}body.d3ws .wsfig img{max-height:112px;width:auto;max-width:100%}
+#d3nav{position:sticky;bottom:0;display:none;gap:8px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,253,247,0),var(--paper) 22%);z-index:3}body.d3ws #d3nav{display:flex}#d3nav .btn{margin:0;flex:1}#d3nav .btn.ghost{flex:0 0 auto;background:var(--paper)}
+body.d3dr #app{max-height:58vh}body.d3dr #app .pcg .pc svg{height:64px;width:auto;margin:0 auto}
 @media (min-width:900px) and (orientation:landscape){body.d3on main{left:auto;right:18px;margin:0;width:460px;bottom:0}body.d3on #app{max-height:86vh}}
 @media (prefers-reduced-motion:reduce){body.d3on main,#d3f{transition:none}}`; document.head.appendChild(css);
 document.body.insertAdjacentHTML("afterbegin",`<canvas id="d3c"></canvas>`); document.body.insertAdjacentHTML("beforeend",`<div id="d3n"></div><button id="d3v" type="button"></button><div id="d3t">แตะจอเพื่อเดินเร็วขึ้น</div><div id="d3f"></div>`);
@@ -32,15 +35,15 @@ let cur=null, ready=false;   // cur = {k:'exam'|'under'|'over', id}
 const on3=()=>ready&&window.D3&&D3.ok();
 const vlab=()=>{ el("d3v").textContent=window.D3&&!D3.can()?"เครื่องนี้ไม่มี 3D":VN[window.D3?D3.view():"off"]; };
 const show=()=>{ B.add("d3on"); B.remove("d3walk"); }, hide=()=>{ B.add("d3on","d3walk"); };
-function exit3(keepBtn){ B.remove("d3on","d3walk","d3ex"); if(!keepBtn) B.remove("d3v"); el("d3f").classList.remove("on"); if(cur&&window.D3) D3.close(); cur=null; }
+function exit3(keepBtn){ B.remove("d3on","d3walk","d3ex","d3ws","d3dr"); if(!keepBtn) B.remove("d3v"); el("d3f").classList.remove("on"); if(cur&&cur.ab) cur.ab.abort(); if(cur&&cur.off) cur.off(); if(cur&&window.D3) D3.close(); cur=null; }
 const nameBar=(t,s,d)=>{ el("d3n").innerHTML=`<b>${esc(t)}</b><span>${esc(s||"")}</span>${d?`<div class="dt">${d.map(x=>`<i class="${x===true?"ok":x===false?"no":""}"></i>`).join("")}</div>`:""}`; };
 async function fade(t,s,sky){ const f=el("d3f"); f.className=sky?"sky":""; f.innerHTML=`<div>${esc(t)}<small>${esc(s||"")}</small></div>`; void f.offsetWidth; f.classList.add("on"); await sleep(480); }
 const unfade=async ms=>{ await sleep(ms||0); el("d3f").classList.remove("on"); };
-function boot(){ if(ready||!window.D3) return; ready=D3.init({canvas:el("d3c"),base:BASE,onview:(v,m)=>{ /* ฉากเปิดไม่ได้: กลับหน้าเดิมทันที */ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); vlab(); scrollTo(0,0); if(m) toast(m+" ใช้หน้าถาม-ตอบแทน",4500); },onwalk:w=>{ if(cur) w?hide():0; }})||true; vlab();
-  el("d3v").onclick=()=>{ if(!D3.can()) return toast("เบราว์เซอร์นี้เปิดภาพ 3D ไม่ได้ สอบแบบถาม-ตอบได้ตามปกติ หรือลองเปิดด้วย Chrome / Safari",5000); const o={hi:"low",low:"off",off:"hi"}, v=o[D3.view()]; D3.setView(v); vlab(); if(v==="off"){ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); } else if(cur&&cur.open) B.add("d3on"); else toast("ฉากจะขึ้นตั้งแต่ข้อถัดไป"); };
+function boot(){ if(ready||!window.D3) return; ready=D3.init({canvas:el("d3c"),base:BASE,onview:(v,m)=>{ /* ฉากเปิดไม่ได้: กลับหน้าเดิมทันที */ B.remove("d3on","d3walk","d3ws","d3dr"); el("d3f").classList.remove("on"); vlab(); scrollTo(0,0); if(m) toast(m+" ใช้หน้าถาม-ตอบแทน",4500); },onwalk:w=>{ if(cur) w?hide():0; }})||true; vlab();
+  el("d3v").onclick=()=>{ if(!D3.can()) return toast("เบราว์เซอร์นี้เปิดภาพ 3D ไม่ได้ สอบแบบถาม-ตอบได้ตามปกติ หรือลองเปิดด้วย Chrome / Safari",5000); const o={hi:"low",low:"off",off:"hi"}, v=o[D3.view()]; D3.setView(v); vlab(); if(v==="off"){ B.remove("d3on","d3walk","d3ws","d3dr"); el("d3f").classList.remove("on"); } else if(cur&&cur.open){ B.add("d3on"); if(cur.k==="ws"){ B.add("d3ws"); cur.show(cur.step); } if(cur.k==="dress") B.add("d3dr"); } else toast("ฉากจะขึ้นตั้งแต่ข้อถัดไป"); };
   const sz=()=>D3.sheet(B.contains("d3on")&&!B.contains("d3walk")&&!(innerWidth>=900&&innerWidth>innerHeight)?el("app").offsetHeight:0,B.contains("d3tb")?96:66); new ResizeObserver(sz).observe(el("app")); new MutationObserver(sz).observe(document.body,{attributes:true,attributeFilter:["class"]});
   if(window.visualViewport){ const v=visualViewport, f=()=>{ const k=Math.max(0,innerHeight-v.height-v.offsetTop), m=document.querySelector("main"); if(!B.contains("d3on")||k<80){ m.style.bottom=""; el("app").style.maxHeight=""; return; } m.style.bottom=k+"px"; el("app").style.maxHeight=v.height*.94+"px"; }; v.addEventListener("resize",f); v.addEventListener("scroll",f); } }
-const look=()=>({g:P.g||"m",skin:P.skin||null,glasses:!!P.glasses});
+const look=()=>({g:P.g||"m",skin:P.skin||null,glasses:!!P.glasses,face:P.face||0});
 /* ผู้ถามในฉาก จากชื่อในข้อมูลเดิม */
 function who3(ch,si){ const n=((STAGE_NPC[ch]||[])[si]||{}).npc||{}; if(n.monk) return {k:/ธุดงค์|รักษาคัมภีร์/.test(n.name)?"monk":"smonk",name:n.name}; if(n.long){ const o={cloth:[n.cloth||"#c0504d",.55,3]}; if(/^#[9a-f]/i.test(n.hair||"")&&n.hair.length===4) o.hair=["#dcd8d2",.94,42]; if(/ศีล/.test(n.name)) o.cloth=["#ffffff",.9,3.6]; return {k:"woman",name:n.name,wai:1,o}; } if(n.beard) return {k:"elder",name:n.name,wai:1}; return {k:"noble",name:n.name,wai:1,o:{cloth:[n.cloth||"#7b4fa0",.6,3]}}; }
 
@@ -49,7 +52,7 @@ const o_next=nextItem, o_finish=finishExam, o_home=renderHome, o_login=renderLog
 nextItem=async function(){ boot(); const ex=EX; if(!ex) return; stopTimer(); B.add("d3v","d3ex");
   while(ex.i<ex.items.length&&doneItem(ex.items[ex.i])) ex.i++;
   const end=ex.i>=ex.items.length;
-  if(on3()&&!end&&!(cur&&cur.k==="exam"&&cur.id===ex.s.sid&&cur.open)){ el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5–8 MB</div>`; cur={k:"exam",id:ex.s.sid}; await D3.player(look()).catch(()=>{}); const list=ex.items.map(it=>who3(ex.c.id,it.si)), ok=await D3.exam(ex.c.id,list,ex.i); if(EX!==ex) return; if(cur) cur.open=ok; }
+  if(on3()&&!end&&!(cur&&cur.k==="exam"&&cur.id===ex.s.sid&&cur.open)){ el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5–8 MB</div>`; cur={k:"exam",id:ex.s.sid}; await D3.player(look()).catch(()=>{}); const list=ex.items.map(it=>who3(ex.c.id,it.si)), ok=await D3.exam(ex.c.id,list,ex.i); if(EX!==ex) return; if(cur) cur.open=ok; if(ok){ nameBar(ex.c.title.split(" ").slice(0,2).join(" "),ME.name); hide(); await D3.intro(); if(EX!==ex) return; } }
   if(on3()&&cur&&cur.open){ nameBar(ex.c.title.split(" ").slice(0,2).join(" ")+(ex.official?" · รอบจริง":" · รอบฝึก"),end?"ครบทุกข้อแล้ว":`ข้อ ${ex.i+1} จาก ${ex.items.length}`); hide(); end?await D3.end():await D3.walkTo(ex.i); if(EX!==ex) return; if(on3()) show(); else B.remove("d3on","d3walk"); }
   o_next(); el("app").scrollTop=0; };
 finishExam=async function(){ exit3(); return o_finish(); };
@@ -90,5 +93,28 @@ function askHell(rl,s,i,who,lv,nm,res){ return new Promise(done=>{ const q=s.qs[
     if(RL!==rl) return done(null); bs.forEach((b,j)=>{ b.classList.remove("sel"); if(j===r.right) b.classList.add("right"); else if(j===r.k) b.classList.add("wrong"); }); ok.remove();
     el("hRes").innerHTML=`<div class="ex">${r.ok?'<b class="ok">✓ ถูกต้อง</b>':r.k<0?'<b class="no">หมดเวลา</b>':'<b class="no">✗ ยังไม่ถูก</b>'}${r.e?`<div style="margin-top:4px">${rich(r.e)}</div>`:""}</div><button class="btn dark full" id="hNx">${i<2?"เดินต่อ":"ฟังผล"}</button>`; const a=el("app"); a.scrollTop=a.scrollHeight; r.next=new Promise(z=>{ el("hNx").onclick=z; }); done(r); };
   ok.onclick=()=>{ if(sel>=0) send(sel); }; startTimer(sec,()=>send(sel)); }); }
+/* ---------- ใบงาน: ฟอร์มเดิมทั้งใบอยู่ครบใน #app แสดงทีละตอนตามจุดที่ยืน (ร่าง ส่ง ตีกลับ ใช้โค้ดเดิม) ---------- */
+const o_ws=wsOpen, o_dress=openDress;
+wsOpen=async function(id){ boot(); const w=WORKSHEETS.find(x=>x.id===id); if(!on3()||!D3.hasWs(id)){ exit3(); await o_ws(id); if(window.D3&&D3.hasWs(id)) B.add("d3v"); return; }
+  const same=cur&&cur.k==="ws"&&cur.id===id&&cur.open, N=w.sec.length, stg=WSSTAGE[id]||{npc:"พระอาจารย์",place:""}, dc=WSDECO[id]||[]; B.add("d3v"); 
+  if(!same){ exit3(true); B.add("d3v"); el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5 MB</div>`; }
+  const me=cur=same?cur:{k:"ws",id,at:-1,step:0}; if(!same){ await D3.player(look()).catch(()=>{}); me.open=await D3.ws(id,w.sec.map((_,i)=>({k:"smonk",name:stg.npc}))); if(cur!==me) return; }
+  await o_ws(id); if(cur!==me) return; if(!me.open||!on3()){ B.remove("d3on","d3walk","d3ws"); return; }
+  const cards=[...document.querySelectorAll("#app>.card")], intro=cards[0], secs=cards.slice(1,1+N), tail=cards.slice(1+N), home=document.querySelector("#app>.btn"); 
+  const miss=i=>{ const a=wsCollect(w); return w.sec[i].items.filter((it,j)=>it.f.some(f=>!(a[i+"_"+j]||{})[f.k])).length; };
+  el("app").insertAdjacentHTML("beforeend",`<div id="d3nav"><button class="btn ghost" id="d3bk"></button><button class="btn dark" id="d3nx"></button></div>`);
+  const ro=!el("wsSend");
+  me.show=st=>{ me.step=st; [...cards,home].forEach(e=>e&&e.classList.remove("d3sec")); const S=st===0?[intro]:st<=N?[secs[st-1]]:tail; S.forEach(e=>e.classList.add("d3sec")); if((st===0||st>N)&&home) home.classList.add("d3sec");
+    const place=st===0?stg.place:st<=N?((dc[st-1]||{}).n||`จุดที่ ${st}`):"หอไตร"; nameBar(`ใบงานที่ ${w.no} · ${place}`,st===0?w.title:st<=N?`ตอนที่ ${st} จาก ${N}`:"ตรวจแล้วส่ง",w.sec.map((_,i)=>miss(i)===0?true:null));
+    const bk=el("d3bk"), nx=el("d3nx"); bk.style.display=st===0?"none":""; bk.textContent="ย้อน"; nx.style.display=st>N?"none":""; nx.textContent=st===0?(ro?"เดินดูคำตอบ":"เริ่มตอนที่ 1"):st<N?`เดินไปตอนที่ ${st+1}`:ro&&!tail.length?"กลับหน้าหลัก":"เดินไปส่งที่หอไตร"; if(st>N&&!tail.length&&home) home.classList.add("d3sec"); { let q=el("d3sum"); if(q) q.remove(); if(st>N&&!ro&&tail.length) tail[tail.length-1].insertAdjacentHTML("afterbegin",`<div id="d3sum" style="margin-bottom:8px"><div class="d3w sky">${esc(stg.npc)}</div>${w.sec.map((_,i)=>{ const m=miss(i); return `<div class="small"><a href="#wsit_${i}_0">ตอนที่ ${i+1}</a> ${m?`<b class="no">ยังว่าง ${m} ข้อ</b>`:`<b class="ok">ครบแล้ว</b>`}</div>`; }).join("")}</div>`); }
+    el("app").scrollTop=0; show(); B.add("d3ws"); };
+  me.go=async st=>{ if(!ro) lset(wsDraftKey(id),WSANS=wsCollect(w)); if(st>N&&ro&&!tail.length) return renderHome(); const t=st>N?N:Math.max(0,st-1); if(t!==me.at&&on3()){ if(document.activeElement) document.activeElement.blur(); hide(); if(t===N) await D3.end(); else await D3.jump(t); if(cur!==me) return; me.at=t; } if(!on3()) return; me.show(st); };
+  el("d3nx").onclick=()=>{ const st=me.step; if(st>0&&st<=N&&!ro&&miss(st-1)) toast(`ตอนที่ ${st} ยังว่าง ${miss(st-1)} ข้อ กลับมาเขียนต่อได้`,2600); me.go(st+1); }; el("d3bk").onclick=()=>me.go(me.step-1);
+  /* ลิงก์ "ข้อที่ควรปรับ" พาเดินไปตอนนั้น */
+  if(me.ab) me.ab.abort(); me.ab=new AbortController();
+  el("app").addEventListener("click",async e=>{ const a=e.target.closest&&e.target.closest('a[href^="#wsit_"]'); if(!a||cur!==me||!B.contains("d3ws")) return; e.preventDefault(); const h=a.getAttribute("href").slice(1), i=+h.split("_")[1]; await me.go(i+1); const q=el(h); if(q) q.scrollIntoView({block:"start"}); },{signal:me.ab.signal});
+  if(same) me.show(0); else { nameBar(`ใบงานที่ ${w.no}`,w.title); B.add("d3on","d3walk"); await D3.intro(); if(cur!==me) return; await me.go(0); } };
+/* ---------- แต่งตัว: เห็นตัวละคร 3D หน้าตรงระหว่างเลือก ---------- */
+openDress=async function(first){ boot(); exit3(true); o_dress(first); if(!on3()) return; B.add("d3v"); const me=cur={k:"dress"}; const d=()=>({g:draft.g||"m",skin:draft.skin,glasses:draft.glasses,face:draft.face}); await D3.player(d()).catch(()=>{}); me.open=await D3.dress(); if(cur!==me||!me.open) return; nameBar("แต่งตัวละคร","แตะเลือกแล้วดูตัวจริงได้เลย"); B.add("d3on","d3dr"); const f=()=>setTimeout(()=>{ if(cur===me) D3.player(d()); },0); el("app").addEventListener("click",f); me.off=()=>el("app").removeEventListener("click",f); };
 if(window.D3) boot(); else { const t=setInterval(()=>{ if(window.D3){ clearInterval(t); boot(); } },200); setTimeout(()=>clearInterval(t),30000); }
 })();
