@@ -16,7 +16,7 @@ def bodyw(p,na=False):
 ARMK=False
 def armnear(p,o=None):
     if not ARM_[0]: return False
-    s='l' if p.x>0 else 'r';a=J['lowerarm_'+s];b=J['hand_'+s];d=b-a;t=max(0,min(1.3,(p-a).dot(d)/d.length_squared));return (p-(a+d*t)).length<(.13 if ARM_[0]==2 else .066) and (ARM_[0]==2 or (p-a).dot(d)/d.length_squared<.62)
+    s='l' if p.x>0 else 'r';a=J['lowerarm_'+s];b=J['hand_'+s];d=b-a;t=max(0,min(1.3,(p-a).dot(d)/d.length_squared));return (p-(a+d*t)).length<(.13 if ARM_[0]==2 else .058 if ARM_[0]==3 else .066) and (ARM_[0]>=2 or (p-a).dot(d)/d.length_squared<.62)
 ARM_=[False]
 def skirtw(p):
     h=ss(PV+.03,PV-.20,p.z);s=ss(-.12,.12,p.x);k=ss(KN+.12,KN-.16,p.z)*.62;w={'pelvis':1-h}
@@ -25,7 +25,7 @@ def skirtw(p):
 def weigh(o,part):
     acc={}
     for v in o.data.vertices:
-        if part=='skirt': w=skirtw(v.co) if v.co.z<PV+.03 else bodyw(v.co)
+        if part=='skirt': w=skirtw(v.co) if v.co.z<PV+.03 else bodyw(v.co,True)
         elif part=='head': w={'head':1}
         else:
             w=bodyw(v.co,part=='legs' or (v.co.z<PV+.22 and not armnear(v.co)))
@@ -40,7 +40,7 @@ def weigh(o,part):
 lows=[];q3=K.get('tri',.72)
 for o in cloth:
     q=o.copy();q.data=o.data.copy();sc.collection.objects.link(q);n=sum(len(p.vertices)-2 for p in q.data.polygons);tri,part=TRI[o.name]
-    q.modifiers.new('t','TRIANGULATE');m=q.modifiers.new('d','DECIMATE');m.ratio=min(1,tri*q3/n);bake_mod(q);ARM_[0]=ARMK and o.name.startswith('coat');weigh(q,part);lows.append(q)
+    q.modifiers.new('t','TRIANGULATE');m=q.modifiers.new('d','DECIMATE');m.ratio=min(1,tri*q3/n);bake_mod(q);ARM_[0]=(2 if o.name[:3] in('slv','slw') else ARMK and o.name.startswith('coat'));weigh(q,part);lows.append(q)
 for o in gold:
     n=sum(len(p.vertices)-2 for p in o.data.polygons);tri,part=TRI[o.name];o.modifiers.new('t','TRIANGULATE');m=o.modifiers.new('d','DECIMATE');m.ratio=min(1,tri/n);bake_mod(o);ARM_[0]=2 if o.name[:2] in('wr','ab') else False;weigh(o,part);smooth(o)
 print('weights',round(time.time()-T0))
@@ -173,7 +173,7 @@ def action(name,frames,fn):
         P['pelvis'].keyframe_insert('location',frame=fr)
     acts.append(ac)
 def mv(z,y=0): b=P['pelvis'];bpy.context.view_layer.update();b.matrix=M.Translation(V((0,y,z)))@b.matrix
-AS=dict(monk=19,nun=18,smonk=17,tf=20,woman=20,devi=17,deva=18,elder=18).get(KEY,24);gu=KEY=='guard'
+AS=dict(monk=19,nun=18,smonk=17,tf=20,woman=20,devi=17,deva=18,elder=18,stg=19,hij=18,lady=18,man=20,lead=20,stu=21).get(KEY,24);gu=KEY=='guard'
 def spearhold(t=0):
     ik('r',V((AR.x-.13,-.26,PV+.20)),(-.7,.6,-.4));palm('r',(.95,-.1,0),(.05,-.95,-.12));curl('r',52)
 def walk(t):

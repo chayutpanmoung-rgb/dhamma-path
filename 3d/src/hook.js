@@ -23,7 +23,7 @@ body.d3tb #d3v,body.d3tb #d3n{top:calc(38px + env(safe-area-inset-top))}body.d3t
 body.d3on #app .ppad{padding:12px}body.d3on #app .chgrid .opt{padding:10px}
 body.d3on #peek{top:calc(64px + env(safe-area-inset-top))}
 .d3w{font-weight:700;color:var(--red)}body.d3on .d3w.sky{color:#b5560f}
-body.d3ws #app>.card,body.d3ws #app>.btn{display:none}body.d3ws #app>.d3sec{display:block}body.d3ws #app>.card h2{font-size:1.02rem}body.d3ws .wsfig img{max-height:112px;width:auto;max-width:100%}
+body.d3ws #app>.card,body.d3ws #app>.btn{display:none}body.d3ws #app>.d3sec{display:block}body.d3ws #app>.card h2{font-size:1.02rem}body.d3ws .wsfig img{max-height:112px;width:auto;max-width:100%}body.d3ws .wsit .wsfig img{max-height:none;width:100%;max-width:420px}
 #d3nav{position:sticky;bottom:0;display:none;gap:8px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,253,247,0),var(--paper) 22%);z-index:3}body.d3ws #d3nav{display:flex}#d3nav .btn{margin:0;flex:1}#d3nav .btn.ghost{flex:0 0 auto;background:var(--paper)}
 body.d3dr #app{max-height:58vh}body.d3dr #app .pcg .pc svg{height:64px;width:auto;margin:0 auto}
 @media (min-width:900px) and (orientation:landscape){body.d3on main{left:auto;right:18px;margin:0;width:460px;bottom:0}body.d3on #app{max-height:86vh}}
@@ -102,12 +102,44 @@ function askHell(rl,s,i,who,lv,nm,res){ return new Promise(done=>{ const q=s.qs[
   ok.onclick=()=>{ if(sel>=0) send(sel); }; startTimer(sec,()=>send(sel)); }); }
 /* ---------- ใบงาน: ฟอร์มเดิมทั้งใบอยู่ครบใน #app แสดงทีละตอนตามจุดที่ยืน (ร่าง ส่ง ตีกลับ ใช้โค้ดเดิม) ---------- */
 const o_ws=wsOpen, o_dress=openDress;
+/* ใบ 16–21: ตอนย้ายมาหน้าเว็บนี้ สถานที่และรูปประกอบตกหล่น · รูปคืนจากเกมเดิม (ไฟล์อยู่ในหลังบ้านแล้ว) · สถานที่และผู้ถามใช้ชุดที่ครูเลือก 23 ธ.ค. 2569 */
+Object.assign(WSPH,{
+ w_dhammaduta:{f:"Wat_Buddhapadipa,_Buddhist_Temple_02.jpg",cap:"วัดพุทธปทีป กรุงลอนดอน (งานของพระธรรมทูต)",by:"jo.sau",lic:"CC BY 2.0"},
+ w_waikhru:{f:"วันไหว้ครู_2558.jpg",cap:"พิธีไหว้ครู ศิษย์แสดงความเคารพต่อทิศเบื้องขวา",by:"Pitpisit",lic:"CC BY-SA 4.0"},
+ w_salak:{f:"Wat_Khung_Taphao_salakabhatta_2009_1.jpg",cap:"ประเพณีสลากภัต วัดคุ้งตะเภา อุตรดิตถ์",by:"Tevaprapas",lic:"CC BY 3.0"},
+ w_ubasok:{f:"Ubasok_&_Ubasika_in_Wat_Kungtaphao.jpg",cap:"อุบาสก อุบาสิการ่วมงานบุญ วัดคุ้งตะเภา อุตรดิตถ์",by:"Tevaprapas",lic:"CC BY 3.0"},
+ w_homemonk:{f:"ThaiMonkOffering.jpg",cap:"นิมนต์พระมาที่บ้าน เจ้าบ้านรับรองด้วยไมตรี",by:"Rlevse",lic:"Public domain"},
+ w_wai:{f:"Thailand_buddhist_nun.jpg",cap:"ประนมมือไหว้ ผู้ถือศีลในชุดขาว อุตรดิตถ์",by:"Tevaprapas",lic:"CC BY 3.0"},
+ w_offer:{f:"",cap:"สิ่งของถวายพระ (อามิส)",by:"Tevaprapas",lic:"CC BY 3.0"},
+ w_cook:{f:"Lady_cook.JPG",cap:"ชาวบ้านช่วยกันทำอาหารงานบุญ วัดคุ้งตะเภา",by:"Tevaprapas",lic:"Public domain"},
+ w_khanda:{f:"A_symbol_in_sikh_religion_Khanda.jpg",cap:"ภาพ ก",by:"Buntytoronto",lic:"CC0"},
+ w_baptism:{f:"Baptism_in_a_Catholic_Church_DSC02749.JPG",cap:"ภาพ ข",by:"NancyHeise",lic:"Public domain"},
+ w_brahmin:{f:"Thai_Royal_Ploughing_Ceremony_2009_-_Phraya_Raek_Na_&_Brahmins.jpg",cap:"ภาพ ค",by:"Xiengyod",lic:"CC BY-SA 3.0"},
+ w_quranold:{f:"1190_Quran_from_Uppsala_University_Library_76_r.jpg",cap:"ภาพ ง",by:"Uppsala University Library",lic:"Public domain"},
+ w_shoes:{f:"Shoes_outside_a_Mosque.jpg",cap:"ถอดรองเท้าก่อนเข้ามัสยิด",by:"Emloren",lic:"CC BY-SA 4.0"},
+ w_gurhall:{f:"Gurdwara_Sri_Guru_Singh_Sabha_Bangkok_(2019)_-_img_02.jpg",cap:"ห้องโถงในคุรุดวารา ผู้เข้าชมคลุมศีรษะ",by:"Chainwit.",lic:"CC BY-SA 4.0"},
+ w_quran:{f:"Quran_Manuscript_1697.jpg",cap:"คัมภีร์อัลกุรอานฉบับคัดลายมือ",by:"Fred Cherrygarden",lic:"CC BY-SA 4.0"},
+ w_pattani:{f:"Pattani_Central_Mosque.jpg",cap:"มัสยิดกลางจังหวัดปัตตานี",by:"Poakpong",lic:"CC BY 2.0"},
+ w_assump:{f:"Assumption_Cathedral_Bangkok_2023-10_อาสนวิหารอัสสัมชัญ.jpg",cap:"อาสนวิหารอัสสัมชัญ กรุงเทพฯ",by:"Chainwit.",lic:"CC BY-SA 4.0"},
+ w_gurdwara:{f:"Gurudwara_Siri_Guru_Singh_Sabha.JPG",cap:"คุรุดวาราศรีคุรุสิงห์สภา กรุงเทพฯ",by:"Melanochromis",lic:"Public domain"},
+ w_devasthan:{f:"เทวสถาน_(โบสถ์พราหมณ์)_เขตพระนคร_กรุงเทพมหานคร.jpg",cap:"เทวสถานโบสถ์พราหมณ์ กรุงเทพฯ",by:"กสิณธร ราชโอรส",lic:"CC BY-SA 4.0"}
+});
+const NP={w16:["w_dhammaduta","w_waikhru","w_salak","w_ubasok"],w17:["w_homemonk","w_wai","w_offer","w_cook"],w18:[["w_khanda","w_baptism","w_brahmin","w_quranold"]],w19:[0,"w_shoes","w_gurhall"],w20:["w_pattani",0,"w_quran","w_assump"],w21:["w_gurdwara",0,"w_devasthan"]};
+const NS={w16:["วัดประจำชุมชน","เจ้าอาวาส","#8a4a1e","ข่าวบนกระดานหน้าวัดบอกว่าพระทำอะไรให้ชุมชนบ้าง ลองเดินดูให้ครบ แล้ววางแผนว่าเดือนนี้เธอจะช่วยวัดและชุมชนอย่างไร",["กระดานข่าวชุมชน","ลานทิศ 6","ลานงานบวช","ศาลาอุบาสกวัยรุ่น"]],
+ w17:["ศาลาการเปรียญ","ไวยาวัจกร","#7a5a2a","วันนี้บ้านต้นข้าวทำบุญ ช่วยลุงดูหน่อยว่าตรงไหนยังไม่เรียบร้อย แล้วไปเจอกันที่ศาลาการเปรียญ",["บ้านต้นข้าววันทำบุญ","ท่ารถสองแถว","ชานเรือนรับแขก","ลานจิตอาสา"]],
+ w18:["พิพิธภัณฑ์ศาสนา","ภัณฑารักษ์","#3e5a7a","ของทุกชิ้นในพิพิธภัณฑ์เล่าเรื่องของศาสนาได้ ลองดูหลักฐานให้ดีก่อน แล้วค่อยตัดสินว่าอะไรเรียกว่าศาสนา",["ห้องภาพหลักฐาน","มุมแฟนคลับ","ริมน้ำหลังน้ำท่วม","มุมเรื่องของฉัน"]],
+ w19:["โรงอาหารโรงเรียน","หัวหน้าห้อง","#3f6fae","ห้องเรามีเพื่อนหลายศาสนา งานเลี้ยงครั้งก่อนมีคนไม่สบายใจ ช่วยกันคิดหน่อยว่าครั้งหน้าจัดอย่างไรให้ทุกคนมาร่วมได้",["หน้าห้องเรียน","โต๊ะงานเลี้ยงส่งท้าย","ทางแยกเหมาะหรือไม่","ลานกิจกรรมร่วมมือ"]],
+ w20:["ศาลาชุมชน","ผู้นำชุมชน","#2f5a4a","ถนนเส้นนี้มีทั้งมัสยิดและโบสถ์คริสต์ คนแถวนี้อยู่ด้วยกันมานาน เดินดูแล้วลองบอกว่าแต่ละศาสนาสอนเรื่องการให้ไว้อย่างไร",["หน้ามัสยิด","ลานแบ่งปัน","ห้องเรียน ม.4/2","หน้าโบสถ์คริสต์"]],
+ w21:["ลานสมานฉันท์","หัวหน้าห้องรุ่นพี่","#8a4a6a","เพื่อนต่างศาสนาอยู่ใกล้ตัวเรากว่าที่คิด ลองดูว่าสิ่งที่เราพูดหรือโพสต์ทำให้ใครลำบากใจไหม แล้วคิดกิจกรรมให้ได้รู้จักกันมากขึ้น",["หน้าคุรุดวารา","กำแพงโพสต์","ซุ้มรู้จักเพื่อน","กระจกมองตน"]]};
+for(const k in NS){ const [place,npc,bg,say,n]=NS[k]; if(!WSSTAGE[k]) WSSTAGE[k]={place,npc,bg,say}; if(!WSDECO[k]) WSDECO[k]=n.map((x,i)=>{ const p=NP[k][i]; return Array.isArray(p)?{n:x,qpic:p}:p?{n:x,pic:p}:{n:x}; }); }
+/* รูปประจำข้อ (ใบ 18 ตอนที่ 1 ต้องดูภาพถึงจะตอบได้) */
+const o_ws1=async id=>{ await o_ws(id); let n=0; (WSDECO[id]||[]).forEach((d,i)=>(d.qpic||[]).forEach((k,j)=>{ const q=document.querySelector(`#wsit_${i}_${j} .qtext`); if(q){ q.insertAdjacentHTML("afterend",wsPhoto(k)); n++; } })); if(n) wsImgFill(); };
 const stg0=id=>(WSSTAGE[id]||{}).place||"จุดส่งงาน";
-wsOpen=async function(id){ boot(); const w=WORKSHEETS.find(x=>x.id===id); if(!on3()||!D3.hasWs(id)){ exit3(); await o_ws(id); if(window.D3&&D3.hasWs(id)) B.add("d3v"); return; }
+wsOpen=async function(id){ boot(); const w=WORKSHEETS.find(x=>x.id===id); if(!on3()||!D3.hasWs(id)){ exit3(); await o_ws1(id); if(window.D3&&D3.hasWs(id)) B.add("d3v"); return; }
   const same=cur&&cur.k==="ws"&&cur.id===id&&cur.open, N=w.sec.length, endN=D3.wsEnd(id)||stg0(id), stg=WSSTAGE[id]||{npc:"พระอาจารย์",place:""}, dc=WSDECO[id]||[]; B.add("d3v"); 
   if(!same){ exit3(true); B.add("d3v"); el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5 MB</div>`; }
   const me=cur=same?cur:{k:"ws",id,at:-1,step:0}; if(!same){ await D3.player(look()).catch(()=>{}); me.open=await D3.ws(id,w.sec.map((_,i)=>({k:"smonk",name:stg.npc,place:(dc[i]||{}).n||""}))); if(cur!==me) return; }
-  await o_ws(id); if(cur!==me) return; if(!me.open||!on3()){ B.remove("d3on","d3walk","d3ws"); return; }
+  await o_ws1(id); if(cur!==me) return; if(!me.open||!on3()){ B.remove("d3on","d3walk","d3ws"); return; }
   const cards=[...document.querySelectorAll("#app>.card")], intro=cards[0], secs=cards.slice(1,1+N), tail=cards.slice(1+N), home=document.querySelector("#app>.btn"); 
   const miss=i=>{ const a=wsCollect(w); return w.sec[i].items.filter((it,j)=>it.f.some(f=>!(a[i+"_"+j]||{})[f.k])).length; };
   el("app").insertAdjacentHTML("beforeend",`<div id="d3nav"><button class="btn ghost" id="d3bk"></button><button class="btn dark" id="d3nx"></button></div>`);

@@ -13,6 +13,13 @@ SPEC=dict(
  sinner=dict(g='male',thin=.6,skin='middleage_asian_male',wear='sinner',tan=(.62,.55,.50),smile=0,sad=1,hair='short01',hairc=(.35,.32,.30),brow='eyebrow010',lo=1),
  deva=dict(g='male',skin='young_asian_male',wear='deva',tan=(.95,.80,.66),smile=.34,hair='short04',hairc=(.2,.15,.13),brow='eyebrow010',lash=1),
  devi=dict(g='female',skin='young_asian_female',wear='devi',tan=(.98,.86,.76),smile=.36,hair='long01',hairc=(.2,.14,.13),brow='eyebrow004',lash=1))
+SPEC.update(
+ stu=dict(g='male',skin='young_asian_male',wear='mod',tan=(.82,.68,.58),smile=.34,hair='short02',hairc=(.26,.20,.17),brow='eyebrow010',tri=1.0,top='f4f5f3',bot='1d2a4a',belt='2a211c',shoe='17171b',sl=.52,pin='2c4f9a'),
+ stg=dict(g='female',skin='young_asian_female',wear='mod',tan=(.88,.75,.66),smile=.36,hair='ponytail01',hairc=(.30,.22,.20),brow='eyebrow004',lash=1,tri=1.0,top='f4f5f3',skirt='1d2a4a',belt='2a211c',shoe='17171b',sock=1,sl=.50,pin='2c4f9a'),
+ hij=dict(g='female',skin='young_asian_female',wear='mod',tan=(.86,.72,.62),smile=.36,brow='eyebrow004',lash=1,tri=1.0,top='f4f5f3',skirt='1d2a4a',long=1,belt=None,shoe='17171b',sock=1,sl=.97,out=1,hijab='f2f3f1'),
+ man=dict(g='male',age='old',old=.45,skin='middleage_asian_male',wear='mod',tan=(.80,.66,.56),smile=.32,hair='short02',hairc=(.95,1.06,1.22),brow='eyebrow010',browc=(1.3,1.3,1.3),tri=.95,top='eef0ec',bot='3a3f46',belt='2a211c',shoe='2a201a',sl=.55),
+ lead=dict(g='male',age='old',old=.3,skin='middleage_asian_male',wear='mod',tan=(.74,.60,.50),smile=.34,hair='short02',hairc=(.36,.32,.30),brow='eyebrow010',tri=.95,top='2f4672',bot='2a2d36',belt='7a4a26',shoe='4a2e1c',sl=.62,mho=1),
+ lady=dict(g='female',skin='middleage_asian_female',wear='mod',tan=(.86,.73,.64),smile=.34,hair='long01',hairc=(.28,.20,.18),brow='eyebrow004',lash=1,tri=.95,top='8a3a4a',skirt='2a2838',long=.5,belt='d0a44a',shoe='2a1a1c',sl=.94))
 K=SPEC[KEY];src=open('/home/claude/real/mk2.py').read()
 base=src.split("exec(compile(src,'base','exec'))")[0]
 exec(base)
@@ -91,7 +98,7 @@ def finish_shell(o,delete,fold,planes=(),relax=20,snap=None,arms=None):
     if arms:
         for s,k in(('l',1),('r',-1)):
             q=1 if arms>1 else 0;p0,p1=(J['lowerarm_'+s],J['hand_'+s]) if q else (J['upperarm_'+s],J['lowerarm_'+s]);c_=p0.lerp(p1,arms-q);n_=(p1-p0).normalized()
-            vs=[v for v in bm.verts if v.co.x*k>AL_.x-.04 and near(v.co).split('_')[0] in('upperarm','lowerarm','hand') and (v.co-(c_-n_*((c_-v.co).dot(n_)))).length<.085 and (v.co.z>PV+.14 or arms>1) and (arms<1 or (v.co-(p0+n_*((v.co-p0).dot(n_)))).length<.062)];st=set(vs);ge=vs+[e for e in bm.edges if all(x in st for x in e.verts)]+[f for f in bm.faces if all(x in st for x in f.verts)]
+            vs=[v for v in bm.verts if v.co.x*k>AL_.x-.04 and near(v.co).split('_')[0] in('upperarm','lowerarm','hand') and (v.co-(c_-n_*((c_-v.co).dot(n_)))).length<.085 and (K['wear']!='mod' or armd(v.co)<.062) and (v.co.z>PV+.14 or arms>1) and (arms<1 or (v.co-(p0+n_*((v.co-p0).dot(n_)))).length<.062)];st=set(vs);ge=vs+[e for e in bm.edges if all(x in st for x in e.verts)]+[f for f in bm.faces if all(x in st for x in f.verts)]
             bmesh.ops.bisect_plane(bm,geom=ge,plane_co=c_,plane_no=n_,clear_outer=True)
             planes.append((c_,n_,k))
     ARMP=[p for p in planes if len(p)==3];planes=[p for p in planes if len(p)==2]
@@ -296,10 +303,14 @@ def monkrobe(c1,c2,c3,c4,sashc,angsa=None):
     sg=ribbon('sangha',([(x,PV-.07),(x,NK.z-.05)],[(x,PV-.04),(x,NK.z-.05)]),.096,c4,bvh([rb,up,pl_]),th=.016,tri=1500)
     if sashc: band('sash',zt-.037,zt+.075,sashc,[rb,up,pl_,sg],wr=1.25,knots=.012,tri=1900)
 W_=K['wear'];GA='e8b23a'
+def armd(p):
+    s='l' if p.x>0 else 'r';m=9
+    for a,b in((J['upperarm_'+s],J['lowerarm_'+s]),(J['lowerarm_'+s],J['hand_'+s])): d=b-a;t=max(0,min(1.25,(p-a).dot(d)/d.length_squared));m=min(m,(p-(a+d*t)).length)
+    return m
 def top(name,sleeve,off,col,zlow,neck=.075,fold=1,trim=None,neckdrop=.02,tri=4200,vneck=0):
     kb=lambda p,d:d.split('_')[0] in TOR|({'thigh'} if p.z>zlow-.06 else set()) or (d.split('_')[0] in('upperarm','lowerarm') and armpar(p,d[-1])<sleeve+.2) or (d=='neck_01' and p.z<NK.z+.04)
     o=shell(name,kb,off,mind=.009);c0=V((0,NK.y-neckdrop,NK.z+.035))
-    dl=lambda p:(p-c0).length<neck or (vneck and p.y<0 and abs(p.x)<.05*(1-(NK.z-p.z)/vneck) and p.z>NK.z-vneck) or (abs(p.x)>AL_.x-.015 and p.z>PV+(.03 if sleeve>1 else .12) and armpar(p,'l' if p.x>0 else 'r')>sleeve+.02 and near(p).split('_')[0] in('upperarm','lowerarm','hand'))
+    dl=lambda p:(p-c0).length<neck or (vneck and p.y<0 and abs(p.x)<.05*(1-(NK.z-p.z)/vneck) and p.z>NK.z-vneck) or (abs(p.x)>AL_.x-.015 and p.z>PV+(.03 if sleeve>1 else .12) and armpar(p,'l' if p.x>0 else 'r')>sleeve+.02 and near(p).split('_')[0] in('upperarm','lowerarm','hand') and (K['wear']!='mod' or armd(p)<.060))
     def sn_(p):
         s='l' if p.x>0 else 'r'
         if abs(p.x)>AL_.x and p.z<AL_.z-.05 and armpar(p,s)>sleeve*.6:
@@ -341,6 +352,36 @@ elif W_=='tm':
     def bag(u,v):
         t=u*TAU;f=v*math.pi;s=lambda q:math.copysign(abs(q)**.55,q);x=s(math.sin(f))*s(math.cos(t));y=s(math.sin(f))*s(math.sin(t));z=-s(math.cos(f));return V((bc.x-.035+x*.032-.01*z*z,bc.y+y*.095,bc.z+z*.085-.006*crease(y*2)))
     bg=grid('bag',bag,70,44,True,'8d5a30');recalc(bg);zcol(bg,lambda p:'d9b277' if abs(p.z-bc.z-.02)<.007 or abs(p.z-bc.z)<.005 else None);add(bg,520)
+elif W_=='mod':
+    sl=K['sl'];zw=PV+.10
+    if K.get('bot'): pants('pants',AN+.026,.019,K['bot'],puff=.002,tri=3000)
+    else:
+        lg=K.get('long',0);z0=AN+.05 if lg==1 else KN-.10 if lg else KN-.05;sk=longskirt(z0,PV+(.135 if K.get('out') else .112),.004 if K.get('out') else .021,K['skirt'],FS=1.5 if lg==1 else 1.9,edge=.04,tri=3600)
+    bt_=boots(K['shoe'],AN+.022,sole='101012');tint(bt_,K['shoe']);zcol(bt_,lambda p:'101012' if p.z<.014 else None)
+    if K.get('sock'):
+        for q in 'lr': patch('sock'+q,lambda p,q=q:near(p) in('calf_'+q,'foot_'+q) and AN+.0<p.z<AN+.13,.0035,.002,'f2f2f0',to=cloth,tri=300)
+    if K.get('mho') or K.get('out'): tp=top('shirt',sl,lambda p:.013+(.030 if K.get('out') else .016)*ss(PV+.17,PV+.05,p.z)*(abs(p.x)<AL_.x+.02),K['top'],PV-.10,neck=.060,fold=.95,trim='1f3052' if K.get('mho') else 'e4e6e4',vneck=.04 if K.get('mho') else 0,tri=4000)
+    else: tp=top('shirt',sl,lambda p:.010+.006*ss(PV+.13,PV+.22,p.z)*(abs(p.x)<AL_.x+.02),K['top'],zw-.02,neck=.060,fold=.95,vneck=.036,tri=4000)
+    vs_=shell('vest',lambda p,d:d.split('_')[0] in TOR and p.z>PV+.02,.0065,mind=.005);finish_shell(vs_,lambda p:p.z<PV+.085 or p.z>AR.z-.035,None);solid(vs_,.0015);tint(vs_,K['top']);add(vs_,900)
+    BT=bvh([tp])
+    if K.get('belt') and not K.get('mho'): band('belt',PV+.085,PV+.122,K['belt'],[tp],wr=.05,tri=700,thk=.0065)
+    if not K.get('hijab'):
+        neckgrid('col',.056,.086,'dfe6f0' if K['top'][0]=='f' else K['top'],None,off=.0145,rel=.0015,rings=1,ruf=0,tri=700,to=cloth)
+        ribbon('plk',([(0,zw+.0 if not K.get('mho') else PV-.08),(0,NK.z-.095)],None),.030,K['top'],BT,th=.0035,off=.002,tri=260)
+        for j in range(5):
+            z_=NK.z-.115-j*.062
+            if z_<zw+.03: break
+            h=BT.ray_cast(V((0,-1,z_)),V((0,1,0)))
+            if h[0]: b0=h[0];o=grid('bt%d'%j,lambda u,v,b0=b0:V((b0.x+math.cos(u*TAU)*.0052*math.sin(v*math.pi/2),b0.y-.0085-.002*math.cos(v*math.pi/2),b0.z+math.sin(u*TAU)*.0052*math.sin(v*math.pi/2))),14,5,True,'c9b27a' if K.get('mho') else 'd8dce4');recalc(o);cloth.append(o);TRI[o.name]=(40,'body')
+    if K.get('pin'):
+        for j in range(4):   # ขีดแทนชื่อปัก ไม่ใส่ตราหรือชื่อโรงเรียน
+            ribbon('pin%d'%j,([(.062+j*.013,NK.z-.158),(.062+j*.013,NK.z-.150)],None),.0085,K['pin'],BT,th=.002,off=.0022,tri=20,nu=10,n=6)
+    if K.get('hijab'):
+        for q in 'lr': ringgrid('slv'+q,J['upperarm_'+q].lerp(J['lowerarm_'+q],.86),J['upperarm_'+q].lerp(J['lowerarm_'+q],1.0),.009,K['top'],R0=.085,RM=.06,rings=1,rel=.002);cloth.append(gold.pop());ringgrid('slw'+q,J['lowerarm_'+q],J['lowerarm_'+q].lerp(J['hand_'+q],.93),.009,K['top'],R0=.085,RM=.05,rings=3,rel=.002,tri=420);cloth.append(gold.pop())
+        HD=J['head'];fc=[PC[i] for i in used if dom[i]=='head'];fy=min(p.y for p in fc);ch=min(p.z for p in fc if p.y<fy+.05);FC=V((0,fy+.012,(ch+H)/2-.014))
+        hj=shell('hij',lambda p,d:d in('head','neck_01') or (d.split('_')[0] in('spine','clavicle') and p.z>NK.z-.16) or (d.startswith('upperarm') and p.z>AL_.z-.06),lambda p:.016+.014*ss(NK.z+.12,NK.z-.02,p.z),vox=.0062,smooth=80,mind=.007)
+        ry=(H-ch)/2;finish_shell(hj,lambda p:(p.y<fy+.085 and (p.x/.063)**2+((p.z-FC.z)/(ry*.76))**2<1) or p.z<NK.z-.125-.05*(1 if p.y<0 else .4)*(1-min(1,abs(p.x)/.17)),lambda p,n:.0058*crease(math.atan2(p.x,-p.y+.02)*2.4+p.z*9+.8*nz(p.x*8,p.y*7,p.z*6))*ss(H-.12,NK.z+.03,p.z),relax=26)
+        piping(hj,K['hijab'],.0032,200);solid(hj,.003);tint(hj,K['hijab']);add(hj,2600)
 elif W_=='tf':
     sk=longskirt(AN+.05,PV+.17,.010,'2f4a7a',FS=1.1,bands=((0,.03,'e8c061'),(.03,.10,'8a2a4a'),(.10,.118,'e8c061'),(.16,.168,'e8c061')));tp=top('blouse',.98,.010,'f3e3d2',PV+.115,trim='c2557f',neck=.08,fold=.9)
     B_=bvh([tp,sk]);x=AL_.x-.06;sb=ribbon('sabai',([(-AL_.x+.05,PV+.12),(x,NK.z-.045)],[(x-.01,PV-.12),(x,NK.z-.045)]),.105,'c2457a',B_,th=.007,ple=5,tri=1700,edgecol='f0c96a')
