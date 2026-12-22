@@ -1,0 +1,1 @@
+set -e; cd /home/claude/d3; mkdir -p out; npx esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=out/d3.js --log-level=warning; cp -r tex out/; ls -la out/d3.js | awk '{print $5}'

@@ -1,0 +1,94 @@
+/* ต่อฉาก 3D เข้ากับหน้าสอบเดิม · โหลดหลังสคริปต์หลัก แล้วครอบฟังก์ชันเดิม ไม่แก้กติกาคะแนน
+   สอบ: เดินถึงผู้ถาม → หน้าสอบเดิมวาดคำถามในแผ่นด้านล่าง · นรก: เลือกตอบ 3 ข้อ ถูก 2 (ตรวจที่เซิร์ฟเวอร์) · สวรรค์: ข้อเขียนเหมือนเดิม
+   เปิดฉากไม่ได้ เครื่องช้า หรือกดปิดฉาก = กลับไปหน้าถาม-ตอบเดิม ข้อสอบเดินต่อ */
+(function(){
+const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,"");
+const css=document.createElement("style"); css.textContent=`
+#d3c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;background:#dfe9ee}
+#d3v{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:12;display:none;font:inherit;font-size:.85rem;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,250,240,.92);color:var(--teak);box-shadow:0 1px 6px rgba(0,0,0,.18)}
+#d3n{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:11;display:none;max-width:62vw;padding:6px 14px 8px;border-radius:12px;background:rgba(255,250,240,.92);color:var(--teak);box-shadow:0 1px 6px rgba(0,0,0,.18);line-height:1.35}#d3n b{display:block;font-size:.98rem}#d3n span{font-size:.8rem;color:var(--mute)}
+#d3n .dt{display:flex;gap:4px;margin-top:4px}#d3n .dt i{flex:1;max-width:26px;height:6px;border-radius:3px;background:#dccdab}#d3n .dt i.ok{background:var(--green)}#d3n .dt i.no{background:var(--red)}
+#d3t{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;padding:7px 16px;border-radius:12px;background:rgba(42,24,14,.78);color:#fff3dc;font-size:.92rem;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#d3f{position:fixed;inset:0;z-index:13;display:grid;place-items:center;text-align:center;padding:24px;font-size:1.7rem;font-weight:700;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .45s;background:#1c0a06;color:#ffe2b0}#d3f small{display:block;font-size:.95rem;font-weight:400;opacity:.85;margin-top:6px}#d3f.sky{background:#fff6e4;color:#7a4210}#d3f.on{opacity:1;pointer-events:auto}
+body.d3on{overflow:hidden}body.d3on #d3c,body.d3on #d3n{display:block}body.d3v #d3v{display:block}body.d3on header,body.d3on .lineban{display:none}body.d3v:not(.d3on) header .row{padding-right:104px}
+body.d3on main{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;padding:0;z-index:3;transition:transform .28s,visibility .28s}
+body.d3on.d3walk main{transform:translateY(106%);visibility:hidden}body.d3on.d3walk #d3t{opacity:1}
+body.d3on #app{max-height:70vh;overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;background:var(--paper);box-shadow:0 -4px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom)}
+body.d3on #app .card{border:0;border-radius:0;margin:0;box-shadow:none;padding:12px 16px 14px;background:transparent}body.d3on #app>.btn{margin:0 16px 14px}
+body.d3on #app .npc .av,body.d3on #app .guard,body.d3on #app .realm-hell,body.d3on #app .realm-sky,body.d3on #app .bar{display:none}body.d3on #app .npc{margin:4px 0}body.d3on #app .npc .say{max-width:none;flex:1}
+body.d3on #app .opt{margin:6px 0;padding:9px 12px;line-height:1.45}body.d3on #app .chgrid .opt{margin:0}body.d3on #app .qtext{margin:4px 0 8px}body.d3on #app .npc .say{font-size:.84rem;padding:6px 10px;line-height:1.45}body.d3on.d3ex #app .qhead{display:none}body.d3on #app #chok[disabled],body.d3on #app #hOk[disabled]{opacity:1;background:#b9a68f}body.d3on .qbadge{bottom:auto;top:calc(56px + env(safe-area-inset-top))}body.d3tb.d3on .qbadge{top:calc(86px + env(safe-area-inset-top))}
+@media (max-height:700px) and (orientation:portrait){body.d3on #app{max-height:76vh}body.d3on #app .npc .say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 10px}body.d3on #app .npc .say b{display:inline;margin-right:6px}body.d3on #app .qtext{font-size:1rem}body.d3on #app .opt{padding:6px 10px;margin:5px 0;font-size:.95rem}}
+body.d3v .toast{bottom:auto;top:calc(72px + env(safe-area-inset-top));z-index:14}
+body.d3tb #d3v,body.d3tb #d3n{top:calc(38px + env(safe-area-inset-top))}body.d3tb.d3v .toast{top:calc(102px + env(safe-area-inset-top))}
+body.d3on #app .ppad{padding:12px}body.d3on #app .chgrid .opt{padding:10px}
+body.d3on #peek{top:calc(64px + env(safe-area-inset-top))}
+.d3w{font-weight:700;color:var(--red)}body.d3on .d3w.sky{color:#b5560f}
+@media (min-width:900px) and (orientation:landscape){body.d3on main{left:auto;right:18px;margin:0;width:460px;bottom:0}body.d3on #app{max-height:86vh}}
+@media (prefers-reduced-motion:reduce){body.d3on main,#d3f{transition:none}}`; document.head.appendChild(css);
+document.body.insertAdjacentHTML("afterbegin",`<canvas id="d3c"></canvas>`); document.body.insertAdjacentHTML("beforeend",`<div id="d3n"></div><button id="d3v" type="button"></button><div id="d3t">แตะจอเพื่อเดินเร็วขึ้น</div><div id="d3f"></div>`);
+const B=document.body.classList, VN={hi:"ภาพ: สวย",low:"ภาพ: เบา",off:"ภาพ: ปิดฉาก"}, el=id=>document.getElementById(id);
+if(typeof IS_TEST!=='undefined'&&IS_TEST) B.add('d3tb');
+let cur=null, ready=false;   // cur = {k:'exam'|'under'|'over', id}
+const on3=()=>ready&&window.D3&&D3.ok();
+const vlab=()=>{ el("d3v").textContent=VN[window.D3?D3.view():"off"]; };
+const show=()=>{ B.add("d3on"); B.remove("d3walk"); }, hide=()=>{ B.add("d3on","d3walk"); };
+function exit3(keepBtn){ B.remove("d3on","d3walk","d3ex"); if(!keepBtn) B.remove("d3v"); el("d3f").classList.remove("on"); if(cur&&window.D3) D3.close(); cur=null; }
+const nameBar=(t,s,d)=>{ el("d3n").innerHTML=`<b>${esc(t)}</b><span>${esc(s||"")}</span>${d?`<div class="dt">${d.map(x=>`<i class="${x===true?"ok":x===false?"no":""}"></i>`).join("")}</div>`:""}`; };
+async function fade(t,s,sky){ const f=el("d3f"); f.className=sky?"sky":""; f.innerHTML=`<div>${esc(t)}<small>${esc(s||"")}</small></div>`; void f.offsetWidth; f.classList.add("on"); await sleep(480); }
+const unfade=async ms=>{ await sleep(ms||0); el("d3f").classList.remove("on"); };
+function boot(){ if(ready||!window.D3) return; ready=D3.init({canvas:el("d3c"),base:BASE,onview:(v,m)=>{ /* ฉากเปิดไม่ได้: กลับหน้าเดิมทันที */ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); vlab(); scrollTo(0,0); if(m) toast(m+" ใช้หน้าถาม-ตอบแทน",4500); },onwalk:w=>{ if(cur) w?hide():0; }})||true; vlab();
+  el("d3v").onclick=()=>{ const o={hi:"low",low:"off",off:"hi"}, v=o[D3.view()]; D3.setView(v); vlab(); if(v==="off"){ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); } else if(cur&&cur.open) B.add("d3on"); else toast("ฉากจะขึ้นตั้งแต่ข้อถัดไป"); };
+  const sz=()=>D3.sheet(B.contains("d3on")&&!B.contains("d3walk")&&!(innerWidth>=900&&innerWidth>innerHeight)?el("app").offsetHeight:0,B.contains("d3tb")?96:66); new ResizeObserver(sz).observe(el("app")); new MutationObserver(sz).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  if(window.visualViewport){ const v=visualViewport, f=()=>{ const k=Math.max(0,innerHeight-v.height-v.offsetTop), m=document.querySelector("main"); if(!B.contains("d3on")||k<80){ m.style.bottom=""; el("app").style.maxHeight=""; return; } m.style.bottom=k+"px"; el("app").style.maxHeight=v.height*.94+"px"; }; v.addEventListener("resize",f); v.addEventListener("scroll",f); } }
+const look=()=>({g:P.g||"m",skin:P.skin||null,glasses:!!P.glasses});
+/* ผู้ถามในฉาก จากชื่อในข้อมูลเดิม */
+function who3(ch,si){ const n=((STAGE_NPC[ch]||[])[si]||{}).npc||{}; if(n.monk) return {k:/ธุดงค์|รักษาคัมภีร์/.test(n.name)?"monk":"smonk",name:n.name}; if(n.long){ const o={cloth:[n.cloth||"#c0504d",.55,3]}; if(/^#[9a-f]/i.test(n.hair||"")&&n.hair.length===4) o.hair=["#dcd8d2",.94,42]; if(/ศีล/.test(n.name)) o.cloth=["#ffffff",.9,3.6]; return {k:"woman",name:n.name,wai:1,o}; } if(n.beard) return {k:"elder",name:n.name,wai:1}; return {k:"noble",name:n.name,wai:1,o:{cloth:[n.cloth||"#7b4fa0",.6,3]}}; }
+
+/* ---------- สอบ ---------- */
+const o_next=nextItem, o_finish=finishExam, o_home=renderHome, o_login=renderLogin, o_ask=askRealm, o_done=realmDone, o_send=sendRealm;
+nextItem=async function(){ boot(); const ex=EX; if(!ex) return; stopTimer(); B.add("d3v","d3ex");
+  while(ex.i<ex.items.length&&doneItem(ex.items[ex.i])) ex.i++;
+  const end=ex.i>=ex.items.length;
+  if(on3()&&!end&&!(cur&&cur.k==="exam"&&cur.id===ex.s.sid&&cur.open)){ el("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดฉาก… ครั้งแรกโหลดราว 5–8 MB</div>`; cur={k:"exam",id:ex.s.sid}; await D3.player(look()).catch(()=>{}); const list=ex.items.map(it=>who3(ex.c.id,it.si)), ok=await D3.exam(ex.c.id,list,ex.i); if(EX!==ex) return; if(cur) cur.open=ok; }
+  if(on3()&&cur&&cur.open){ nameBar(ex.c.title.split(" ").slice(0,2).join(" ")+(ex.official?" · รอบจริง":" · รอบฝึก"),end?"ครบทุกข้อแล้ว":`ข้อ ${ex.i+1} จาก ${ex.items.length}`); hide(); end?await D3.end():await D3.walkTo(ex.i); if(EX!==ex) return; if(on3()) show(); else B.remove("d3on","d3walk"); }
+  o_next(); el("app").scrollTop=0; };
+finishExam=async function(){ exit3(); return o_finish(); };
+renderHome=function(r){ exit3(); return o_home(r); }; renderLogin=function(){ exit3(); return o_login(); };
+realmDone=function(){ exit3(); return o_done(); };
+
+/* ---------- นรก (หุบเขา) และสวรรค์ (ยอดเขา) ---------- */
+const GT=["#c8402c","#4f9a6a","#c9b090","#8a78b8","#d8607f","#4f8fb8","#e0ae40","#7a6a78"];
+const uw=(lv,T)=>T?[{k:"noble",name:"ผู้ดูแลทางช่วงแรก"},{k:"woman",name:"ผู้ดูแลทางช่วงกลาง"},{k:"elder",name:VALLEY_GUARD,o:{spear:"staff",size:1.06}}]:[0,1,2].map(i=>({k:"guard",name:i<2?"ยมทูตประจำขุม":HELL_GUARD[lv-1],o:{spear:1,size:i<2?1:1.24,skin:[GT[(lv-1+(i<2?i+1:0))%8],i<2?.55:.62,2.4]}}));
+const lvName=(H,lv)=>{ const L=(H?HL():HV())[lv-1]||{}; return {n:L.n||"",m:L.m||""}; };
+askRealm=async function(){ boot(); const rl=RL; if(!rl) return; B.add("d3v"); const H=rl.f.type==="hell";
+  /* ผ่านด่านก่อนหน้าแล้ว: เดินขึ้นบันไดก่อนเปลี่ยนฉาก */
+  if(cur&&cur.open&&cur.rl===rl&&(rl.f.done||cur.lv!==rl.f.at)&&on3()){ hide(); await D3.climb(); if(RL!==rl) return; }
+  if(rl.f.done){ if(cur&&cur.open&&on3()) await fade(H?(TRAVq()?"ออกจากหุบเขาได้แล้ว":"พ้นจากนรก กลับสู่โลกมนุษย์"):W("ครบสวรรค์ทั้ง 6 ชั้น"),"",!H||TRAVq()); if(RL!==rl) return; await sleep(cur&&cur.open?700:0); return realmDone(); }
+  const lv=rl.f.at, nm=lvName(H,lv), T=TRAVq();
+  if(on3()&&!(cur&&cur.open&&cur.rl===rl&&cur.lv===lv)){ await fade(W(H?`ขุมที่ ${lv} · ${nm.n}`:`ชั้นที่ ${lv} · ${nm.n}`),nm.m,!H||T); if(RL!==rl) return; cur={k:H?"under":"over",rl,lv}; await D3.player(look()).catch(()=>{});
+    const ok=H?await D3.under(lv,T,cur.w=uw(lv,T),T?{k:"elder",o:{spear:"staff",cloth:["#e8dcc8",.5,2.6]}}:{k:"smonk",fly:1,act:"wai"}):await D3.over(lv,T,cur.w=T?[{k:"elder",name:PEAK_GUARD,wai:1,o:{cloth:["#f4f1ea",.4,3]}}]:[{k:"deva",name:HEAVEN_GUARD[lv-1],wai:1,o:{halo:"#fff0b0",cloth:[["#2f8a6a","#c9a227","#8a5ac0","#2f7fb8","#d0508a","#d8902c"][lv-1],.55,3]}}],T?[{k:"woman",wai:1},{k:"noble",wai:1}]:[{k:"devi",wai:1,fly:2,o:{halo:"#fff0b0"}},{k:"deva",wai:1,fly:2}]);
+    if(RL!==rl) return; if(cur) cur.open=ok; unfade(250); if(!ok) el("d3f").classList.remove("on"); }
+  return H?hellRound(rl,lv,nm,T):heavenStep(rl,lv,nm); };
+async function heavenStep(rl,lv,nm){ if(on3()&&cur&&cur.open){ nameBar(W(`ชั้นที่ ${lv} · ${nm.n}`),`โบนัสสะสม +${fmt(rl.f.bonus)}`,HEAVENS.map((_,i)=>i<lv-1?true:null)); hide(); await D3.walkTo(0); if(RL!==rl) return; on3()?show():B.remove("d3on","d3walk"); }
+  o_ask(); if(B.contains("d3on")){ const c=document.querySelector("#app .card:not(.realm-sky)"); if(c) c.insertAdjacentHTML("afterbegin",`<div class="d3w sky">${esc(cur.w[0].name)}</div><div class="small">ตอบถูกได้โบนัส +${HEAVEN_STEP} · ตอบได้ชั้นละครั้งเดียว</div>`); } el("app").scrollTop=0; }
+const sheet=h=>{ el("app").innerHTML=`<div class="card">${h}</div>`; el("app").scrollTop=0; if(on3()&&cur&&cur.open) show(); else scrollTo(0,0); };
+const tap=(h,b)=>new Promise(r=>{ sheet(h+b.map((x,i)=>`<button class="btn ${i?"ghost":"dark"} full" data-b="${i}">${esc(x)}</button>`).join("")); document.querySelectorAll("#app [data-b]").forEach(e=>e.onclick=()=>r(+e.dataset.b)); });
+async function hellRound(rl,lv,nm,T){ const c=rl.c, G3=()=>on3()&&cur&&cur.open; const w=(cur&&cur.w)||uw(lv,T); let s;
+  if(!G3()) sheet(`<div class="small"><span class="spin"></span>กำลังเตรียมคำถาม…</div>`);
+  for(;;){ try{ s=await api("realmSet",ME.key,ME.token,c.id); break; }catch(e){ if(RL!==rl) return; el("d3f").classList.remove("on"); const k=await tap(`<h2>เปิดคำถามไม่ได้</h2><p>${esc(errMsg(e))}</p>`,["ลองอีกครั้ง","กลับหน้าหลัก (ทำต่อทีหลังได้)"]); if(RL!==rl) return; if(k) return renderHome(); } }
+  if(RL!==rl) return; const res=s.a.map(a=>a.ok), dots=()=>[0,1,2].map(i=>i<res.length?res[i]:null), bar=()=>nameBar(W(`ขุมที่ ${lv} · ${nm.n}`),"ถูก 2 ใน 3 ข้อ ผ่านขึ้นไป",dots()); bar();
+  if(!res.length&&!rl.told){ rl.told=1; if(G3()){ hide(); await D3.guide(); if(RL!==rl) return; } const g=W("พระมาลัย"); await tap(`<div class="d3w">${esc(g)}</div>${G3()?"":`<h2>${esc(W(`ขุมที่ ${lv} · ${nm.n}`))}</h2>`}<p style="margin:6px 0">${W(`${esc(nm.m)}<br>แต่ละขุมมี 3 ข้อ ตอบถูก 2 ข้อขึ้นไปจึงขึ้นขุมถัดไป ถ้าไม่ถึงต้องเริ่มขุมนี้ใหม่ด้วยคำถามชุดใหม่ พ้นนรกแล้วคะแนนบทนี้ปรับเป็น ${Math.round(rl.max*PASS_PCT)}/${rl.max}`)}</p>`,["ออกเดิน"]); if(RL!==rl) return; }
+  let end=null; for(let i=res.length;i<3;i++){ if(G3()){ hide(); await D3.walkTo(i); if(RL!==rl) return; if(!on3()) B.remove("d3on","d3walk"); } const r=await askHell(rl,s,i,w[i].name,lv,nm,res); if(!r||RL!==rl) return; res.push(r.ok); bar(); if(!r.ok&&G3()) D3.shake(); end=r.end||end; await r.next; if(RL!==rl) return; }
+  if(!end) return askRealm(); rl.f=end.fate;
+  if(end.pass){ await tap(`<div class="d3w">${esc(w[2].name)}</div><p style="margin:6px 0">${W(`ตอบถูก ${end.okN} จาก 3 ข้อ ผ่านขุมนี้แล้ว ${rl.f.done?"ขึ้นบันไดกลับสู่โลกมนุษย์ได้เลย":"ขึ้นบันไดไปขุมถัดไปได้"}`)}</p>`,["ขึ้นบันได"]); if(RL!==rl) return; return askRealm(); }
+  const k=await tap(`<div class="d3w">${esc(w[2].name)}</div><p style="margin:6px 0">${W(`ถูก ${end.okN} จาก 3 ข้อ ยังไม่พอ กลับไปเริ่มขุมนี้ใหม่ คราวนี้เปลี่ยนคำถามให้`)}</p>`,["เริ่มขุมนี้ใหม่","กลับหน้าหลัก (ทำต่อทีหลังได้)"]); if(RL!==rl) return; if(k) return renderHome();
+  if(G3()){ hide(); await fade(W(`ขุมที่ ${lv} · ${nm.n}`),"เริ่มใหม่",T); D3.back(); await unfade(200); } return hellRound(rl,lv,nm,T); }
+function askHell(rl,s,i,who,lv,nm,res){ return new Promise(done=>{ const q=s.qs[i], K=["ก","ข","ค","ง"]; let sel=-1, busy=false; const n=String(q.q).length+q.o.reduce((a,o)=>a+String(o).length,0), sec=Math.min(150,Math.max(Q_TIME,Math.round(30+n/5)));
+  sheet(`<div class="qhead"><span class="d3w">${esc(who)}</span><span>ข้อ ${i+1}/3 · ถูกแล้ว ${res.filter(x=>x).length}</span></div>${on3()&&cur&&cur.open?"":`<div class="small">${esc(W(`ขุมที่ ${lv} · ${nm.n}`))}</div>`}<div class="tmr" id="tmr"><i></i></div><div class="tmrT" id="tmrT"></div><div class="qtext">${rich(q.q)}</div><div id="hops">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${K[k]}</span><span>${rich(o)}</span></button>`).join("")}</div><div class="err" id="hErr"></div><button class="btn dark full" id="hOk" disabled>แตะเลือกคำตอบก่อน</button><div id="hRes"></div>`);
+  const bs=[...document.querySelectorAll("#hops .opt")], ok=el("hOk"); bs.forEach((b,k)=>b.onclick=()=>{ if(busy) return; sel=k; bs.forEach((x,j)=>x.classList.toggle("sel",j===k)); ok.disabled=false; ok.textContent=`ยืนยันคำตอบ ${K[k]}`; });
+  const send=async k=>{ if(busy) return; busy=true; stopTimer(); bs.forEach(b=>b.disabled=true); ok.disabled=true; ok.innerHTML='<span class="spin"></span>กำลังตรวจ…'; el("hErr").textContent=""; let r; try{ r=await api("realmPick",ME.key,ME.token,rl.c.id,s.sid,i,k); }catch(e){ if(RL!==rl) return done(null); if(/^SESSION/.test(String(e&&e.message))){ toast(errMsg(e),4000); done(null); return askRealm(); } busy=false; ok.disabled=false; ok.textContent="ส่งอีกครั้ง"; ok.onclick=()=>send(k); el("hErr").textContent="ส่งไม่สำเร็จ: "+errMsg(e); return; }
+    if(RL!==rl) return done(null); bs.forEach((b,j)=>{ b.classList.remove("sel"); if(j===r.right) b.classList.add("right"); else if(j===r.k) b.classList.add("wrong"); }); ok.remove();
+    el("hRes").innerHTML=`<div class="ex">${r.ok?'<b class="ok">✓ ถูกต้อง</b>':r.k<0?'<b class="no">หมดเวลา</b>':'<b class="no">✗ ยังไม่ถูก</b>'}${r.e?`<div style="margin-top:4px">${rich(r.e)}</div>`:""}</div><button class="btn dark full" id="hNx">${i<2?"เดินต่อ":"ฟังผล"}</button>`; const a=el("app"); a.scrollTop=a.scrollHeight; r.next=new Promise(z=>{ el("hNx").onclick=z; }); done(r); };
+  ok.onclick=()=>{ if(sel>=0) send(sel); }; startTimer(sec,()=>send(sel)); }); }
+if(window.D3) boot(); else { const t=setInterval(()=>{ if(window.D3){ clearInterval(t); boot(); } },200); setTimeout(()=>clearInterval(t),30000); }
+})();
