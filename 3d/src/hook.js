@@ -35,7 +35,7 @@ let cur=null, ready=false;   // cur = {k:'exam'|'under'|'over', id}
 const on3=()=>ready&&window.D3&&D3.ok();
 const vlab=()=>{ el("d3v").textContent=window.D3&&!D3.can()?"เครื่องนี้ไม่มี 3D":VN[window.D3?D3.view():"off"]; };
 const show=()=>{ B.add("d3on"); B.remove("d3walk"); }, hide=()=>{ B.add("d3on","d3walk"); };
-function exit3(keepBtn){ B.remove("d3on","d3walk","d3ex","d3ws","d3dr"); if(!keepBtn) B.remove("d3v"); el("d3f").classList.remove("on"); if(cur&&cur.ab) cur.ab.abort(); if(cur&&cur.off) cur.off(); if(cur&&window.D3) D3.close(); cur=null; }
+function exit3(keepBtn){ B.remove("d3on","d3walk","d3ex","d3ws","d3dr"); if(!keepBtn) B.remove("d3v"); el("d3f").classList.remove("on"); if(cur&&cur.off) cur.off(); if(cur&&window.D3) D3.close(); cur=null; }
 const nameBar=(t,s,d)=>{ el("d3n").innerHTML=`<b>${esc(t)}</b><span>${esc(s||"")}</span>${d?`<div class="dt">${d.map(x=>`<i class="${x===true?"ok":x===false?"no":""}"></i>`).join("")}</div>`:""}`; };
 async function fade(t,s,sky){ const f=el("d3f"); f.className=sky?"sky":""; f.innerHTML=`<div>${esc(t)}<small>${esc(s||"")}</small></div>`; void f.offsetWidth; f.classList.add("on"); await sleep(480); }
 const unfade=async ms=>{ await sleep(ms||0); el("d3f").classList.remove("on"); };
@@ -111,8 +111,8 @@ wsOpen=async function(id){ boot(); const w=WORKSHEETS.find(x=>x.id===id); if(!on
   me.go=async st=>{ if(!ro) lset(wsDraftKey(id),WSANS=wsCollect(w)); if(st>N&&ro&&!tail.length) return renderHome(); const t=st>N?N:Math.max(0,st-1); if(t!==me.at&&on3()){ if(document.activeElement) document.activeElement.blur(); hide(); if(t===N) await D3.end(); else await D3.jump(t); if(cur!==me) return; me.at=t; } if(!on3()) return; me.show(st); };
   el("d3nx").onclick=()=>{ const st=me.step; if(st>0&&st<=N&&!ro&&miss(st-1)) toast(`ตอนที่ ${st} ยังว่าง ${miss(st-1)} ข้อ กลับมาเขียนต่อได้`,2600); me.go(st+1); }; el("d3bk").onclick=()=>me.go(me.step-1);
   /* ลิงก์ "ข้อที่ควรปรับ" พาเดินไปตอนนั้น */
-  if(me.ab) me.ab.abort(); me.ab=new AbortController();
-  el("app").addEventListener("click",async e=>{ const a=e.target.closest&&e.target.closest('a[href^="#wsit_"]'); if(!a||cur!==me||!B.contains("d3ws")) return; e.preventDefault(); const h=a.getAttribute("href").slice(1), i=+h.split("_")[1]; await me.go(i+1); const q=el(h); if(q) q.scrollIntoView({block:"start"}); },{signal:me.ab.signal});
+  if(me.off) me.off();
+  const lk=async e=>{ const a=e.target.closest&&e.target.closest('a[href^="#wsit_"]'); if(!a||cur!==me||!B.contains("d3ws")) return; e.preventDefault(); const h=a.getAttribute("href").slice(1), i=+h.split("_")[1]; await me.go(i+1); const q=el(h); if(q) q.scrollIntoView({block:"start"}); }; el("app").addEventListener("click",lk); me.off=()=>el("app").removeEventListener("click",lk);
   if(same) me.show(0); else { nameBar(`ใบงานที่ ${w.no}`,w.title); B.add("d3on","d3walk"); await D3.intro(); if(cur!==me) return; await me.go(0); } };
 /* ---------- แต่งตัว: เห็นตัวละคร 3D หน้าตรงระหว่างเลือก ---------- */
 openDress=async function(first){ boot(); exit3(true); o_dress(first); if(!on3()) return; B.add("d3v"); const me=cur={k:"dress"}; const d=()=>({g:draft.g||"m",skin:draft.skin,glasses:draft.glasses,face:draft.face}); await D3.player(d()).catch(()=>{}); me.open=await D3.dress(); if(cur!==me||!me.open) return; nameBar("แต่งตัวละคร","แตะเลือกแล้วดูตัวจริงได้เลย"); B.add("d3on","d3dr"); const f=()=>setTimeout(()=>{ if(cur===me) D3.player(d()); },0); el("app").addEventListener("click",f); me.off=()=>el("app").removeEventListener("click",f); };
