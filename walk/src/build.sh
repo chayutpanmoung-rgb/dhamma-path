@@ -1,0 +1,1 @@
+set -e; cd /home/claude/walk3d; mkdir -p out; npx esbuild main.js --bundle --minify --format=iife --target=es2019 --outfile=out/app.js --log-level=warning; cp page.html out/index.html; ls -la out | tail -2
