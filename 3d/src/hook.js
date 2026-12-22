@@ -30,14 +30,14 @@ const B=document.body.classList, VN={hi:"ภาพ: สวย",low:"ภาพ: �
 if(typeof IS_TEST!=='undefined'&&IS_TEST) B.add('d3tb');
 let cur=null, ready=false;   // cur = {k:'exam'|'under'|'over', id}
 const on3=()=>ready&&window.D3&&D3.ok();
-const vlab=()=>{ el("d3v").textContent=VN[window.D3?D3.view():"off"]; };
+const vlab=()=>{ el("d3v").textContent=window.D3&&!D3.can()?"เครื่องนี้ไม่มี 3D":VN[window.D3?D3.view():"off"]; };
 const show=()=>{ B.add("d3on"); B.remove("d3walk"); }, hide=()=>{ B.add("d3on","d3walk"); };
 function exit3(keepBtn){ B.remove("d3on","d3walk","d3ex"); if(!keepBtn) B.remove("d3v"); el("d3f").classList.remove("on"); if(cur&&window.D3) D3.close(); cur=null; }
 const nameBar=(t,s,d)=>{ el("d3n").innerHTML=`<b>${esc(t)}</b><span>${esc(s||"")}</span>${d?`<div class="dt">${d.map(x=>`<i class="${x===true?"ok":x===false?"no":""}"></i>`).join("")}</div>`:""}`; };
 async function fade(t,s,sky){ const f=el("d3f"); f.className=sky?"sky":""; f.innerHTML=`<div>${esc(t)}<small>${esc(s||"")}</small></div>`; void f.offsetWidth; f.classList.add("on"); await sleep(480); }
 const unfade=async ms=>{ await sleep(ms||0); el("d3f").classList.remove("on"); };
 function boot(){ if(ready||!window.D3) return; ready=D3.init({canvas:el("d3c"),base:BASE,onview:(v,m)=>{ /* ฉากเปิดไม่ได้: กลับหน้าเดิมทันที */ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); vlab(); scrollTo(0,0); if(m) toast(m+" ใช้หน้าถาม-ตอบแทน",4500); },onwalk:w=>{ if(cur) w?hide():0; }})||true; vlab();
-  el("d3v").onclick=()=>{ const o={hi:"low",low:"off",off:"hi"}, v=o[D3.view()]; D3.setView(v); vlab(); if(v==="off"){ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); } else if(cur&&cur.open) B.add("d3on"); else toast("ฉากจะขึ้นตั้งแต่ข้อถัดไป"); };
+  el("d3v").onclick=()=>{ if(!D3.can()) return toast("เบราว์เซอร์นี้เปิดภาพ 3D ไม่ได้ สอบแบบถาม-ตอบได้ตามปกติ หรือลองเปิดด้วย Chrome / Safari",5000); const o={hi:"low",low:"off",off:"hi"}, v=o[D3.view()]; D3.setView(v); vlab(); if(v==="off"){ B.remove("d3on","d3walk"); el("d3f").classList.remove("on"); } else if(cur&&cur.open) B.add("d3on"); else toast("ฉากจะขึ้นตั้งแต่ข้อถัดไป"); };
   const sz=()=>D3.sheet(B.contains("d3on")&&!B.contains("d3walk")&&!(innerWidth>=900&&innerWidth>innerHeight)?el("app").offsetHeight:0,B.contains("d3tb")?96:66); new ResizeObserver(sz).observe(el("app")); new MutationObserver(sz).observe(document.body,{attributes:true,attributeFilter:["class"]});
   if(window.visualViewport){ const v=visualViewport, f=()=>{ const k=Math.max(0,innerHeight-v.height-v.offsetTop), m=document.querySelector("main"); if(!B.contains("d3on")||k<80){ m.style.bottom=""; el("app").style.maxHeight=""; return; } m.style.bottom=k+"px"; el("app").style.maxHeight=v.height*.94+"px"; }; v.addEventListener("resize",f); v.addEventListener("scroll",f); } }
 const look=()=>({g:P.g||"m",skin:P.skin||null,glasses:!!P.glasses});
