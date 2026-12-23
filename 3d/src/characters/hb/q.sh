@@ -1,0 +1,1 @@
+cd /home/claude/real/hb; for k in $1; do flock /tmp/boss.lock timeout 580 python3 lord.py lord$k q > /tmp/hb/q$k.txt 2>&1; grep -E "Error|^  File \"<|castb\"|QUICKOK|LORD|ไม่พบ" /tmp/hb/q$k.txt | tail -6| cut -c1-400; done

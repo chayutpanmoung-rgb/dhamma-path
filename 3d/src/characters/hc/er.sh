@@ -1,0 +1,1 @@
+cd /home/claude/real/hc; flock /tmp/boss.lock timeout 580 python3 erawan.py > /tmp/hc/lc.txt 2>&1; grep -E "Error|line [0-9]|^tri|^bake|^done" /tmp/hc/lc.txt; (cd gt; flock /tmp/boss.lock timeout 300 node er.mjs erawan)
