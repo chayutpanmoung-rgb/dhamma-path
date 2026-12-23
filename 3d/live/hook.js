@@ -73,6 +73,14 @@ const openShot=async()=>{ if(!on3()) return; setTimeout(()=>{ if(on3()) lvUp(); 
 function who3(ch,si){ const n=((STAGE_NPC[ch]||[])[si]||{}).npc||{}; if(n.monk) return {k:/ธุดงค์|รักษาคัมภีร์/.test(n.name)?"monk":"smonk",name:n.name}; if(n.long){ const o={cloth:[n.cloth||"#c0504d",.55,3]}; if(/^#[9a-f]/i.test(n.hair||"")&&n.hair.length===4) o.hair=["#dcd8d2",.94,42]; if(/ศีล/.test(n.name)) o.cloth=["#ffffff",.9,3.6]; return {k:"woman",name:n.name,wai:1,o}; } if(n.beard) return {k:"elder",name:n.name,wai:1}; return {k:"noble",name:n.name,wai:1,o:{cloth:[n.cloth||"#7b4fa0",.6,3]}}; }
 
 /* ---------- สอบ ---------- */
+/* ---------- ภาพนิ่งของตัว 3D แทนตัวการ์ตูนแบน (หน้าหลัก ตัวฉัน เลื่อนขั้น แต่งตัว) ภาพโหลดไม่ได้ใช้ตัวเดิม ---------- */
+const PFS={}, pfp=(g,o,alt,cls)=>{ const s=Math.max(0,TONES.indexOf(o.skin||TONES[1])), k=`${g}${s}${Math.min(5,Math.max(0,+o.face||0))}${o.glasses?1:0}`; PFS[k+cls]=alt; return `<span class="pf ${cls||""}"><img src="${BASE}me/${k}.webp" alt="" width="320" height="420" onerror="pfBad(this,'${k+cls}')"></span>`; };
+window.pfBad=(e,k)=>{ const s=e.parentNode; if(s) s.outerHTML=PFS[k]||""; };
+css.textContent+=`.pf{display:block;position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#fdf3dc,#f3dcb0);aspect-ratio:320/400}.pf img{display:block;width:100%;height:auto;position:relative}.pf.lit:before{content:"";position:absolute;left:50%;top:27%;width:118%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--au),transparent)}.pf.hd{aspect-ratio:1;border-radius:50%;width:54px;margin:0 auto 3px}.pf.hd img{width:350%;max-width:none;position:absolute;left:-131%;top:-62%}.pc .pf{width:100%;max-width:66px;margin:0 auto 4px}.pcg .pc{min-width:0}body.d3dr #app .pcg .pc .pf{width:58px}`;
+const o_me=meSvg; meSvg=function(){ const r=o_me(), e=enl(PL.xp||0), a=[null,"#ffedb0","#ffdf90","#ffd074","#ffc152","#ffb52e"][e.i]; r.svg=pfp(PL.g||"m",{skin:PL.skin,face:PL.face,glasses:PL.glasses},r.svg,a?"lit":""); if(a) r.svg=r.svg.replace('class="pf lit"',`class="pf lit" style="--au:${a}"`); return r; };
+const drf=o=>o&&"face" in o&&!("stage" in o)&&!("elder" in o)&&!("aura" in o);
+const o_mk=monk, o_tv=traveler, o_fh=faceHead; monk=function(g,o){ const s=o_mk.apply(this,arguments); return drf(o)?pfp(g,o,s,""):s; }; traveler=function(g,o){ const s=o_tv.apply(this,arguments); return drf(o)?pfp(g,o,s,""):s; };
+faceHead=function(i,gl,sk){ return pfp((draft&&draft.g)||"m",{skin:sk,face:i,glasses:gl},o_fh.apply(this,arguments),"hd"); };
 const o_next=nextItem, o_finish=finishExam, o_home=renderHome, o_login=renderLogin, o_ask=askRealm, o_done=realmDone, o_send=sendRealm;
 /* คนหนึ่งถาม 5 ข้อแล้วค่อยเดิน (ครูเลือก 23 ธ.ค.) · ข้อเขียนท้ายสุดรวมไว้ที่คนสุดท้าย · ลำดับข้อและการส่งคำตอบไม่เปลี่ยน */
 const PER=5;

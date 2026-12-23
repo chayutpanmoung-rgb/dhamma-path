@@ -12,5 +12,5 @@ v=hashlib.md5(open('/home/claude/d3/out/d3.js','rb').read()+open('/home/claude/d
 i=s.rindex('</body>'); s=s[:i]+f'<script src="d3.js?v={v}" defer></script>\n<script src="hook.js?v={v}"></script>\n'+s[i:]
 open(O+'index.html','w',encoding='utf-8').write(s)
 for f in('out/d3.js','hook.js'): shutil.copy('/home/claude/d3/'+f,O)
-for d in('tex','char'): shutil.copytree('/home/claude/d3/out/'+d,O+d,dirs_exist_ok=True)
+for d in('tex','char','me'): shutil.copytree('/home/claude/d3/out/'+d,O+d,dirs_exist_ok=True)
 print('ok',v,len(s))
