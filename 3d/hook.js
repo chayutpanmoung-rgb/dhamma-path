@@ -2,7 +2,7 @@
    สอบ: เดินถึงผู้ถาม → หน้าสอบเดิมวาดคำถามในแผ่นด้านล่าง · นรก: เลือกตอบ 3 ข้อ ถูก 2 (ตรวจที่เซิร์ฟเวอร์) · สวรรค์: ข้อเขียนเหมือนเดิม
    เปิดฉากไม่ได้ เครื่องช้า หรือกดปิดฉาก = กลับไปหน้าถาม-ตอบเดิม ข้อสอบเดินต่อ */
 (function(){
-const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,"");
+const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,"").replace(/live\/$/,"");
 const css=document.createElement("style"); css.textContent=`
 body.d3tb.d3on>#d3c+div{position:fixed!important;left:0;right:0;opacity:.96}#d3c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;background:#dfe9ee}
 #d3v{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:12;display:none;font:inherit;font-size:.85rem;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,250,240,.92);color:var(--teak);box-shadow:0 1px 6px rgba(0,0,0,.18)}
@@ -83,9 +83,13 @@ async function heavenStep(rl,lv,nm){ if(on3()&&cur&&cur.open){ nameBar(W(`ชั
   o_ask(); if(B.contains("d3on")){ const c=document.querySelector("#app .card:not(.realm-sky)"); if(c) c.insertAdjacentHTML("afterbegin",`<div class="d3w sky">${esc(cur.w[0].name)}</div><div class="small">ตอบถูกได้โบนัส +${HEAVEN_STEP} · ตอบได้ชั้นละครั้งเดียว</div>`); } el("app").scrollTop=0; }
 const sheet=h=>{ el("app").innerHTML=`<div class="card">${h}</div>`; el("app").scrollTop=0; if(on3()&&cur&&cur.open) show(); else scrollTo(0,0); };
 const tap=(h,b)=>new Promise(r=>{ sheet(h+b.map((x,i)=>`<button class="btn ${i?"ghost":"dark"} full" data-b="${i}">${esc(x)}</button>`).join("")); document.querySelectorAll("#app [data-b]").forEach(e=>e.onclick=()=>r(+e.dataset.b)); });
-async function hellRound(rl,lv,nm,T){ const c=rl.c, G3=()=>on3()&&cur&&cur.open; const w=(cur&&cur.w)||uw(lv,T); let s;
+/* หลังบ้านรุ่นที่ยังไม่มีชุดเลือกตอบ (ต่ำกว่า v41): ใช้ข้อเขียนแบบเดิม ขุมละ 1 ข้อ */
+let noMC=false;
+async function hellWrite(rl,lv,nm,w){ if(on3()&&cur&&cur.open){ nameBar(W(`ขุมที่ ${lv} · ${nm.n}`),"ตอบผ่าน 1 ข้อ ขึ้นขุมถัดไป"); hide(); await D3.walkTo(2); if(RL!==rl) return; on3()?show():B.remove("d3on","d3walk"); }
+  o_ask(); if(B.contains("d3on")){ const c=document.querySelector("#app .card:not(.realm-hell)"); if(c) c.insertAdjacentHTML("afterbegin",`<div class="d3w">${esc(w[2].name)}</div>`); } el("app").scrollTop=0; }
+async function hellRound(rl,lv,nm,T){ const c=rl.c, G3=()=>on3()&&cur&&cur.open; const w=(cur&&cur.w)||uw(lv,T); let s; if(noMC) return hellWrite(rl,lv,nm,w);
   if(!G3()) sheet(`<div class="small"><span class="spin"></span>กำลังเตรียมคำถาม…</div>`);
-  for(;;){ try{ s=await api("realmSet",ME.key,ME.token,c.id); break; }catch(e){ if(RL!==rl) return; el("d3f").classList.remove("on"); const k=await tap(`<h2>เปิดคำถามไม่ได้</h2><p>${esc(errMsg(e))}</p>`,["ลองอีกครั้ง","กลับหน้าหลัก (ทำต่อทีหลังได้)"]); if(RL!==rl) return; if(k) return renderHome(); } }
+  for(;;){ try{ s=await api("realmSet",ME.key,ME.token,c.id); break; }catch(e){ if(RL!==rl) return; el("d3f").classList.remove("on"); if(/ไม่มีคำสั่งนี้/.test(String(e&&e.message))){ noMC=true; return hellWrite(rl,lv,nm,w); } const k=await tap(`<h2>เปิดคำถามไม่ได้</h2><p>${esc(errMsg(e))}</p>`,["ลองอีกครั้ง","กลับหน้าหลัก (ทำต่อทีหลังได้)"]); if(RL!==rl) return; if(k) return renderHome(); } }
   if(RL!==rl) return; const res=s.a.map(a=>a.ok), dots=()=>[0,1,2].map(i=>i<res.length?res[i]:null), bar=()=>nameBar(W(`ขุมที่ ${lv} · ${nm.n}`),"ถูก 2 ใน 3 ข้อ ผ่านขึ้นไป",dots()); bar();
   if(!res.length&&!rl.told){ rl.told=1; if(G3()){ hide(); await D3.guide(); if(RL!==rl) return; } const g=W("พระมาลัย"); await tap(`<div class="d3w">${esc(g)}</div>${G3()?"":`<h2>${esc(W(`ขุมที่ ${lv} · ${nm.n}`))}</h2>`}<p style="margin:6px 0">${W(`${esc(nm.m)}<br>แต่ละขุมมี 3 ข้อ ตอบถูก 2 ข้อขึ้นไปจึงขึ้นขุมถัดไป ถ้าไม่ถึงต้องเริ่มขุมนี้ใหม่ด้วยคำถามชุดใหม่ พ้นนรกแล้วคะแนนบทนี้ปรับเป็น ${Math.round(rl.max*PASS_PCT)}/${rl.max}`)}</p>`,["ออกเดิน"]); if(RL!==rl) return; }
   let end=null; for(let i=res.length;i<3;i++){ if(G3()){ hide(); await D3.walkTo(i); if(RL!==rl) return; if(!on3()) B.remove("d3on","d3walk"); } const r=await askHell(rl,s,i,w[i].name,lv,nm,res); if(!r||RL!==rl) return; res.push(r.ok); bar(); if(!r.ok&&G3()) D3.shake(); end=r.end||end; await r.next; if(RL!==rl) return; }

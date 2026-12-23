@@ -7,7 +7,7 @@ if '--live' not in sys.argv:
     rep('const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST : API_REAL;','const API_DEFAULT = API_TEST;   // หน้าทดสอบ 3D: ใช้ชีตทดลองเสมอ')
     s=s.replace('<title>','<meta name="robots" content="noindex"><title>ทดสอบ 3D · ',1)
     s=re.sub(r'const APP_VER = "([^"]+)"',lambda m:'const APP_VER = "'+m[1]+'-3d'+(sys.argv[1] if len(sys.argv)>1 else '1')+'"',s,1)
-rep('สั่งให้ตอบคำถามให้ผ่านขุมละ 1 ข้อ ไต่ขึ้นมา','ให้ตอบคำถามแบบเลือกตอบขุมละ 3 ข้อ ถูก 2 ข้อขึ้นไปจึงผ่าน ไต่ขึ้นมา')
+s=re.sub(r'<script src="3d/(?:live/)?(?:d3|hook)\.js[^\n]*</script>\n','',s)   # หน้าจริงใส่ 3D ไว้แล้ว ใช้ของในโฟลเดอร์นี้แทน
 v=hashlib.md5(open('/home/claude/d3/out/d3.js','rb').read()+open('/home/claude/d3/hook.js','rb').read()).hexdigest()[:8]
 i=s.rindex('</body>'); s=s[:i]+f'<script src="d3.js?v={v}" defer></script>\n<script src="hook.js?v={v}"></script>\n'+s[i:]
 open(O+'index.html','w',encoding='utf-8').write(s)
