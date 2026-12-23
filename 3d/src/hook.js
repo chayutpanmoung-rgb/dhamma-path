@@ -103,6 +103,10 @@ const GT=["#c8402c","#4f9a6a","#c9b090","#8a78b8","#d8607f","#4f8fb8","#e0ae40",
 const YKC=["#d42a1e","#2a2f9a","#8f9298","#7a34b8","#1c8a4a","#f0801c","#8a1a16","#4a4442"];   // สียักษ์ลูกน้องตามบอสของขุม
 const BSZ=[1.2,1.2,1.24,1.2,1.24,1.22,1.26,1.36];
 const uw=(lv,T)=>T?[{k:"noble",name:"ผู้ดูแลทางช่วงแรก"},{k:"woman",name:"ผู้ดูแลทางช่วงกลาง"},{k:"elder",name:VALLEY_GUARD,o:{spear:"staff",size:1.06}}]:[0,1,2].map(i=>{ const g={k:"guard",name:i<2?"ยมทูตประจำขุม":HELL_GUARD[lv-1],o:{spear:1,size:i<2?1:1.24,skin:[GT[(lv-1+(i<2?i+1:0))%8],i<2?.55:.62,2.4]}}; return i<2?{k:"yak",name:g.name,o:{size:i?1.06:1.02,skin:[YKC[lv-1],lv===8?.85:.96,lv===8?4.5:2.3]},alt:g}:{k:"boss"+lv,name:g.name,o:{size:BSZ[lv-1]},alt:g}; });
+/* เทพผู้ปกครองประจำชั้นสวรรค์ ถ้าไฟล์โหลดไม่ได้ใช้เทวดาตัวเดิม */
+const OCL=["#c9502c","#2f9a6a","#8a5ac0","#2f7fb8","#d0508a","#d8902c"], OSZ=[1.2,1.14,1.12,1.12,1.12,1.18], ocl=(lv,k)=>[OCL[lv-1],k,3];
+const ow=lv=>[{k:"lord"+lv,name:HEAVEN_GUARD[lv-1],o:{size:OSZ[lv-1]},alt:{k:"deva",name:HEAVEN_GUARD[lv-1],wai:1,o:{halo:"#fff0b0",cloth:ocl(lv,.55)}}}];
+const osd=lv=>{ const a=[{k:"devi",wai:1,fly:2,o:{halo:"#fff0b0",cloth:ocl(lv,.5)}},{k:"deva",wai:1,fly:2,o:{cloth:ocl(lv,.55)}}]; return lv===6?[...a,{k:"devi",fly:1,o:{size:.86,cloth:ocl(5,.4)}},{k:"devi",fly:1,o:{size:.86,cloth:ocl(1,.4)}}]:a; };
 const lvName=(H,lv)=>{ const L=(H?HL():HV())[lv-1]||{}; return {n:L.n||"",m:L.m||""}; };
 askRealm=async function(){ boot(); const rl=RL; if(!rl) return; B.add("d3v"); const H=rl.f.type==="hell";
   /* ผ่านด่านก่อนหน้าแล้ว: เดินขึ้นบันไดก่อนเปลี่ยนฉาก */
@@ -110,7 +114,7 @@ askRealm=async function(){ boot(); const rl=RL; if(!rl) return; B.add("d3v"); co
   if(rl.f.done){ if(cur&&cur.open&&on3()) await fade(H?(TRAVq()?"ออกจากหุบเขาได้แล้ว":"พ้นจากนรก กลับสู่โลกมนุษย์"):W("ครบสวรรค์ทั้ง 6 ชั้น"),"",!H||TRAVq()); if(RL!==rl) return; await sleep(cur&&cur.open?700:0); return realmDone(); }
   const lv=rl.f.at, nm=lvName(H,lv), T=TRAVq();
   if(on3()&&!(cur&&cur.open&&cur.rl===rl&&cur.lv===lv)){ await loadOn(W(H?`ขุมที่ ${lv} · ${nm.n}`:`ชั้นที่ ${lv} · ${nm.n}`),nm.m,!H||T); if(RL!==rl) return; cur={k:H?"under":"over",rl,lv}; await D3.player(look()).catch(()=>{});
-    const ok=H?await D3.under(lv,T,cur.w=uw(lv,T),T?{k:"elder",o:{spear:"staff",cloth:["#e8dcc8",.5,2.6]}}:{k:"smonk",fly:1,act:"wai"}):await D3.over(lv,T,cur.w=T?[{k:"elder",name:PEAK_GUARD,wai:1,o:{cloth:["#f4f1ea",.4,3]}}]:[{k:"deva",name:HEAVEN_GUARD[lv-1],wai:1,o:{halo:"#fff0b0",cloth:[["#2f8a6a","#c9a227","#8a5ac0","#2f7fb8","#d0508a","#d8902c"][lv-1],.55,3]}}],T?[{k:"woman",wai:1},{k:"noble",wai:1}]:[{k:"devi",wai:1,fly:2,o:{halo:"#fff0b0"}},{k:"deva",wai:1,fly:2}]);
+    const ok=H?await D3.under(lv,T,cur.w=uw(lv,T),T?{k:"elder",o:{spear:"staff",cloth:["#e8dcc8",.5,2.6]}}:{k:"smonk",fly:1,act:"wai"}):await D3.over(lv,T,cur.w=T?[{k:"elder",name:PEAK_GUARD,wai:1,o:{cloth:["#f4f1ea",.4,3]}}]:ow(lv),T?[{k:"woman",wai:1},{k:"noble",wai:1}]:osd(lv));
     if(RL!==rl) return; if(cur) cur.open=ok; await loadOff(ok,ok?120:0); if(RL!==rl) return; }
   return H?hellRound(rl,lv,nm,T):heavenStep(rl,lv,nm); };
 async function heavenStep(rl,lv,nm){ if(on3()&&cur&&cur.open){ nameBar(W(`ชั้นที่ ${lv} · ${nm.n}`),`โบนัสสะสม +${fmt(rl.f.bonus)}`,HEAVENS.map((_,i)=>i<lv-1?true:null)); hide(); await D3.walkTo(0); if(RL!==rl) return; on3()?show():B.remove("d3on","d3walk"); }
