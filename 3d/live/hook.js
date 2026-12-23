@@ -100,8 +100,9 @@ realmDone=function(){ exit3(); return o_done(); };
 /* ---------- นรก (หุบเขา) และสวรรค์ (ยอดเขา) ---------- */
 const GT=["#c8402c","#4f9a6a","#c9b090","#8a78b8","#d8607f","#4f8fb8","#e0ae40","#7a6a78"];
 /* ด่านสุดท้ายของแต่ละขุมเป็นบอสประจำขุม ถ้าไฟล์โหลดไม่ได้ใช้ยมทูตตัวเดิม */
+const YKC=["#d42a1e","#2a2f9a","#8f9298","#7a34b8","#1c8a4a","#f0801c","#8a1a16","#4a4442"];   // สียักษ์ลูกน้องตามบอสของขุม
 const BSZ=[1.2,1.2,1.24,1.2,1.24,1.22,1.26,1.36];
-const uw=(lv,T)=>T?[{k:"noble",name:"ผู้ดูแลทางช่วงแรก"},{k:"woman",name:"ผู้ดูแลทางช่วงกลาง"},{k:"elder",name:VALLEY_GUARD,o:{spear:"staff",size:1.06}}]:[0,1,2].map(i=>{ const g={k:"guard",name:i<2?"ยมทูตประจำขุม":HELL_GUARD[lv-1],o:{spear:1,size:i<2?1:1.24,skin:[GT[(lv-1+(i<2?i+1:0))%8],i<2?.55:.62,2.4]}}; return i<2?g:{k:"boss"+lv,name:g.name,o:{size:BSZ[lv-1]},alt:g}; });
+const uw=(lv,T)=>T?[{k:"noble",name:"ผู้ดูแลทางช่วงแรก"},{k:"woman",name:"ผู้ดูแลทางช่วงกลาง"},{k:"elder",name:VALLEY_GUARD,o:{spear:"staff",size:1.06}}]:[0,1,2].map(i=>{ const g={k:"guard",name:i<2?"ยมทูตประจำขุม":HELL_GUARD[lv-1],o:{spear:1,size:i<2?1:1.24,skin:[GT[(lv-1+(i<2?i+1:0))%8],i<2?.55:.62,2.4]}}; return i<2?{k:"yak",name:g.name,o:{size:i?1.06:1.02,skin:[YKC[lv-1],lv===8?.85:.96,lv===8?4.5:2.3]},alt:g}:{k:"boss"+lv,name:g.name,o:{size:BSZ[lv-1]},alt:g}; });
 const lvName=(H,lv)=>{ const L=(H?HL():HV())[lv-1]||{}; return {n:L.n||"",m:L.m||""}; };
 askRealm=async function(){ boot(); const rl=RL; if(!rl) return; B.add("d3v"); const H=rl.f.type==="hell";
   /* ผ่านด่านก่อนหน้าแล้ว: เดินขึ้นบันไดก่อนเปลี่ยนฉาก */
