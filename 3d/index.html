@@ -351,7 +351,7 @@ const API_DEFAULT = API_TEST;   // หน้าทดสอบ 3D: ใช้ช�
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-15c-3d11";
+const APP_VER = "2569-12-23a-3d12";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -798,7 +798,13 @@ const WSDECO={
  w14:[{n:"ลานพระสาวก",bg:"temple",items:["angu","kisa","kapila","garland"]},{n:"ถ้ำต้นคดปลายตรง",bg:"night",items:["angu","patacara",null]},{n:"เมืองในยุคของเรา",bg:"market",items:["jivaka","ananda","mallika"]},{n:"กระจกส่องใจ",bg:"temple"}],
  w15:[{n:"หอเกียรติยศ",bg:"temple",items:["chah","narai","ambed","umong"]},{n:"สตูดิโอเผยแผ่",bg:"fair",items:["mokkh","umong",null]},{n:"ชุมชนอุตรดิตถ์",bg:"village",pic:"kt_student"},{n:"ลานความเสมอภาค",bg:"village",pic:"ambed"}]
 };
+/* รูปประจำข้อ: ใบ 18 ตอนที่ 1 ต้องดูภาพถึงจะตอบได้ (คืนจากเกมเดิม 23 ธ.ค. 2569) */
+const WSQPIC={w18:{0:["w_khanda","w_baptism","w_brahmin","w_quranold"]}};
 const WSPH={
+ w_khanda:{f:"A_symbol_in_sikh_religion_Khanda.jpg",cap:"ภาพ ก",by:"Buntytoronto",lic:"CC0"},
+ w_baptism:{f:"Baptism_in_a_Catholic_Church_DSC02749.JPG",cap:"ภาพ ข",by:"NancyHeise",lic:"Public domain"},
+ w_brahmin:{f:"Thai_Royal_Ploughing_Ceremony_2009_-_Phraya_Raek_Na_&_Brahmins.jpg",cap:"ภาพ ค",by:"Xiengyod",lic:"CC BY-SA 3.0"},
+ w_quranold:{f:"1190_Quran_from_Uppsala_University_Library_76_r.jpg",cap:"ภาพ ง",by:"Uppsala University Library",lic:"Public domain"},
  trip:{f:"Mahajula_Tripiṭaka.jpg",cap:"พระไตรปิฎกฉบับมหาจุฬาฯ",by:"Tevaprapas",lic:"CC BY 3.0"},
  council1:{f:"Nava_Jetavana_Temple_-_Shravasti_-_013_First_Council_at_Rajagaha_(9241729223).jpg",cap:"ภาพการสังคายนาครั้งที่ 1 วัดนวเชตวัน อินเดีย",by:"Photo Dharma from Penang",lic:"CC BY 2.0"},
  palm:{f:"Thai_Buddhist_Manuscript_inscribed_on_plam-leaves_with_a_me_Wellcome_L0031386.jpg",cap:"คัมภีร์ใบลานพร้อมเหล็กจาร",by:"Wellcome Collection",lic:"CC BY 4.0"},
@@ -901,7 +907,7 @@ async function wsOpen(id){
   w.sec.forEach((s,i)=>{ const deco=(WSDECO[w.id]||[])[i]||{};
     h+=`<div class="card"><h2>${esc(s.t)} <span class="tag">${s.pts} คะแนน${d.at?` · ได้ ${sc.det[i]}`:""}</span></h2>${deco.n?`<div class="small">📍 ${esc(deco.n)}</div>`:""}
       ${deco.pic?wsPhoto(deco.pic):""}${s.note?`<p class="small">${esc(s.note)}</p>`:""}${s.box?`<div class="ex wsbox">${s.box}</div>`:""}${s.ref?`<details class="ex" style="margin-top:8px"><summary>ตัวช่วยจำ</summary>${s.ref}</details>`:""}
-      ${s.items.map((it,j)=>`<div class="wsit" id="wsit_${i}_${j}"><div class="qtext" style="font-size:1rem">${esc(it.q)}</div>${it.f.map(f=>wsField(i,j,f,WSANS[i+"_"+j],ro)).join("")}</div>`).join("")}</div>`; });
+      ${s.items.map((it,j)=>`<div class="wsit" id="wsit_${i}_${j}"><div class="qtext" style="font-size:1rem">${esc(it.q)}</div>${wsPhoto(((WSQPIC[w.id]||{})[i]||[])[j])}${it.f.map(f=>wsField(i,j,f,WSANS[i+"_"+j],ro)).join("")}</div>`).join("")}</div>`; });
   if(w.track){ const t=d.track||[]; h+=`<div class="card"><h2>ติดตามผล 7 วัน <span class="tag">ไม่นับคะแนน</span></h2><p class="small">ทำตามแผนแล้วกลับมาติ๊กวันที่ทำได้ (ส่งใบงานก่อนจึงติ๊กได้) ครูจะเห็นว่าทำได้กี่วัน</p><div class="track">${[0,1,2,3,4,5,6].map(k=>`<label><input type="checkbox" ${t[k]?"checked":""} ${d.at?"":"disabled"} onchange="wsTrack(${k},this.checked)"> วันที่ ${k+1}</label>`).join("")}</div></div>`; }
   h+=ro?"":`<div class="card"><button class="btn dark full" id="wsSend" onclick="wsSubmit()">${d.status===WS_BOUNCE||d.status===WS_TFIX?"ส่งใหม่":d.at?"ส่งแก้ (ได้อีก 1 ครั้ง)":"ส่งใบงาน"}</button><div class="small" id="wsMsg" style="margin-top:6px"></div></div>`;
   h+=`<button class="btn ghost" onclick="renderHome()">กลับหน้าหลัก</button>`;
@@ -1348,7 +1354,7 @@ if(new URLSearchParams(location.search).has("teacher")) setTimeout(teacherLogin,
 if(ME){ QQ=lget(qKey(),[]); if(QQ.length) qRun(); }
 ME?renderHome():renderLogin();
 </script>
-<script src="d3.js?v=e1f933c0" defer></script>
-<script src="hook.js?v=e1f933c0"></script>
+<script src="d3.js?v=8f487450" defer></script>
+<script src="hook.js?v=8f487450"></script>
 </body>
 </html>

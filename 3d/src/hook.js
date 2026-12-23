@@ -133,7 +133,7 @@ const NS={w16:["วัดประจำชุมชน","เจ้าอาว�
  w21:["ลานสมานฉันท์","หัวหน้าห้องรุ่นพี่","#8a4a6a","เพื่อนต่างศาสนาอยู่ใกล้ตัวเรากว่าที่คิด ลองดูว่าสิ่งที่เราพูดหรือโพสต์ทำให้ใครลำบากใจไหม แล้วคิดกิจกรรมให้ได้รู้จักกันมากขึ้น",["หน้าคุรุดวารา","กำแพงโพสต์","ซุ้มรู้จักเพื่อน","กระจกมองตน"]]};
 for(const k in NS){ const [place,npc,bg,say,n]=NS[k]; if(!WSSTAGE[k]) WSSTAGE[k]={place,npc,bg,say}; if(!WSDECO[k]) WSDECO[k]=n.map((x,i)=>{ const p=NP[k][i]; return Array.isArray(p)?{n:x,qpic:p}:p?{n:x,pic:p}:{n:x}; }); }
 /* รูปประจำข้อ (ใบ 18 ตอนที่ 1 ต้องดูภาพถึงจะตอบได้) */
-const o_ws1=async id=>{ await o_ws(id); let n=0; (WSDECO[id]||[]).forEach((d,i)=>(d.qpic||[]).forEach((k,j)=>{ const q=document.querySelector(`#wsit_${i}_${j} .qtext`); if(q){ q.insertAdjacentHTML("afterend",wsPhoto(k)); n++; } })); if(n) wsImgFill(); };
+const o_ws1=async id=>{ await o_ws(id); let n=0; (WSDECO[id]||[]).forEach((d,i)=>(d.qpic||[]).forEach((k,j)=>{ const q=document.querySelector(`#wsit_${i}_${j} .qtext`); if(q&&!q.parentNode.querySelector(".wsfig")){ q.insertAdjacentHTML("afterend",wsPhoto(k)); n++; } })); if(n) wsImgFill(); };
 const stg0=id=>(WSSTAGE[id]||{}).place||"จุดส่งงาน";
 wsOpen=async function(id){ boot(); const w=WORKSHEETS.find(x=>x.id===id); if(!on3()||!D3.hasWs(id)){ exit3(); await o_ws1(id); if(window.D3&&D3.hasWs(id)) B.add("d3v"); return; }
   const same=cur&&cur.k==="ws"&&cur.id===id&&cur.open, N=w.sec.length, endN=D3.wsEnd(id)||stg0(id), stg=WSSTAGE[id]||{npc:"พระอาจารย์",place:""}, dc=WSDECO[id]||[]; B.add("d3v"); 
