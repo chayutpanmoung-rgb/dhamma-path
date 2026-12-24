@@ -124,6 +124,8 @@ a{color:var(--red)}
 .guard{display:flex;gap:10px;align-items:flex-end;margin-top:8px}
 .guard canvas{width:120px;height:150px;flex:none}
 .realm-hell .say{background:rgba(255,255,255,.1);border-color:rgba(255,220,200,.3);color:#ffe9dc}.realm-hell .say b{color:#ffd27a}
+.tst{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;margin:0 0 6px}.tst .tq{background:none;border:0;padding:0;margin:0;font-size:.88rem;line-height:1.4}.tst .tbarw{flex:1 1 90px;display:flex;gap:0;flex-wrap:nowrap;height:12px;border-radius:6px;overflow:hidden;background:#eadfc6}.tst .tbarw i{display:block;height:100%}.tst b{min-width:2.4em;text-align:right}
+.prb{display:flex;gap:4px;margin:8px 0 10px}.prb button{flex:1;min-width:0;height:30px;border:1px solid #d9c49a;border-radius:8px;background:#fff;color:#7a5a32;font:inherit;font-size:.82rem;padding:0;cursor:pointer}.prb .ok{background:#f0dfb4;border-color:#d8b765}.prb .on{background:#6b3d1e;border-color:#6b3d1e;color:#fff}
 </style>
 </head>
 <body>
@@ -352,7 +354,7 @@ const API_DEFAULT = new URLSearchParams(location.search).has("test") ? API_TEST 
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-24f";
+const APP_VER = "2569-12-24g";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -491,13 +493,13 @@ async function renderHome(reload){
   const g=STATUS.gates||{};
   let h=(STATUS.ann||[]).map(a=>`<div class="ann">📢 ${esc(a.text||a.t||"")}</div>`).join("");
   if(!PL.g) return openDress(true);
-  h=wpHomeHtml()+h; h+=meCardHtml();
+  h=preBanner()+wpHomeHtml()+h; h+=meCardHtml();
   try{ const op=lget("dh2:open:"+ME.key); if(op&&CHS[op.ch]) localStorage.removeItem("dh2:open:"+ME.key);
     else if(op){ const oc=CHAPTERS.find(x=>x.id===op.ch); if(oc) h=`<div class="ann" style="background:#fde8e4;border-color:#b3261e">⚠️ สอบ${esc(oc.title)}ยังไม่ได้ส่งคะแนน <button class="btn dark" style="margin-top:6px" onclick="startExam('${op.ch}')">สอบต่อและส่งคะแนน</button></div>`+h; } }catch(e){}
   h+=`<div class="card"><h2>สอบท้ายหน่วย</h2><p class="small">${W(`รอบแรกคือรอบจริง นับคะแนน · หลังจากนั้นฝึกซ้ำได้ไม่จำกัด · ได้ต่ำกว่า ${PASS_PCT*100}% ต้องผ่านด่านนรกก่อนสอบหน่วยถัดไป · ได้ 20 จาก 30 ขึ้นไป ขึ้นสวรรค์รับโบนัส`)}</p></div>`;
   CHAPTERS.forEach(c=>{
     const d=CHS[c.id], f=d&&d.fate, reqOk=!c.req||chapCleared(c.req), gate=!d&&g[c.id]===false;
-    let tags="", act="";
+    let tags=preTag(c.id), act="";
     if(d){
       tags+=`<span class="tag">คะแนนรอบจริง ${fmt(d.first)}/${d.max}</span>`;
       if(d.best>d.first) tags+=`<span class="tag">ฝึกได้สูงสุด ${fmt(d.best)}</span>`;
@@ -508,6 +510,7 @@ async function renderHome(reload){
     } else if(gate){ tags+=`<span class="tag">ครูยังไม่เปิดหน่วยนี้</span>`; }
     else if(!reqOk){ tags+=`<span class="tag">ต้องผ่าน${esc(CHAPTERS.find(x=>x.id===c.req).title.split(" ").slice(0,2).join(" "))} ก่อน</span>`; }
     else act+=`<button class="btn dark" onclick="startExam('${c.id}')">เริ่มสอบรอบจริง</button>`;
+    if(preCan(c.id)) act=`<button class="btn ghost" onclick="preOpen('${c.id}')">ทำแบบทดสอบก่อนเรียน (ไม่นับคะแนน)</button>`+act;
     h+=`<div class="card unit"><div class="ic">${c.icon}</div><div class="bd"><h2>${esc(c.title)}</h2><div class="small">${esc(c.desc)}</div><div style="margin-top:6px">${W(tags)}</div>${act?`<div style="margin-top:4px">${act}</div>`:""}</div></div>`;
   });
   h+=wsHomeHtml();
@@ -516,6 +519,23 @@ async function renderHome(reload){
   try{ const w=$("alWrap"); w.innerHTML=ALP.card(); ALP.bind(w); }catch(e){}
   remind();
 }
+/* ===== แบบทดสอบก่อนเรียน: 10 ข้อ ไม่นับคะแนน ไม่จับเวลา ไม่เฉลย (ครูเลือก 24 ธ.ค. 2569) ===== */
+let PRS=null;   // {ch,title,qs,a:[],i,t0}
+const preDone=id=>(PL.pre||{})[id], preCan=id=>(STATUS.pre||[]).includes(id)&&!CHS[id]&&!preDone(id), preKey=id=>"dh2:pre:"+ME.key+":"+id;
+function preTag(id){ const d=preDone(id); return d?`<span class="tag">ก่อนเรียน ${d.s}/${d.max}</span>`:""; }
+function preBanner(){ return CHAPTERS.filter(c=>preCan(c.id)).map(c=>`<div class="ann"><b>แบบทดสอบก่อนเรียน หน่วย ${esc(c.set)}</b><br>10 ข้อ ไม่นับคะแนน ทำเพื่อดูว่าก่อนเรียนรู้อะไรแล้วบ้าง<br><button class="btn dark" style="margin-top:8px" onclick="preOpen('${c.id}')">${lget(preKey(c.id),null)?"ทำต่อ":"เริ่มทำ"}</button></div>`).join(""); }
+async function preOpen(id){ const c=CHAPTERS.find(x=>x.id===id); $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเปิดแบบทดสอบ…</div>`; scrollTo(0,0);
+  let r; try{ r=await api("preStart",ME.key,ME.token,id); }catch(e){ $("app").innerHTML=`<div class="card"><h2>ยังเปิดไม่ได้</h2><p>${esc(errMsg(e))}</p><button class="btn dark" onclick="preOpen('${id}')">ลองอีกครั้ง</button> <button class="btn ghost" onclick="renderHome()">กลับหน้าหลัก</button></div>`; return; }
+  if(r.done){ PL.pre=Object.assign({},PL.pre,{[id]:r.done}); return preEnd(c,r.done); }
+  const sv=lget(preKey(id),null); PRS={ch:id,c,qs:r.qs,a:sv&&Array.isArray(sv.a)&&sv.a.length===r.qs.length?sv.a:r.qs.map(()=>-1),t0:sv&&sv.t0||Date.now(),i:0}; const k=PRS.a.indexOf(-1); PRS.i=k<0?PRS.qs.length-1:k; preShow(); }
+function preShow(){ const R=PRS, q=R.qs[R.i], n=R.qs.length, K=["ก","ข","ค","ง"], left=R.a.filter(x=>x<0).length;
+  $("app").innerHTML=`<div class="card"><div class="qhead"><span>ก่อนเรียน หน่วย ${esc(R.c.set)}</span><span>ข้อ ${R.i+1}/${n}</span></div><div class="prb">${R.a.map((x,j)=>`<button class="${j===R.i?"on":x>=0?"ok":""}" aria-label="ไปข้อ ${j+1}" onclick="PRS.i=${j};preShow()">${j+1}</button>`).join("")}</div>
+   ${R.i===0?`<p class="small" style="margin:6px 0">ไม่นับคะแนนและไม่จับเวลา ถ้าไม่แน่ใจให้เลือกข้อที่คิดว่าใช่ที่สุด</p>`:""}<div class="qtext">${rich(q.q)}</div>${q.o.map((o,k)=>`<button class="opt ${R.a[R.i]===k?"sel":""}" data-pk="${k}"><span class="k">${K[k]}</span><span>${rich(o)}</span></button>`).join("")}
+   <div class="err" id="prErr"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1;margin:0" ${R.i?"":"disabled"} onclick="PRS.i--;preShow()">ข้อก่อนหน้า</button>${left?`<button class="btn dark" style="flex:1;margin:0" id="prN" ${R.a[R.i]<0?"disabled":""}>ข้อถัดไป</button>`:`<button class="btn dark" style="flex:1;margin:0" id="prS">ส่งคำตอบ</button>`}</div><button class="btn ghost full" onclick="renderHome()">พักไว้ก่อน กลับมาทำต่อได้</button></div>`; scrollTo(0,0);
+  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ R.a[R.i]=+b.dataset.pk; lset(preKey(R.ch),{a:R.a,t0:R.t0}); const y=scrollY; preShow(); scrollTo(0,y); });
+  if($("prN")) $("prN").onclick=()=>{ let j=R.a.findIndex((x,k)=>k>R.i&&x<0); if(j<0) j=R.i+1<n?R.i+1:R.a.indexOf(-1); R.i=j; preShow(); };
+  if($("prS")) $("prS").onclick=async()=>{ const b=$("prS"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่ง'; try{ const d=await api("preSubmit",ME.key,ME.token,R.ch,R.a,(Date.now()-R.t0)/6e4); if(PRS!==R) return; PL.pre=Object.assign({},PL.pre,{[R.ch]:d}); try{ localStorage.removeItem(preKey(R.ch)); }catch(e){} preEnd(R.c,d); }catch(e){ if(PRS!==R) return; b.disabled=false; b.textContent="ส่งอีกครั้ง"; $("prErr").textContent="ส่งไม่สำเร็จ คำตอบยังอยู่ครบ: "+errMsg(e); } }; }
+function preEnd(c,d){ PRS=null; $("app").innerHTML=`<div class="card"><h2>ส่งแบบทดสอบก่อนเรียนแล้ว</h2><p style="font-size:1.5rem;font-weight:700;margin:8px 0">${d.s} จาก ${d.max} ข้อ</p><p>คะแนนนี้ไม่นับรวมกับคะแนนเก็บ ได้น้อยก็ไม่เป็นไร เพราะยังไม่ได้เรียน เรียนจบหน่วย ${esc(c.set)} แล้วจะได้เห็นว่าตัวเองก้าวหน้าขึ้นเท่าไร</p><button class="btn dark full" onclick="renderHome()">กลับหน้าหลัก</button></div>`; scrollTo(0,0); }
 /* การ์ดเตือนคนที่ค้างนรก/สวรรค์ เด้งครั้งเดียวต่อการเข้าเกมหนึ่งครั้ง */
 let REMK="";
 function remind(){ try{
@@ -1181,8 +1201,8 @@ function renderTeacher(){
      <div class="tch">${x.chapters.map(c=>`<span class="${/ติดนรก/.test(c.fate)?'h':/สวรรค์/.test(c.fate)?'s':''}">${cTitle(c.id)} · ${c.first}/${c.max}${c.fate?` · ${c.fate}`:""}</span>`).join("")}</div></div></div>`).join("")||`<div class="small" style="padding:20px;text-align:center">ไม่มีรายชื่อในตัวกรองนี้</div>`}
    <div class="small" style="margin:10px 0">${d.backup?`💾 สำรองไฟล์อัตโนมัติล่าสุด ${d.backup} (สำเนาอยู่ใน Google Drive ของครู) · `:""}ข้อมูล ณ ${new Date(d.at).toLocaleString("th-TH")} ${GAS?"":"· (ข้อมูลตัวอย่างในหน้าทดลอง)"} · ⚠️ = ออกจากเกมระหว่างตอบตั้งแต่ 2 ครั้ง หรือพยายามวางข้อความ</div>`;
 }
-function tTabs(){ return `<div class="tbar">${[["gate","🔓 เปิดบท"],["list","👥 รายชื่อ"],["score","📋 ตารางคะแนน"],["pend","✍️ รอตรวจ"],["stat","📊 สถิติรายข้อ"],["unit","📈 รายงานหน่วย"],["watch","🚩 เฝ้าระวัง"],["ws","📝 ใบงาน"]].map(([k,t])=>`<button class="${(TFILTER.tab||"list")===k?'on':''}" onclick="TFILTER.tab='${k}';tShow()">${t}</button>`).join("")}</div>`; }
-function tShow(){ const t=TFILTER.tab||"list"; if(t==="list") return renderTeacher(); if(t==="score") return tScore(); if(t==="pend") return tPend(); if(t==="stat") return tStat(); if(t==="gate") return tGate(); if(t==="play") return tPlay(); if(t==="ws") return tWs(); if(t==="unit") return tUnit(); if(t==="watch") return tWatch(); }
+function tTabs(){ return `<div class="tbar">${[["gate","🔓 เปิดบท"],["list","👥 รายชื่อ"],["score","📋 ตารางคะแนน"],["pend","✍️ รอตรวจ"],["stat","📊 สถิติรายข้อ"],["unit","📈 รายงานหน่วย"],["pre","📐 ก่อน–หลัง"],["watch","🚩 เฝ้าระวัง"],["ws","📝 ใบงาน"]].map(([k,t])=>`<button class="${(TFILTER.tab||"list")===k?'on':''}" onclick="TFILTER.tab='${k}';tShow()">${t}</button>`).join("")}</div>`; }
+function tShow(){ const t=TFILTER.tab||"list"; if(t==="list") return renderTeacher(); if(t==="score") return tScore(); if(t==="pend") return tPend(); if(t==="stat") return tStat(); if(t==="gate") return tGate(); if(t==="play") return tPlay(); if(t==="ws") return tWs(); if(t==="unit") return tUnit(); if(t==="pre") return tPre(); if(t==="watch") return tWatch(); }
 async function tGate(){
   $("tBody").innerHTML=tTabs()+`<div class="small" style="padding:10px"><span class="spin"></span>กำลังโหลด…</div>`;
   if(!TGATES){ if(GAS){ try{ const r=await api("teacherGates",TPIN); TGATES=r.gates||{}; TCODE=r.examCode||""; TJOIN=r.joinCode||""; }catch(e){ $("tBody").innerHTML=tTabs()+`<p class="err">${esc(String(e.message||e))}</p>`; return; } }
@@ -1306,6 +1326,29 @@ async function tUnit(){
    <p class="small">นับเฉพาะรอบสอบจริง · คะแนนในหน้านี้เป็นคะแนนรอบแรกก่อนแก้ตัวและก่อนบวกโบนัส${GAS?"":" · (ข้อมูลตัวอย่าง)"}</p>`
    :`<p class="small" style="padding:16px;text-align:center">ห้องนี้ยังไม่มีใครสอบหน่วย ${esc(String((CHAPTERS.find(z=>z.id===id)||{}).set||""))} (รายชื่อ ${R.roster} คน)</p>`);
 }
+/* ===== รายงานก่อนเรียน–หลังเรียน: เทียบเฉพาะคนที่มีคะแนนทั้งสองครั้ง คิดเป็นร้อยละ ===== */
+let TPRE=null;
+function preStat(R,room,id){ const m=new Map((R.roster[room]||[]).map(x=>[x[0],{no:x[0],name:x[1]}])), put=(L,k)=>L.forEach(x=>{ if(x[0]!==room||x[2]!==id) return; const o=m.get(x[1])||{no:x[1],name:"(ไม่อยู่ในรายชื่อ)"}; if(!o[k]) o[k]={s:x[3],m:x[4],p:x[3]/x[4]*100,it:x[5]}; m.set(x[1],o); }); put(R.pre,"a"); put(R.post,"b");
+  const L=[...m.values()].sort((x,y)=>Number(x.no)-Number(y.no)), B=L.filter(x=>x.a&&x.b), av=f=>B.length?B.reduce((s,x)=>s+f(x),0)/B.length:0, sd=f=>{ if(B.length<2) return 0; const u=av(f); return Math.sqrt(B.reduce((s,x)=>s+(f(x)-u)**2,0)/(B.length-1)); };
+  const T=(R.topics[id]||[]).map(([n,t])=>{ const v=L.filter(x=>x.a&&x.a.it).map(x=>new RegExp("(^| )"+n+"✓").test(x.a.it)); return {n,t,k:v.length,r:v.length?v.filter(Boolean).length/v.length*100:0}; });
+  return {L,B,T,na:L.filter(x=>x.a).length,nb:L.filter(x=>x.b).length,pa:av(x=>x.a.p),pb:av(x=>x.b.p),sa:sd(x=>x.a.p),sb:sd(x=>x.b.p),up:B.filter(x=>x.b.p>x.a.p).length,same:B.filter(x=>x.b.p===x.a.p).length}; }
+async function tPre(reload){ const ids=CHAPTERS.filter(c=>["u57","u810"].includes(c.id)), id=ids.some(c=>c.id===TFILTER.pre)?TFILTER.pre:"u57", c=CHAPTERS.find(x=>x.id===id), room=TFILTER.room; TFILTER.pre=id;
+  const top=tTabs()+tRoomBar()+`<div class="tbar small2">${ids.map(x=>`<button class="${x.id===id?"on":""}" onclick="TFILTER.pre='${x.id}';tPre()">${x.icon} หน่วย ${x.set}</button>`).join("")}</div>`;
+  if(!TPRE||reload){ $("tBody").innerHTML=top+T_LOAD; try{ TPRE=await api("teacherPre",TPIN); }catch(e){ $("tBody").innerHTML=top+`<p class="err">โหลดไม่ได้: ${esc(errMsg(e))}</p>`; return; } if(TFILTER.tab!=="pre") return; }
+  const R=TPRE; if(!R.topics[id]){ $("tBody").innerHTML=top+`<p class="small" style="padding:16px;text-align:center">ยังไม่มีข้อสอบก่อนเรียนของหน่วย ${esc(c.set)}</p>`; return; }
+  const on=!!(R.open[room]||{})[id], S=preStat(R,room,id), f1=v=>v.toFixed(1), n=S.B.length, d=S.pb-S.pa, bar=(l,v,col)=>`<div class="tst"><span class="tq" style="min-width:92px">${l}</span><span class="tbarw"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${col}"></i></span><b>${f1(v)}%</b></div>`;
+  const sum=n?`นักเรียนชั้น ${room} ที่ทำแบบทดสอบทั้งก่อนเรียนและหลังเรียน หน่วยที่ ${c.set} จำนวน ${n} คน มีคะแนนเฉลี่ยก่อนเรียนร้อยละ ${S.pa.toFixed(2)} (S.D. = ${S.sa.toFixed(2)}) และหลังเรียนร้อยละ ${S.pb.toFixed(2)} (S.D. = ${S.sb.toFixed(2)}) ${d>=0?"สูงขึ้น":"ลดลง"}ร้อยละ ${Math.abs(d).toFixed(2)} โดยมีนักเรียนที่คะแนนสูงขึ้น ${S.up} คน คิดเป็นร้อยละ ${(S.up/n*100).toFixed(2)}`:"";
+  window.__presum=sum; window.__pretsv=["เลขที่\tชื่อ-สกุล\tก่อนเรียน (10)\tก่อนเรียน (ร้อยละ)\tหลังเรียน (20)\tหลังเรียน (ร้อยละ)\tผลต่าง (ร้อยละ)"].concat(S.L.map(x=>[x.no,x.name,x.a?x.a.s:"",x.a?f1(x.a.p):"",x.b?x.b.s:"",x.b?f1(x.b.p):"",x.a&&x.b?f1(x.b.p-x.a.p):""].join("\t"))).join("\n");
+  $("tBody").innerHTML=top+`<div class="testcard" style="margin-bottom:12px"><b>แบบทดสอบก่อนเรียน หน่วย ${esc(c.set)} · ${esc(room||"")}</b><p class="small" style="margin:4px 0 8px">เปิดก่อนเริ่มสอนหน่วยนี้ แล้วปิดเมื่อทำครบ · 10 ข้อ ไม่นับคะแนน ทำได้ครั้งเดียว · ใครไม่ได้ทำก็ยังสอบท้ายหน่วยได้</p><button class="gbtn ${on?"on":""}" onclick="tSetPre('${esc(room)}','${id}',${!on})">${on?"🔓 เปิดอยู่ แตะเพื่อปิด":"🔒 ปิดอยู่ แตะเพื่อเปิด"}</button> <button class="gbtn" onclick="tPre(true)">โหลดใหม่</button></div>
+   <div class="tcards" style="grid-template-columns:repeat(3,1fr)"><div><b>${S.na}/${(R.roster[room]||[]).length}</b><span>ทำก่อนเรียนแล้ว</span></div><div><b>${S.nb}</b><span>สอบท้ายหน่วยแล้ว</span></div><div><b>${n}</b><span>มีคะแนนทั้งสองครั้ง</span></div></div>
+   ${n?`<div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem">คะแนนเฉลี่ยของ ${n} คนที่มีครบสองครั้ง</div>${bar("ก่อนเรียน",S.pa,"#c0923a")}${bar("หลังเรียน",S.pb,"#2f6b3a")}<p class="small">ต่างกัน ${d>=0?"+":"–"}${f1(Math.abs(d))} จุดร้อยละ · คะแนนสูงขึ้น ${S.up} คน เท่าเดิม ${S.same} คน ลดลง ${n-S.up-S.same} คน</p>
+   <div class="testcard" style="margin:10px 0"><b>ข้อความสำหรับรายงาน ว.PA</b><p id="preSum" style="margin:6px 0 8px">${esc(sum)}</p><button class="gbtn on" onclick="tCopy(window.__presum,'คัดลอกข้อความแล้ว')">คัดลอกข้อความ</button></div>`:`<p class="small" style="padding:10px 0">จะเทียบได้เมื่อมีนักเรียนที่ทำทั้งก่อนเรียนและสอบท้ายหน่วยแล้ว</p>`}
+   ${S.na?`<div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem">ก่อนเรียน เรื่องไหนรู้แล้ว เรื่องไหนยังไม่รู้</div>${S.T.slice().sort((x,y)=>x.r-y.r).map(x=>`<div class="tst"><span class="tq" style="width:132px">${esc(x.t)}</span><span class="tbarw"><i style="width:${x.r}%;background:#c0923a"></i></span><b>${Math.round(x.r)}%</b></div>`).join("")}`:""}
+   <div class="disp" style="margin:18px 0 6px;color:var(--teak2);font-size:.95rem">รายคน</div><div class="tscroll"><table class="tsc"><tr><th>ที่</th><th>ชื่อ</th><th>ก่อนเรียน<br><span class="small">/10</span></th><th>หลังเรียน<br><span class="small">/20</span></th><th>ผลต่าง<br><span class="small">ร้อยละ</span></th></tr>${S.L.map(x=>`<tr><td>${esc(x.no)}</td><td class="nm">${esc(x.name)}</td><td>${x.a?x.a.s:"–"}</td><td>${x.b?fmt(x.b.s):"–"}</td><td>${x.a&&x.b?`${x.b.p>=x.a.p?"+":"–"}${f1(Math.abs(x.b.p-x.a.p))}`:""}</td></tr>`).join("")}</table></div>
+   <button class="gbtn on" style="margin-top:8px" onclick="tCopy(window.__pretsv,'คัดลอกตารางแล้ว วางใน Google Sheet ได้เลย')">คัดลอกตาราง</button>
+   <p class="small">หลังเรียนใช้เฉพาะปรนัย 20 ข้อของรอบสอบจริง ก่อนแก้ตัว · ข้อสอบสองชุดเป็นคนละข้อแต่วัดเรื่องเดียวกัน จึงเทียบเป็นร้อยละ</p>`; }
+async function tCopy(t,msg){ try{ await navigator.clipboard.writeText(t); toast(msg); }catch(e){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} x.remove(); toast(ok?msg:"คัดลอกไม่ได้ ลองเลือกข้อความเอง"); } }
+async function tSetPre(room,id,open){ toast("กำลังบันทึก…"); try{ TPRE.open=await api("setPre",TPIN,room,id,open); toast(`${room} · ${open?"เปิด":"ปิด"}แบบทดสอบก่อนเรียนแล้ว`); if(TFILTER.tab==="pre") tPre(); }catch(e){ toast("บันทึกไม่ได้: "+errMsg(e)); } }
 async function tPlan(){ const n=$("tPlanNote"); if(!n) return;
   if(!GAS){ n.textContent="(ตัวอย่าง) บนเว็บจริงจะสร้างแท็บ “กรอกคะแนน (ครู)” และ “คะแนนตามโครงการสอน” ในชีต"; return; }
   n.innerHTML='<span class="spin"></span>กำลังคำนวณและเขียนลงชีต…';
