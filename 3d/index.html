@@ -354,7 +354,7 @@ const API_DEFAULT = API_TEST;   // หน้าทดสอบ 3D: ใช้ช�
 const API = new URLSearchParams(location.search).get("api") || API_DEFAULT;
 const IS_TEST = API!==API_REAL;
 const ROOMS = IS_TEST ? ["ทดสอบ"] : ["ม.4/8","ม.4/9","ม.4/10","ม.4/11","ม.4/13"];  // ลิงก์ทดสอบเข้าได้เฉพาะห้องทดสอบ กันนักเรียนจริงหลงไปเล่นในชีตทดลอง
-const APP_VER = "2569-12-24g-3d21";
+const APP_VER = "2569-12-24g-3d1225m";
 const CHAPTERS = [
   {id:"u12", icon:"☸", title:"หน่วย 1–2 ชมพูทวีปและพุทธประวัติ", desc:"ชมพูทวีป ลักษณะสำคัญของพระพุทธศาสนา พุทธประวัติ และชาดก", set:"1–2", req:null},
   {id:"u34", icon:"🪔", title:"หน่วย 3–4 วันสำคัญ ศาสนพิธี และหลักธรรม", desc:"วันสำคัญทางพระพุทธศาสนา ศาสนพิธี และหลักธรรมทางพระพุทธศาสนา", set:"3–4", req:"u12"},
@@ -422,7 +422,7 @@ function qBadge(){ let b=$("qbadge"); if(!b){ b=document.createElement("div"); b
 function qPush(j){ QQ.push(j); qSave(); qRun(); }
 async function qRun(){ if(QBUSY||!ME) return; QBUSY=true;
   while(QQ.length){ const j=QQ[0];
-    try{ await api("answerMC",ME.key,ME.token,j.sid,j.si,j.qi,j.k); QQ.shift(); qSave(); }
+    try{ await (j.mid?api("answerMid",ME.key,ME.token,j.i,j.k):api("answerMC",ME.key,ME.token,j.sid,j.si,j.qi,j.k)); QQ.shift(); qSave(); }
     catch(e){ const m=String((e&&e.message)||e); if(/^(SESSION|AUTH)|ไม่มีข้อนี้/.test(m)){ QQ.shift(); qSave(); continue; } await sleep(3000); } }
   QBUSY=false; qBadge(); }
 async function qDrain(){ qRun(); while(QQ.length) await sleep(400); }
@@ -511,6 +511,7 @@ async function renderHome(reload){
     else if(!reqOk){ tags+=`<span class="tag">ต้องผ่าน${esc(CHAPTERS.find(x=>x.id===c.req).title.split(" ").slice(0,2).join(" "))} ก่อน</span>`; }
     else act+=`<button class="btn dark" onclick="startExam('${c.id}')">เริ่มสอบรอบจริง</button>`;
     if(preCan(c.id)) act=`<button class="btn ghost" onclick="preOpen('${c.id}')">ทำแบบทดสอบก่อนเรียน (ไม่นับคะแนน)</button>`+act;
+    if(c.id==="u57") h+=midCard();
     h+=`<div class="card unit"><div class="ic">${c.icon}</div><div class="bd"><h2>${esc(c.title)}</h2><div class="small">${esc(c.desc)}</div><div style="margin-top:6px">${W(tags)}</div>${act?`<div style="margin-top:4px">${act}</div>`:""}</div></div>`;
   });
   h+=wsHomeHtml();
@@ -536,6 +537,36 @@ function preShow(){ const R=PRS, q=R.qs[R.i], n=R.qs.length, K=["ก","ข","ค
   if($("prN")) $("prN").onclick=()=>{ let j=R.a.findIndex((x,k)=>k>R.i&&x<0); if(j<0) j=R.i+1<n?R.i+1:R.a.indexOf(-1); R.i=j; preShow(); };
   if($("prS")) $("prS").onclick=async()=>{ const b=$("prS"); b.disabled=true; b.innerHTML='<span class="spin"></span>กำลังส่ง'; try{ const d=await api("preSubmit",ME.key,ME.token,R.ch,R.a,(Date.now()-R.t0)/6e4); if(PRS!==R) return; PL.pre=Object.assign({},PL.pre,{[R.ch]:d}); try{ localStorage.removeItem(preKey(R.ch)); }catch(e){} preEnd(R.c,d); }catch(e){ if(PRS!==R) return; b.disabled=false; b.textContent="ส่งอีกครั้ง"; $("prErr").textContent="ส่งไม่สำเร็จ คำตอบยังอยู่ครบ: "+errMsg(e); } }; }
 function preEnd(c,d){ PRS=null; $("app").innerHTML=`<div class="card"><h2>ส่งแบบทดสอบก่อนเรียนแล้ว</h2><p style="font-size:1.5rem;font-weight:700;margin:8px 0">${d.s} จาก ${d.max} ข้อ</p><p>คะแนนนี้ไม่นับรวมกับคะแนนเก็บ ได้น้อยก็ไม่เป็นไร เพราะยังไม่ได้เรียน เรียนจบหน่วย ${esc(c.set)} แล้วจะได้เห็นว่าตัวเองก้าวหน้าขึ้นเท่าไร</p><button class="btn dark full" onclick="renderHome()">กลับหน้าหลัก</button></div>`; scrollTo(0,0); }
+/* ===== สอบกลางภาค หน่วย 1–4: 40 ข้อ สอบครั้งเดียว เปิดเองเมื่อส่งสอบหน่วย 1–2 และ 3–4 ครบ (ครูเลือก 25 ธ.ค. 2569) =====
+   โจทย์อยู่หลังบ้านเท่านั้น · ใช้หน้าสอบและตัวจับเวลาชุดเดียวกับสอบท้ายหน่วย (EX.mid) */
+const MIDC={id:"mid",icon:"🏛",title:"สอบกลางภาค หน่วย\u00a01–4 40 ข้อ",desc:"รวมเรื่องที่เรียนในหน่วย 1 ถึง 4"}, MID_NEED=["u12","u34"];
+STAGE_NPC.mid=STAGE_NPC.u12.slice(0,4).concat(STAGE_NPC.u34.slice(0,4)).map(x=>Object.assign({},x,{intro:[x.npc.monk?"สาธุ {me} ข้อสอบกลางภาคช่วงนี้มี 5 ข้อ ตั้งสติให้ดีแล้วค่อยตอบ":"ท่านนักบวช ข้ามีคำถามกลางภาค 5 ข้อ ค่อย ๆ อ่านแล้วตอบเถิด"]}));
+const midK=()=>"dh2:mid:"+ME.key; function midKeep(i,k){ const m=lget(midK(),{})||{}; if(m[i]===undefined){ m[i]=k; lset(midK(),m); } }
+const midReady=()=>MID_NEED.every(id=>!!CHS[id]);
+function midCard(){ if(!STATUS.mid&&!PL.mid) return ""; const m=PL.mid, done=m&&m.at, ok=midReady();
+  const ticks=[1,2,3,4].map(u=>{ const t=!!CHS[u<3?"u12":"u34"]; return `<span class="tag ${t?"ok":""}">หน่วย ${u} ${t?"✓ สอบแล้ว":"ยังไม่ได้สอบ"}</span>`; }).join("");
+  let tags="",act="";
+  if(done) tags=`<span class="tag ok">ส่งแล้ว ${m.s}/${m.max} · คิดเป็น ${fmt(Math.round(m.s/m.max*2000)/100)} จาก 20</span>`;
+  else if(!ok) tags=ticks;
+  else { const n=m&&m.open?Math.max(m.n||0,Object.keys(lget(midK(),{})||{}).length):0; tags=n?`<span class="tag">ทำไปแล้ว ${n}/40 ข้อ</span>`:ticks; act=STATUS.mid?`<button class="btn dark" onclick="midStart()">${m&&m.open?"สอบกลางภาคต่อ":"เริ่มสอบกลางภาค"}</button>`:""; }
+  return `<div class="card unit" id="midCard" style="border:2px solid #c9a13b"><div class="ic">${MIDC.icon}</div><div class="bd"><h2>สอบกลางภาค หน่วย 1–4</h2><div class="small">${done?"สอบกลางภาคได้ครั้งเดียว":ok?"40 ข้อ 40 คะแนน สอบได้ครั้งเดียว":"ต้องสอบหน่วย 1 2 3 และ 4 ให้ครบก่อน จึงจะเปิดให้สอบกลางภาค"}</div><div style="margin-top:6px">${tags}</div>${act?`<div style="margin-top:4px">${act}</div>`:""}</div></div>`; }
+async function midStart(){
+  const again=PL.mid&&PL.mid.open, go=await new Promise(r=>modal(`<h3>${again?"สอบกลางภาคต่อ":"เริ่มสอบกลางภาค"}</h3><p>หน่วย 1–4 รวม 40 ข้อ ข้อละ 1 คะแนน</p><p class="small">สอบได้ครั้งเดียว ไม่มีรอบแก้ตัว · ข้อละ ${Q_TIME} วินาทีขึ้นไป · ถ้าหลุดกลางทาง เข้ามาทำต่อข้อที่ค้างได้ ข้อที่ตอบแล้วแก้ไม่ได้ · ออกจากหน้านี้ระหว่างสอบ ระบบจะเตือนและบันทึกส่งครู</p>`,[[again?"ทำต่อ":"เริ่มเลย",()=>r(true),"dark"],["ยังก่อน",()=>r(false),"ghost"]])); if(!go) return;
+  await new Promise(r=>medShow(r));
+  $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังเตรียมข้อสอบ…</div>`; await qDrain();
+  let r; try{ r=await api("startMid",ME.key,ME.token); }catch(e){ modal(`<h3>เริ่มสอบไม่ได้</h3><p>${esc(errMsg(e))}</p>`); return renderHome(); }
+  if(r.done){ PL.mid=r.done; return renderHome(); }
+  const an={}, mine=lget(midK(),{})||{}; r.qs.forEach((q,i)=>{ if(r.a[i]!==undefined) an[(i/5|0)+"_"+i%5]={c:r.a[i]}; else if(mine[i]!==undefined){ an[(i/5|0)+"_"+i%5]={c:mine[i]}; qPush({mid:1,i,k:mine[i]}); } });
+  const n=Object.keys(an).length;
+  EX={c:MIDC,mid:true,s:{sid:"mid:"+ME.key,answered:an,wres:{}},items:r.qs.map((q,i)=>({t:"mc",si:i/5|0,qi:i%5,q})),i:0,official:true,audit:Object.assign({leaves:0,pastes:0,timeouts:0,forfeits:0},n?lget("dh2:au:mid:"+ME.key)||{}:{}),busy:false,active:null,finished:false};
+  if(n) toast("ต่อจากข้อที่ค้างไว้",3000);
+  nextItem(); }
+async function midEnd(){ const ex=EX; stopTimer(); ex.active=null;
+  $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังรวมคะแนน…</div>`; await qDrain(); if(EX!==ex) return;
+  let o; try{ o=await api("finishMid",ME.key,ME.token,lget(midK(),{})||{},{leaves:ex.audit.leaves}); }
+  catch(e){ if(EX!==ex) return; $("app").innerHTML=`<div class="card"><h2>ส่งคะแนนไม่สำเร็จ</h2><p>${esc(errMsg(e))}</p><p class="small">คำตอบยังอยู่ครบ ลองส่งอีกครั้งได้</p><button class="btn dark" onclick="finishExam()">ลองส่งอีกครั้ง</button></div>`; return; }
+  ex.finished=true; PL.mid=o; try{ localStorage.removeItem(midK()); localStorage.removeItem("dh2:au:mid:"+ME.key); }catch(e){}
+  $("app").innerHTML=`<div class="card" id="midDone"><h2>ส่งข้อสอบกลางภาคแล้ว</h2><div class="big">${o.s} / ${o.max}</div><p>คิดเป็น ${fmt(Math.round(o.s/o.max*2000)/100)} จาก 20 คะแนน</p><div class="bar"><i style="width:${o.s/o.max*100}%"></i></div><p class="small">คะแนนส่งถึงครูแล้ว</p></div><button class="btn dark full" onclick="renderHome()">กลับหน้าหลัก</button>`; scrollTo(0,0); }
 /* การ์ดเตือนคนที่ค้างนรก/สวรรค์ เด้งครั้งเดียวต่อการเข้าเกมหนึ่งครั้ง */
 let REMK="";
 function remind(){ try{
@@ -636,7 +667,7 @@ async function answerMC(k){
   const it=EX.items[EX.i]; hideAllPads(); document.querySelectorAll("#opts .opt").forEach(b=>b.disabled=true); { const c=$("chok"); if(c) c.remove(); }
   if(EX.official){
     (EX.s.answered=EX.s.answered||{})[it.si+"_"+it.qi]={c:k};
-    qPush({sid:EX.s.sid,si:it.si,qi:it.qi,k});
+    if(EX.mid){ midKeep(it.si*5+it.qi,k); qPush({mid:1,i:it.si*5+it.qi,k}); } else qPush({sid:EX.s.sid,si:it.si,qi:it.qi,k});
     const bs=document.querySelectorAll("#opts .opt"); if(k>=0&&bs[k]) bs[k].classList.add("sel");
     $("qres").innerHTML=`<div class="small" style="margin-top:6px">${k===-1?"หมดเวลา ":k===-2?"ข้อนี้นับว่าผิดเพราะออกจากหน้าสอบ ":""}บันทึกคำตอบแล้ว</div>`;
     setTimeout(()=>{ EX.busy=false; EX.i++; nextItem(); },k<0?1400:350);
@@ -675,9 +706,10 @@ async function answerW(force){
   $("nx").onclick=()=>{ EX.busy=false; EX.i++; nextItem(); };
 }
 async function endExam(){ stopTimer(); EX.active=null;
-  if(!EX.bonusDone){ EX.bonusDone=true; const b=await bonusQuest(); EX.bonusXp=b?b.xp:0; }
+  if(!EX.bonusDone&&!EX.mid){ EX.bonusDone=true; const b=await bonusQuest(); EX.bonusXp=b?b.xp:0; }
   finishExam(); }
 async function finishExam(){
+  if(EX&&EX.mid) return midEnd();
   stopTimer(); EX.active=null;
   $("app").innerHTML=`<div class="card small"><span class="spin"></span>กำลังรวมคะแนน…</div>`;
   await qDrain();
@@ -1261,11 +1293,11 @@ function tRoomBar(){ const rooms=[...new Set(TDATA.list.map(x=>x.room))].sort((a
 function tScore(){
   const L=TDATA.list.filter(x=>x.room===TFILTER.room).sort((a,b)=>Number(a.no)-Number(b.no));
   const rows=L.map(x=>{ const cells=CHAPTERS.map(c=>{ const d=x.chapters.find(z=>z.id===c.id); if(!d) return {v:"",b:""}; return {v:d.adj!==""&&d.adj!==undefined?d.adj:d.first,b:d.bonus!==""&&d.bonus!==undefined?d.bonus:"",h:d.adj!==""&&d.adj!==undefined,p:d.pend}; });
-    const sum=cells.reduce((a,c)=>a+(Number(c.v)||0),0), bon=cells.reduce((a,c)=>a+(Number(c.b)||0),0); return {x,cells,sum,bon}; });
-  const tsv=["เลขที่\tชื่อ-สกุล\t"+CHAPTERS.map(c=>"หน่วย "+c.set).join("\t")+"\tรวม\tโบนัสสวรรค์"].concat(rows.map(r=>[r.x.no,r.x.name,...r.cells.map(c=>c.v),r.sum,r.bon||""].join("\t"))).join("\n");
+    const sum=cells.reduce((a,c)=>a+(Number(c.v)||0),0), bon=cells.reduce((a,c)=>a+(Number(c.b)||0),0); return {x,cells,sum,bon,mid:x.mid?x.mid.s:""}; });
+  const tsv=["เลขที่\tชื่อ-สกุล\t"+CHAPTERS.map(c=>"หน่วย "+c.set).join("\t")+"\tรวม\tโบนัสสวรรค์\tกลางภาค (40)"].concat(rows.map(r=>[r.x.no,r.x.name,...r.cells.map(c=>c.v),r.sum,r.bon||"",r.mid].join("\t"))).join("\n");
   window.__tsv=tsv;
-  $("tBody").innerHTML=tTabs()+tRoomBar()+`<div class="tscroll"><table class="tsc"><tr><th>ที่</th><th>ชื่อ</th>${CHAPTERS.map(c=>`<th>${c.icon} ${c.set}<br><span class="small">/30</span></th>`).join("")}<th>รวม</th><th>โบนัส</th></tr>
-    ${rows.map(r=>`<tr><td>${r.x.no}</td><td class="nm">${esc(r.x.name)}</td>${r.cells.map(c=>`<td class="${c.h?'adj':''} ${c.p?'pnd':''}">${c.v===""?"–":c.v}${c.b!==""?`<sup>+${c.b}</sup>`:""}</td>`).join("")}<td><b>${r.sum}</b></td><td>${r.bon?"+"+r.bon:""}</td></tr>`).join("")}</table></div>
+  $("tBody").innerHTML=tTabs()+tRoomBar()+`<div class="tscroll"><table class="tsc"><tr><th>ที่</th><th>ชื่อ</th>${CHAPTERS.map(c=>`<th>${c.icon} ${c.set}<br><span class="small">/30</span></th>`).join("")}<th>รวม</th><th>โบนัส</th><th>กลางภาค<br><span class="small">/40</span></th></tr>
+    ${rows.map(r=>`<tr><td>${r.x.no}</td><td class="nm">${esc(r.x.name)}</td>${r.cells.map(c=>`<td class="${c.h?'adj':''} ${c.p?'pnd':''}">${c.v===""?"–":c.v}${c.b!==""?`<sup>+${c.b}</sup>`:""}</td>`).join("")}<td><b>${r.sum}</b></td><td>${r.bon?"+"+r.bon:""}</td><td>${r.mid===""?"–":r.mid}</td></tr>`).join("")}</table></div>
     <button class="btn ghost" style="margin-top:10px" onclick="tExport()">📤 สรุปคะแนนทุกห้องลงชีต (แท็บ “สรุปคะแนน”)</button><div class="small" id="tExpNote"></div>
     <button class="btn ghost" style="margin-top:8px" onclick="tPlan()">🧮 ตารางคะแนนตามโครงการสอน 30/20/30/20 (แท็บ “คะแนนตามโครงการสอน”)</button><div class="small" id="tPlanNote"></div>
     <button class="btn ghost" style="margin-top:8px" onclick="tBank()">📚 ส่งออกคลังข้อสอบลงชีต (แท็บ “คลังข้อสอบ”)</button><div class="small" id="tBankNote"></div>
@@ -1411,7 +1443,7 @@ if(new URLSearchParams(location.search).has("teacher")) setTimeout(teacherLogin,
 if(ME){ QQ=lget(qKey(),[]); if(QQ.length) qRun(); }
 ME?renderHome():renderLogin();
 </script>
-<script src="d3.js?v=483e5b2c" defer></script>
-<script src="hook.js?v=483e5b2c"></script>
+<script src="d3.js?v=25728556" defer></script>
+<script src="hook.js?v=25728556"></script>
 </body>
 </html>
